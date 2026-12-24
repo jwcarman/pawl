@@ -101,6 +101,46 @@ class SavedTaskTest {
   }
 
   @Test
+  void what_finally_failed_a_task_is_logged() {
+    Logger logger = (Logger) LoggerFactory.getLogger(Engine.class);
+    ListAppender<ILoggingEvent> logged = new ListAppender<>();
+    logged.start();
+    logger.addAppender(logged);
+    try {
+      var notebooks = Notebook.servers(time).get().performing(failing(TaskPolicy.once())).manual();
+      notebooks.tell("a", "do charge");
+      notebooks.runDue();
+    } finally {
+      logger.detachAppender(logged);
+    }
+    assertThat(logged.list)
+        .singleElement()
+        .satisfies(event -> {
+          assertThat(event.getLevel()).isEqualTo(Level.WARN);
+          assertThat(event.getFormattedMessage()).contains("abandoned", "test/a");
+          assertThat(event.getThrowableProxy().getMessage()).isEqualTo("down");
+        });
+  }
+
+  @Test
+  void an_expired_task_waits_for_somebody_who_can_read_its_instance() {
+    Shelf shelf = new Shelf();
+    Jobs jobs = working(TaskPolicy.once());
+    var notebooks = Notebook.servers(shelf, time).get().performing(jobs).manual();
+    notebooks.tell("a", "do ship");
+    shelf.spoilStates();
+    shelf.spoilEvents(1);
+    time.advance(Duration.ofHours(1));
+    notebooks.runDue();
+    assertThat(jobs.abandoned).as("nobody could be told").isEmpty();
+    assertThat(notebooks.nextDue()).contains(time.instant().plus(Duration.ofMinutes(1)));
+    shelf.restore();
+    time.elapse(Duration.ofMinutes(1), notebooks);
+    assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Expired<>(new Job("ship")));
+    assertThat(notebooks.state("a").notes()).containsExactly("do ship", "abandoned");
+  }
+
+  @Test
   void a_changed_policy_does_not_reach_a_task_already_saved() {
     TaskPolicy before =
         TaskPolicy.retrying(4)
@@ -192,20 +232,20 @@ class SavedTaskTest {
     @Test
     void leaves_a_task_that_can_still_be_performed() {
       assertThat(engine.spent(0)).isEmpty();
-      assertThat(engine.settle(due)).isFalse();
+      assertThat(engine.settleOrPutOff(due)).isFalse();
       assertThat(engine.claim(due).task()).get().extracting(OpenTask::attemptsMade).isEqualTo(1);
     }
 
     @Test
     void abandons_a_last_attempt_that_never_reported_back() {
       engine.claim(due);
-      assertThat(engine.settle(due)).as("while it is running").isFalse();
+      assertThat(engine.settleOrPutOff(due)).as("while it is running").isFalse();
       time.advance(Duration.ofMinutes(1));
       assertThat(engine.spent(0)).containsExactly(due);
-      assertThat(engine.settle(due)).isTrue();
+      assertThat(engine.settleOrPutOff(due)).isTrue();
       assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Lost<>(new Job("ship")));
       assertThat(engine.state("a").notes()).containsExactly("do ship", "abandoned");
-      assertThat(engine.settle(due)).as("once it is over").isFalse();
+      assertThat(engine.settleOrPutOff(due)).as("once it is over").isFalse();
     }
 
     @Test
@@ -213,7 +253,7 @@ class SavedTaskTest {
       time.advance(Duration.ofMinutes(59).plusSeconds(30));
       engine.claim(due);
       time.advance(Duration.ofSeconds(30));
-      assertThat(engine.settle(due)).isTrue();
+      assertThat(engine.settleOrPutOff(due)).isTrue();
       assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Expired<>(new Job("ship")));
     }
 
@@ -221,7 +261,7 @@ class SavedTaskTest {
     void leaves_an_instance_somebody_else_is_changing() {
       time.advance(Duration.ofHours(1));
       shelf.keepBusy(List.of("a"));
-      assertThat(engine.settle(due)).isFalse();
+      assertThat(engine.settleOrPutOff(due)).isFalse();
       assertThat(jobs.abandoned).isEmpty();
     }
 
@@ -231,7 +271,7 @@ class SavedTaskTest {
       time.advance(Duration.ofMinutes(1));
       shelf.spoilStates();
       shelf.spoilEvents(1);
-      assertThat(engine.settle(due)).isTrue();
+      assertThat(engine.settleOrPutOff(due)).isTrue();
       assertThat(jobs.abandoned).isEmpty();
       assertThat(engine.spent(0)).as("until a minute has gone by").isEmpty();
       time.advance(Duration.ofMinutes(1));

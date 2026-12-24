@@ -30,6 +30,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 /** What an attempt may come to, how policies are chosen, and when work is done. */
@@ -220,26 +221,101 @@ class AttemptTest {
   }
 
   @Test
-  void a_task_that_is_running_cannot_be_cancelled() {
-    var servers = new Shelf().servers(time, new Listening());
-    var other = diaries(servers);
-    work =
-        context -> {
-          other.tell("a", "stop");
-          return tell("ok");
-        };
-    var diaries = diaries(servers);
-    diaries.tell("a", "go");
-    diaries.runDue();
-    assertThat(diaries.state("a").heard()).containsExactly("go", "stop", "ok");
-  }
-
-  @Test
   void work_that_asks_for_more_work_is_followed_to_the_end() {
     work = context -> tell(attempts.size() < 3 ? "go" : "ok");
     var diaries = diaries();
     diaries.tell("a", "go");
     diaries.runDue();
     assertThat(diaries.state("a").heard()).containsExactly("go", "go", "go", "ok");
+  }
+
+  /** Somebody cancels while the attempt is under way, and then it comes to {@code outcome}. */
+  @Nested
+  class Cancelled_while_running {
+
+    private final Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers =
+        new Shelf().servers(time, new Listening());
+    private final ManualStateMachine<Diary, String, Diary, Errand> diaries = diaries(servers);
+
+    private List<String> heardWhen(Work outcome) {
+      var other = diaries(servers);
+      work =
+          context -> {
+            other.tell("a", "stop");
+            return outcome.perform(context);
+          };
+      diaries.tell("a", "go");
+      diaries.runDue();
+      assertThat(diaries.openTasks("a")).isEmpty();
+      time.elapse(Duration.ofDays(1), diaries);
+      assertThat(attempts).hasSize(1);
+      return diaries.state("a").heard();
+    }
+
+    @Test
+    void an_answer_still_counts() {
+      assertThat(heardWhen(context -> tell("ok"))).containsExactly("go", "stop", "ok");
+    }
+
+    @Test
+    void a_failure_is_the_end_of_it() {
+      assertThat(
+              heardWhen(context -> {
+                throw new IOException("down");
+              }))
+          .containsExactly("go", "stop");
+    }
+
+    @Test
+    void what_a_failure_has_to_say_is_heard() {
+      assertThat(heardWhen(context -> failed("busy", new IOException("busy"))))
+          .containsExactly("go", "stop", "busy");
+    }
+
+    @Test
+    void a_different_task_gets_its_other_attempts() {
+      var other = diaries(servers);
+      work =
+          context -> {
+            if (context.attempt() == 1) {
+              other.tell("a", "stop");
+              throw new IOException("down");
+            }
+            return tell("ok");
+          };
+      diaries.tell("a", "both");
+      time.elapse(Duration.ofDays(1), diaries);
+      assertThat(attempts).extracting(TaskContext::attempt).containsExactly(1, 1, 2, 2);
+      assertThat(diaries.state("a").heard()).containsExactly("both", "stop", "stop", "ok", "ok");
+    }
+
+    @Test
+    void no_reply_is_waited_for() {
+      assertThat(heardWhen(context -> tellAndAwaitReply("asked dana")))
+          .containsExactly("go", "stop", "asked dana");
+    }
+
+    @Test
+    void an_attempt_that_never_reports_back_is_forgotten() {
+      var engine = servers.get().performing(new Errands()).engine();
+      engine.tell("a", "go");
+      engine.claim(engine.due(0).getFirst());
+      engine.tell("a", "stop");
+      time.elapse(Duration.ofDays(1), engine);
+      assertThat(attempts).isEmpty();
+      assertThat(engine.openTasks("a")).isEmpty();
+      assertThat(engine.state("a").heard()).containsExactly("go", "stop");
+    }
+  }
+
+  @Test
+  void a_last_failure_that_cancels_its_own_task_is_not_abandoned_too() {
+    policy = errand -> TaskPolicy.once();
+    work = context -> failed("stop", new IOException("busy"));
+    var diaries = diaries();
+    diaries.tell("a", "go");
+    diaries.runDue();
+    assertThat(diaries.state("a").heard()).containsExactly("go", "stop");
+    assertThat(diaries.openTasks("a")).isEmpty();
   }
 }

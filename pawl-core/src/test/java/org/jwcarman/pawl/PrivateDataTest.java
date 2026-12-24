@@ -23,10 +23,12 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import ch.qos.logback.core.read.ListAppender;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -128,17 +130,34 @@ class PrivateDataTest {
   }
 
   @Test
-  void nor_when_an_expired_task_cannot_be_abandoned_because_of_it() {
+  void nor_when_the_applications_own_code_could_not_read_something() {
     var time = new VirtualTime(Instant.EPOCH);
-    var engine = Notebook.servers(shelf, time).get().performing(jobs).engine();
+    var strings =
+        new JsonCodec<String>(new JsonMapper(), new JsonMapper().constructType(String.class));
+    var reading =
+        new TaskHandler<Notebook.Job, String>() {
+          @Override
+          public TaskPolicy policyFor(Notebook.Job job) {
+            return TaskPolicy.once();
+          }
+
+          @Override
+          public TaskOutcome<String> perform(Notebook.Job job, TaskContext context) {
+            return TaskOutcome.done();
+          }
+
+          @Override
+          public Optional<String> onAbandoned(AbandonedTask<Notebook.Job> abandoned) {
+            return Optional.of(strings.decode(Shelf.RUBBISH.getBytes(StandardCharsets.UTF_8)));
+          }
+        };
+    var engine = Notebook.servers(shelf, time).get().performing(reading).engine();
     engine.tell("a", "do charge");
     time.advance(Duration.ofHours(1));
-    shelf.spoilStates();
-    shelf.spoilEvents(1);
     try (var _ = Worker.start(engine, Duration.ofHours(1), 1)) {
-      await().until(() -> lines().stream().anyMatch(line -> line.contains("could not start")));
+      await().until(() -> !lines().isEmpty());
     }
-    assertThat(lines()).anyMatch(line -> line.contains("could not abandon"));
+    assertThat(lines()).singleElement().asString().contains("could not deal with task");
     assertSaidWhereAndNotWhat();
   }
 }

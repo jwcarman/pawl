@@ -14,7 +14,8 @@ var purchases =
         .start();
 ```
 
-Pass the transaction manager your application already uses for that `DataSource`. Pawl uses Spring's
+Pass the transaction manager your application already uses for that `DataSource`. One that belongs to
+another is refused the first time something is saved. Pawl uses Spring's
 `JdbcClient` and transactions, and needs nothing else of Spring.
 
 ## The tables

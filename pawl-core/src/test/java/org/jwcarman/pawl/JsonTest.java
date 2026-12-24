@@ -24,6 +24,7 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -32,7 +33,11 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.json.JsonMapper;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -149,6 +154,41 @@ class JsonTest {
         .withMessageContaining("Forgotten")
         .withMessageContaining("events")
         .withMessageContaining("@JsonTypeInfo");
+  }
+
+  interface Loose {
+    record Kind() implements Loose {}
+  }
+
+  abstract static class Unfinished {}
+
+  @ParameterizedTest
+  @ValueSource(classes = {Loose.class, Unfinished.class})
+  void nor_can_an_interface_or_abstract_class_be_read_back(Class<?> type) {
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> save(type))
+        .withMessageContaining(type.getName())
+        .withMessageContaining("sealed");
+  }
+
+  @JsonDeserialize(as = Told.Only.class)
+  interface Told {
+    record Only(int n) implements Told {}
+  }
+
+  @ParameterizedTest
+  @ValueSource(classes = {Told.class, List.class, Map.class, Number.class, JsonNode.class})
+  void one_that_jackson_knows_how_to_read_is_fine(Class<?> type) {
+    JavaType known =
+        type.getTypeParameters().length == 0
+            ? MAPPER.constructType(type)
+            : MAPPER
+                .getTypeFactory()
+                .constructParametricType(
+                    type,
+                    Collections.nCopies(type.getTypeParameters().length, String.class)
+                        .toArray(Class<?>[]::new));
+    assertThatNoException().isThrownBy(() -> JsonCodec.saving("events", MAPPER, known));
   }
 
   @Test

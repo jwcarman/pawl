@@ -20,6 +20,9 @@ public sealed interface Event {
 one name. It does not look inside them: annotate a sealed type that is only used in a field as well, or it
 will be saved and never read again.
 
+An interface or abstract class that is not sealed is refused too, unless Jackson has been told what to make
+of it.
+
 | Change | Safe? |
 |---|---|
 | move a record to another package | yes |
@@ -58,5 +61,6 @@ task alone, logs an error, and looks again every minute, so a newer server can t
 If nobody can read it by its deadline, `onAbandoned` is told it was `Unreadable`.
 
 The same goes for a task the old server can read but whose instance has an event it cannot. It does not
-start work whose answer it could not save. An attempt that was already running when the new event was
+start work whose answer it could not save, and does not abandon the task at its deadline either: that waits
+for a server that can read the instance. An attempt that was already running when the new event was
 saved is the exception: its answer cannot be recorded, so it is presumed lost.

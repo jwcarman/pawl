@@ -73,6 +73,25 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
     return store.tryUpdate(instanceId, saved -> changed(snapshot(instanceId, saved), change));
   }
 
+  /**
+   * As {@link #tryUpdate(String, Function)}, but if that change cannot be worked out or written
+   * down, makes the one {@code instead} gives for what went wrong.
+   */
+  <R> Optional<R> tryUpdate(
+      String instanceId,
+      Function<Snapshot<S, T>, Made<S, E, T, R>> change,
+      Function<Exception, Function<Snapshot<S, T>, Made<S, E, T, R>>> instead) {
+    return store.tryUpdate(
+        instanceId,
+        saved -> {
+          try {
+            return Trouble.contain(() -> changed(snapshot(instanceId, saved), change));
+          } catch (Exception e) {
+            return changed(snapshot(instanceId, saved), instead.apply(e));
+          }
+        });
+  }
+
   List<Store.Due> due(Instant now, int skip, int limit) {
     return store.due(now, skip, limit);
   }

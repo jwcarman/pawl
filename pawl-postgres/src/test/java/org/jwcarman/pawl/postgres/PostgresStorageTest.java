@@ -16,6 +16,7 @@
 package org.jwcarman.pawl.postgres;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.charset.StandardCharsets;
@@ -32,6 +33,9 @@ import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.store.Store;
 import org.jwcarman.pawl.test.StoreContract;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.jdbc.support.JdbcTransactionManager;
 
 class PostgresStorageTest extends StoreContract {
 
@@ -52,6 +56,30 @@ class PostgresStorageTest extends StoreContract {
                   return adding("outer");
                 }))
         .isInstanceOf(OptimisticLockingFailureException.class);
+    assertThat(store.events("a", 0)).hasSize(1);
+  }
+
+  /** As when an application has two databases, and mixes up what belongs to which. */
+  @Test
+  void a_transaction_manager_for_another_data_source_is_refused() {
+    String name = "mixed-up-" + UUID.randomUUID();
+    var elsewhere = new JdbcTransactionManager(new DelegatingDataSource(Backing.dataSource()));
+    Store store = new PostgresStorage(Backing.dataSource(), elsewhere).open(name);
+    assertThatIllegalStateException()
+        .isThrownBy(() -> store.update("a", before -> adding("one")))
+        .withMessageContaining("transaction manager");
+    assertThatIllegalStateException()
+        .isThrownBy(() -> store.tryUpdate("a", before -> adding("one")))
+        .withMessageContaining("transaction manager");
+    assertThat(storage().open(name).events("a", 0)).isEmpty();
+  }
+
+  @Test
+  void a_data_source_that_knows_about_transactions_will_do() {
+    var aware = new TransactionAwareDataSourceProxy(Backing.dataSource());
+    var manager = new JdbcTransactionManager(Backing.dataSource());
+    Store store = new PostgresStorage(aware, manager).open("aware-" + UUID.randomUUID());
+    store.update("a", before -> adding("one"));
     assertThat(store.events("a", 0)).hasSize(1);
   }
 

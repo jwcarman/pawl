@@ -105,6 +105,8 @@ public record SavedTask(
   public enum Status {
     PENDING,
     RUNNING,
-    AWAITING_REPLY
+    AWAITING_REPLY,
+    /** Cancelled with an attempt under way, whose answer still counts. There will be no other. */
+    CANCELLED
   }
 }

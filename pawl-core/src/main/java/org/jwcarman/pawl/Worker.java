@@ -17,8 +17,8 @@ package org.jwcarman.pawl;
 
 import java.time.Duration;
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
@@ -26,7 +26,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntFunction;
 import java.util.function.Predicate;
-import org.jwcarman.codec.CodecException;
 import org.jwcarman.pawl.store.Store;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,11 +79,11 @@ final class Worker implements AutoCloseable {
         LOG.trace("looking for work, {}", woken ? "woken" : "polling");
         // Before looking, never after: a wake-up during the pass must cause another.
         wake.drainPermits();
-        pass.run();
+        Trouble.contain(pass);
       } catch (InterruptedException _) {
         Thread.currentThread().interrupt();
         return;
-      } catch (RuntimeException e) {
+      } catch (Exception e) {
         LOG.error("could not look for work; trying again in {}", pollInterval, e);
       }
     }
@@ -132,9 +131,9 @@ final class Worker implements AutoCloseable {
 
   private static boolean settle(Engine<?, ?, ?, ?> engine, Store.Due due) {
     try {
-      return engine.settle(due);
+      return engine.settleOrPutOff(due);
     } catch (RuntimeException e) {
-      report("abandon", due.taskId(), "it will be tried again", e);
+      Trouble.report(LOG, "abandon", due.taskId(), "it will be tried again", e);
       return false;
     }
   }
@@ -143,14 +142,14 @@ final class Worker implements AutoCloseable {
   private <T> boolean start(Engine<?, ?, ?, T> engine, Store.Due due) {
     boolean performing = false;
     try {
-      Engine.Claim<T> claim = engine.claim(due);
+      Engine.Claim<T> claim = engine.claimOrPutOff(due);
       if (claim.task().isPresent()) {
         perform(engine, claim.task().get());
         performing = true;
       }
       return claim.changed();
     } catch (RuntimeException e) {
-      report("start", due.taskId(), "it will be tried again", e);
+      Trouble.report(LOG, "start", due.taskId(), "it will be tried again", e);
       return false;
     } finally {
       if (!performing) {
@@ -168,9 +167,9 @@ final class Worker implements AutoCloseable {
     CompletableFuture<Boolean> ended = new CompletableFuture<>();
     performers.execute(() -> {
       try {
-        engine.perform(open);
-      } catch (RuntimeException e) {
-        report("record the outcome of", open.id(), "it will be presumed lost", e);
+        performAndRecord(engine, open);
+      } catch (Exception e) {
+        Trouble.report(LOG, "record the outcome of", open.id(), "it will be presumed lost", e);
       } finally {
         ended.complete(true);
       }
@@ -191,12 +190,13 @@ final class Worker implements AutoCloseable {
         });
   }
 
-  /** The cause of a codec's failure can quote the data, so only its own message is logged. */
-  private static void report(String what, UUID taskId, String next, RuntimeException e) {
-    if (e instanceof CodecException) {
-      LOG.error("could not {} task {}; {}: {}", what, taskId, next, e.getMessage());
-    } else {
-      LOG.error("could not {} task {}; {}", what, taskId, next, e);
+  private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open)
+      throws Exception {
+    try {
+      Trouble.contain(() -> engine.perform(open));
+    } catch (ExecutionException e) {
+      // An Error, which is no more of an answer than an exception is.
+      Trouble.contain(() -> engine.failed(open, e));
     }
   }
 

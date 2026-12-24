@@ -179,10 +179,19 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
 
   /** Takes a due task for the caller to {@link #perform}. A busy instance yields nothing. */
   Claim<T> claim(Store.Due due) {
-    Optional<Noted<Claim<T>>> claimed =
-        instances.tryUpdate(due.instanceId(), changing(draft -> draft.claim(due.taskId())));
-    claimed.ifPresent(claim -> instances.afterCommit(claim::log));
-    return claimed.map(Noted::result).orElseGet(() -> new Claim<>(false, Optional.empty()));
+    return committed(
+        instances.tryUpdate(due.instanceId(), changing(draft -> draft.claim(due.taskId()))),
+        Claim.nothing());
+  }
+
+  /** As {@link #claim}, but one that fails is left for a minute, not tried again at once. */
+  Claim<T> claimOrPutOff(Store.Due due) {
+    return committed(
+        instances.tryUpdate(
+            due.instanceId(),
+            changing(draft -> draft.claim(due.taskId())),
+            e -> puttingOff(due, e, new Claim<>(true, Optional.empty()))),
+        Claim.nothing());
   }
 
   /** A page of committed tasks with no attempt left to make. */
@@ -191,11 +200,29 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
   }
 
   /** Deals with a {@link #spent} task. Says whether anything was written. */
-  boolean settle(Store.Due due) {
-    Optional<Noted<Boolean>> settled =
-        instances.tryUpdate(due.instanceId(), changing(draft -> draft.settle(due.taskId())));
-    settled.ifPresent(noted -> instances.afterCommit(noted::log));
-    return settled.map(Noted::result).orElse(false);
+  boolean settleOrPutOff(Store.Due due) {
+    return committed(
+        instances.tryUpdate(
+            due.instanceId(),
+            changing(draft -> draft.settle(due.taskId())),
+            e -> puttingOff(due, e, true)),
+        false);
+  }
+
+  private <R> R committed(Optional<Noted<R>> made, R otherwise) {
+    made.ifPresent(noted -> instances.afterCommit(noted::log));
+    return made.map(Noted::result).orElse(otherwise);
+  }
+
+  /** Or whatever fails would be tried on every pass, by every server, for as long as it fails. */
+  private <R> Function<Snapshot<S, T>, Instances.Made<S, E, T, Noted<R>>> puttingOff(
+      Store.Due due, Exception e, R result) {
+    // Now, because if it was the database that failed there will be no commit to wait for.
+    Trouble.report(LOG, "deal with", due.taskId(), "leaving it for " + LOOK_AGAIN, e);
+    return changing(draft -> {
+      draft.putOff(due.taskId());
+      return result;
+    });
   }
 
   /** How long a claimed task has before it is presumed lost. */
@@ -218,7 +245,11 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
    * @param changed whether anything was written, so it is worth looking again
    * @param task the task to perform, unless it was abandoned or already taken
    */
-  record Claim<T>(boolean changed, Optional<OpenTask<T>> task) {}
+  record Claim<T>(boolean changed, Optional<OpenTask<T>> task) {
+    static <T> Claim<T> nothing() {
+      return new Claim<>(false, Optional.empty());
+    }
+  }
 
   /** A result, and what to log about it once it is committed. */
   private record Noted<R>(R result, List<Runnable> notes) {
@@ -263,10 +294,15 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
                       open.deadline())),
               "an attempt must come to something");
     } catch (Exception e) {
-      atomically(open.instanceId(), draft -> draft.failed(open, e));
+      failed(open, e);
       return;
     }
     atomically(open.instanceId(), draft -> draft.finished(open, outcome));
+  }
+
+  /** Records an attempt that had no answer. */
+  void failed(OpenTask<T> open, Exception cause) {
+    atomically(open.instanceId(), draft -> draft.failed(open, cause));
   }
 
   /** One change being worked out. Thrown away if the instance moves on before it commits. */
@@ -316,9 +352,13 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
       for (T cancelled : decision.cancelled()) {
         tasks
             .values()
-            .removeIf(open ->
-                open.status() != Status.RUNNING
-                    && open.task().filter(cancelled::equals).isPresent());
+            .removeIf(
+                open -> !isUnderWay(open) && open.task().filter(cancelled::equals).isPresent());
+        // One that is under way may still have an answer, but gets no other chance.
+        tasks.replaceAll((id, open) ->
+            open.task().filter(cancelled::equals).isPresent()
+                ? open.now(Status.CANCELLED, open.attemptsMade(), open.actionableAt())
+                : open);
       }
       for (Decision.Planned<T> planned : decision.tasks()) {
         create(planned);
@@ -364,7 +404,7 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
     Claim<T> claim(UUID taskId) {
       OpenTask<T> open = tasks.get(taskId);
       if (!isDue(open)) {
-        return new Claim<>(false, Optional.empty());
+        return Claim.nothing();
       }
       if (settled(open)) {
         return new Claim<>(true, Optional.empty());
@@ -389,11 +429,12 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
     }
 
     private boolean settled(OpenTask<T> open) {
-      if (!now.isBefore(open.deadline())) {
-        abandon(open, expired(open));
+      if (open.status() == Status.CANCELLED) {
+        callOff(open);
         return true;
       }
-      if (open.content() instanceof Content.Unreadable<T>(var _, Exception cause)) {
+      boolean expired = !now.isBefore(open.deadline());
+      if (!expired && open.content() instanceof Content.Unreadable<T>(var _, Exception cause)) {
         lookAgain(open, "it", cause);
         return true;
       }
@@ -402,6 +443,10 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
         current = stateOf(before);
       } catch (InvalidPayloadException | UnsupportedFormatException e) {
         lookAgain(open, "what has happened to its instance", e);
+        return true;
+      }
+      if (expired) {
+        abandon(open, expired(open));
         return true;
       }
       if (open.attemptsMade() >= open.policy().maxAttempts()) {
@@ -413,17 +458,23 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
 
     /** Leaves a task for a version of the application that can read what this one cannot. */
     private void lookAgain(OpenTask<T> open, String what, Exception cause) {
-      put(open.now(open.status(), open.attemptsMade(), beforeDeadline(open, LOOK_AGAIN)));
+      Instant next =
+          now.isBefore(open.deadline()) ? beforeDeadline(open, LOOK_AGAIN) : now.plus(LOOK_AGAIN);
+      put(open.now(open.status(), open.attemptsMade(), next));
       notes.add(() ->
           LOG.error(
-              "leaving task {} of {}/{} alone, because {} cannot be read; looking again until {}:"
-                  + " {}",
+              "leaving task {} of {}/{} alone, because {} cannot be read; looking again at {}: {}",
               open.id(),
               name,
               open.instanceId(),
               what,
-              open.deadline(),
+              next,
               cause.getMessage()));
+    }
+
+    void putOff(UUID taskId) {
+      tasks.computeIfPresent(
+          taskId, (id, open) -> open.now(open.status(), open.attemptsMade(), now.plus(LOOK_AGAIN)));
     }
 
     private Instant beforeDeadline(OpenTask<T> open, Duration wait) {
@@ -444,15 +495,19 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
         case TaskOutcome.Finished<C>(Optional<C> command) -> answered(open, command);
         case TaskOutcome.AwaitingReply<C>(Optional<C> command) when stillOurs(open) -> {
           // The task is dealt with first, so the command may cancel it.
-          put(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
+          if (isCancelled(open)) {
+            callOff(open);
+          } else {
+            put(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
+          }
           command.ifPresent(this::step);
           yield Receipt.ACCEPTED;
         }
         case TaskOutcome.Failed<C>(C command, Exception cause) when stillOurs(open) -> {
-          boolean again = again(open, cause);
+          boolean over = !again(open, cause);
           step(command);
-          if (!again) {
-            abandon(open, new AbandonedTask.Failed<>(open.task().orElseThrow(), cause));
+          if (over) {
+            giveUp(open, cause);
           }
           yield Receipt.ACCEPTED;
         }
@@ -486,13 +541,39 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
         return Receipt.IGNORED;
       }
       if (!again(open, cause)) {
-        abandon(open, new AbandonedTask.Failed<>(open.task().orElseThrow(), cause));
+        giveUp(open, cause);
       }
       return Receipt.ACCEPTED;
     }
 
-    /** Queues another attempt. False when there are none left, or no time for one. */
+    /** The last attempt has failed, which only matters if somebody still wants the task. */
+    private void giveUp(OpenTask<T> open, Exception cause) {
+      if (isCancelled(open)) {
+        callOff(open);
+      } else {
+        abandon(open, new AbandonedTask.Failed<>(open.task().orElseThrow(), cause));
+      }
+    }
+
+    /** The rules cancelled it, so there is nothing to tell them. */
+    private void callOff(OpenTask<T> open) {
+      tasks.remove(open.id());
+      notes.add(() ->
+          LOG.info(
+              "{} of {}/{} was cancelled after {} attempts, the last with no answer",
+              open.describe(),
+              name,
+              open.instanceId(),
+              open.attemptsMade()));
+    }
+
+    /**
+     * Queues another attempt. False when there are none left, no time for one, or it is cancelled.
+     */
     private boolean again(OpenTask<T> open, Exception cause) {
+      if (isCancelled(open)) {
+        return false;
+      }
       Instant next = now.plus(open.policy().backoff().pauseAfter(open.attemptsMade(), random));
       if (open.attemptsMade() >= open.policy().maxAttempts() || !next.isBefore(open.deadline())) {
         return false;
@@ -514,13 +595,14 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
     private void abandon(OpenTask<T> open, AbandonedTask<T> abandoned) {
       tasks.remove(open.id());
       notes.add(() ->
-          LOG.info(
+          LOG.warn(
               "abandoned {} of {}/{} after {} attempts: {}",
               open.describe(),
               name,
               open.instanceId(),
               open.attemptsMade(),
-              abandoned.getClass().getSimpleName()));
+              abandoned.getClass().getSimpleName(),
+              abandoned instanceof AbandonedTask.Failed<T> failed ? failed.cause() : null));
       handler.onAbandoned(abandoned).ifPresent(this::step);
     }
 
@@ -531,9 +613,16 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
     /** False when the attempt outlived its timeout and another has the task, or it is over. */
     private boolean stillOurs(OpenTask<T> open) {
       OpenTask<T> latest = tasks.get(open.id());
-      return latest != null
-          && latest.status() == Status.RUNNING
-          && latest.attemptsMade() == open.attemptsMade();
+      return latest != null && isUnderWay(latest) && latest.attemptsMade() == open.attemptsMade();
+    }
+
+    private boolean isUnderWay(OpenTask<T> open) {
+      return open.status() == Status.RUNNING || open.status() == Status.CANCELLED;
+    }
+
+    /** Whether it was cancelled since {@code open} was claimed. */
+    private boolean isCancelled(OpenTask<T> open) {
+      return tasks.get(open.id()).status() == Status.CANCELLED;
     }
   }
 }

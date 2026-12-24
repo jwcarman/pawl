@@ -49,12 +49,13 @@ A decision can hold more:
 | `.performAll(tasks)` | several |
 | `.performAfter(delay, task)` | a task that is not due yet, which is all a durable timer is |
 | `.performAt(moment, task)` | the same, for a moment rather than a delay |
-| `.cancel(task)` | calls off an equal task that is not running |
+| `.cancel(task)` | calls off an equal task |
 
 A task must be explained by an event, so a decision with tasks and no event is refused.
 
-Cancelling is best effort. A task that is already running cannot be recalled, so its answer may still
-arrive. Let the rules ignore it.
+A cancelled task is not attempted again, and `onAbandoned` is not told. An attempt that is already running
+cannot be recalled, though, and its answer still counts: if the card was charged after all, the rules need
+to know. Say what that means in the state the cancelling led to, or ignore it.
 
 ## Time
 

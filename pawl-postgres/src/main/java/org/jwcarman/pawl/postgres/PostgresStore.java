@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.postgres;
 
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
@@ -33,6 +34,7 @@ import org.jwcarman.pawl.store.SavedState;
 import org.jwcarman.pawl.store.SavedTask;
 import org.jwcarman.pawl.store.Store;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -48,7 +50,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <p>The version is still checked on writing. Under repeatable read the caller's snapshot can
  * predate the lock, and then the change must fail rather than overwrite what it did not see.
  */
-record PostgresStore(String name, JdbcClient jdbc, TransactionTemplate transactions)
+record PostgresStore(
+    String name, JdbcOperations operations, JdbcClient jdbc, TransactionTemplate transactions)
     implements Store {
 
   /**
@@ -84,6 +87,7 @@ record PostgresStore(String name, JdbcClient jdbc, TransactionTemplate transacti
   @Override
   public <R> R update(String instanceId, Function<SavedInstance, Change<R>> change) {
     return transactions.execute(status -> {
+      requireTransaction();
       jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")
           .param(lockKey(instanceId))
           .query(row -> {});
@@ -94,6 +98,7 @@ record PostgresStore(String name, JdbcClient jdbc, TransactionTemplate transacti
   @Override
   public <R> Optional<R> tryUpdate(String instanceId, Function<SavedInstance, Change<R>> change) {
     return transactions.execute(status -> {
+      requireTransaction();
       boolean ours =
           jdbc.sql("SELECT pg_try_advisory_xact_lock(hashtextextended(?, 0))")
               .param(lockKey(instanceId))
@@ -101,6 +106,14 @@ record PostgresStore(String name, JdbcClient jdbc, TransactionTemplate transacti
               .single();
       return ours ? Optional.of(apply(instanceId, change)) : Optional.empty();
     });
+  }
+
+  /** Without one, each statement would commit alone and the lock would be let go at once. */
+  private void requireTransaction() {
+    if (Boolean.TRUE.equals(operations.execute(Connection::getAutoCommit))) {
+      throw new IllegalStateException(
+          "the transaction manager given to PostgresStorage is not the one for its DataSource");
+    }
   }
 
   /** Advisory locks are shared by the whole database, hence the prefix. */

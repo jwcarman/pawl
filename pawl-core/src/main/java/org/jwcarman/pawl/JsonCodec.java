@@ -26,6 +26,7 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.deser.AbstractDeserializer;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.TypeSerializer;
 
@@ -51,9 +52,7 @@ record JsonCodec<X>(JsonMapper mapper, JavaType type) implements Codec<X> {
               + ": name it where the class is declared, or fill it in with a subclass, as in"
               + " new Rules<Order>() {}");
     }
-    if (type.getRawClass().isSealed()) {
-      requireEachKindToSayWhichItIs(what, mapper, type);
-    }
+    requireEachKindToSayWhichItIs(what, mapper, type);
     return new JsonCodec<>(mapper, type);
   }
 
@@ -72,12 +71,16 @@ record JsonCodec<X>(JsonMapper mapper, JavaType type) implements Codec<X> {
     SerializationContext context = mapper._serializationContext();
     TypeSerializer kinds = context.findTypeSerializer(type);
     if (kinds == null) {
-      throw new IllegalArgumentException(
-          "nothing would say which kind of "
-              + type.getRawClass().getName()
-              + " each of the "
-              + what
-              + " is: annotate it with @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)");
+      if (type.getRawClass().isSealed() || cannotBeCreated(mapper, type)) {
+        throw new IllegalArgumentException(
+            "nothing would say which kind of "
+                + type.getRawClass().getName()
+                + " each of the "
+                + what
+                + " is: it must be sealed, and annotated with"
+                + " @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)");
+      }
+      return;
     }
     // Jackson can also tell kinds apart by their properties, and then there are no names to clash.
     if (kinds.getTypeIdResolver() != null) {
@@ -93,6 +96,12 @@ record JsonCodec<X>(JsonMapper mapper, JavaType type) implements Codec<X> {
             }
           });
     }
+  }
+
+  /** An interface or an abstract class, unless Jackson has been told or knows what to make. */
+  private static boolean cannotBeCreated(JsonMapper mapper, JavaType type) {
+    return mapper._deserializationContext().findRootValueDeserializer(type)
+        instanceof AbstractDeserializer;
   }
 
   private static Stream<Class<?>> members(Class<?> type) {

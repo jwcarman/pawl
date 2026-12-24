@@ -109,5 +109,8 @@ The first three are `Known`: it is known which task it was, which is often all t
 **Abandoned does not mean not done.** The work may have happened and only the answer been lost. That is
 why the example says `RecordNoOrder`, and leads to a state that asks a person to look.
 
+If `onAbandoned` itself fails, or the rules fail on what it says, the task is kept and tried again every
+minute, with an error in the log each time.
+
 Return empty only when the state machine is not waiting for the task. One that is waiting and hears
 nothing waits forever.
