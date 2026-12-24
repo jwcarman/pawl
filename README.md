@@ -1,9 +1,8 @@
 <h1>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/ratchet-dark.svg">
-    <img alt="" src="docs/assets/logo/ratchet.svg" width="72" height="72" align="middle">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/lockup-dark.svg">
+    <img alt="Pawl" src="docs/assets/logo/lockup.svg" width="300">
   </picture>
-  Pawl
 </h1>
 
 [![CI](https://github.com/jwcarman/pawl/actions/workflows/maven.yml/badge.svg)](https://github.com/jwcarman/pawl/actions/workflows/maven.yml)
