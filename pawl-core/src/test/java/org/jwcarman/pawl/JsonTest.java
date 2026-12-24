@@ -276,7 +276,7 @@ class JsonTest {
         });
     Decider<String, String, String, String> vague = new Vague<>("");
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> pawl.stateMachine("vague", vague))
+        .isThrownBy(pawl.stateMachine("vague", vague)::manual)
         .withMessageContaining("cannot tell the type of the states");
   }
 
@@ -302,7 +302,7 @@ class JsonTest {
     Pawl pawl = Pawl.on(new Shelf());
     var clashing = new Clashing();
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> pawl.stateMachine("clashing", clashing))
+        .isThrownBy(pawl.stateMachine("clashing", clashing)::manual)
         .withMessageContaining("Same");
   }
 
@@ -387,6 +387,24 @@ class JsonTest {
     return new Queueing<I>() {};
   }
 
+  /** Has nothing to do. */
+  private static final class Nobody<T, C> implements TaskHandler<T, C> {
+    @Override
+    public TaskPolicy policyFor(T task) {
+      return TaskPolicy.once();
+    }
+
+    @Override
+    public TaskOutcome<C> perform(T task, TaskContext context) {
+      return TaskOutcome.done();
+    }
+
+    @Override
+    public Optional<C> onAbandoned(AbandonedTask<T> abandoned, TaskContext context) {
+      return Optional.empty();
+    }
+  }
+
   @Nested
   class A_generic_state_machine {
 
@@ -396,7 +414,7 @@ class JsonTest {
     void is_refused_when_nothing_says_what_is_inside_its_states() {
       var orders = new Queueing<Order>();
       assertThatIllegalArgumentException()
-          .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .isThrownBy(pawl.stateMachine("orders", orders)::manual)
           .withMessageContaining("cannot tell the type of the states");
     }
 
@@ -404,7 +422,7 @@ class JsonTest {
     void is_refused_when_its_states_carry_the_rules() {
       var chain = new Chain<Order>(List.of());
       assertThatIllegalArgumentException()
-          .isThrownBy(() -> pawl.stateMachine("chain", chain))
+          .isThrownBy(pawl.stateMachine("chain", chain)::manual)
           .withMessageContaining("cannot tell the type of the states");
     }
 
@@ -412,7 +430,7 @@ class JsonTest {
     void is_refused_when_a_generic_method_made_it() {
       Decider<Queue<Order>, Order, List<Order>, Optional<Order>> orders = queueing();
       assertThatIllegalArgumentException()
-          .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .isThrownBy(pawl.stateMachine("orders", orders)::manual)
           .withMessageContaining("cannot tell the type of the states");
     }
 
@@ -420,7 +438,7 @@ class JsonTest {
     void is_refused_when_what_fills_it_in_could_be_anything() {
       var anything = new Anything();
       assertThatIllegalArgumentException()
-          .isThrownBy(() -> pawl.stateMachine("anything", anything))
+          .isThrownBy(pawl.stateMachine("anything", anything)::manual)
           .withMessageContaining("cannot tell the type of the states");
     }
 
@@ -442,21 +460,23 @@ class JsonTest {
       class Bounded<O extends Order> extends Queueing<O> {}
       var orders = new Bounded<Order>();
       assertThatIllegalArgumentException()
-          .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .isThrownBy(pawl.stateMachine("orders", orders)::manual)
           .withMessageContaining("cannot tell the type of the states");
     }
 
     @Test
     void may_have_a_type_variable_that_is_not_saved() {
       var labelled = new Labelled<>(12);
-      assertThatNoException().isThrownBy(() -> pawl.stateMachine("labelled", labelled));
+      assertThatNoException()
+          .isThrownBy(pawl.stateMachine("labelled", labelled).performing(new Nobody<>())::manual);
     }
 
     @Test
     void may_have_one_that_is_bounded_by_itself() {
       class Sorted<L extends Comparable<L>> extends OrderQueue {}
       var sorted = new Sorted<Integer>();
-      assertThatNoException().isThrownBy(() -> pawl.stateMachine("sorted", sorted));
+      assertThatNoException()
+          .isThrownBy(pawl.stateMachine("sorted", sorted).performing(new Nobody<>())::manual);
     }
   }
 

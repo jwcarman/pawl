@@ -16,7 +16,7 @@ each value is saved with the name of its class:
 public sealed interface Event {
 ```
 
-`stateMachine` refuses states, events or tasks of a sealed type without it, or with two kinds saved under
+Pawl refuses to start with states, events or tasks of a sealed type without it, or with two kinds saved under
 one name. It does not look inside them: annotate a sealed type that is only used in a field as well, or it
 will be saved and never read again.
 
@@ -30,7 +30,8 @@ of it.
 | rename the state machine | no, its name is part of every key |
 | add a new command | yes, commands are not saved |
 
-Give `Pawl.json` a mapper of your own to change how anything is written.
+Give `Pawl.json` a mapper of your own to change how anything is written, or a state machine
+[codecs of its own](storage.md#something-other-than-json) to save it as something else.
 
 ## Changing the rules
 

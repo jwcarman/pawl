@@ -21,6 +21,10 @@ Nothing has been released yet. This is what the first release would hold.
 - **Replies that arrive later**, by instance id and task id. The first answer wins.
 - **`pawl-postgres`** keeps state machines beside the application's own tables and joins its
   transactions. It is made of three tables, created by a Liquibase changelog in the jar.
+- **Compression and encryption** of saved states, events and tasks, by giving `Pawl.transform` a
+  `Codec<byte[]>` from [Codec](https://github.com/jwcarman/codec).
+- **Formats other than JSON**, by giving a state machine codecs of its own. Pawl checks at startup that the
+  initial state can be read back, and `RoundTrip` in `pawl-test` checks examples of everything else.
 - **`pawl-spring-boot-starter`** gives a Spring Boot application a `Pawl` on its own database.
 - **`pawl-test`** has an in-memory store, a clock that moves when told to, and a contract test for new
   stores.

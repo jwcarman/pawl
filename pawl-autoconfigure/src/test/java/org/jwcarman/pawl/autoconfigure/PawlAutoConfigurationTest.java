@@ -41,6 +41,8 @@ import org.jwcarman.pawl.test.VirtualTime;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -133,6 +135,24 @@ class PawlAutoConfigurationTest {
     withDatabase
         .withBean(Pawl.class, () -> own)
         .run(context -> assertThat(context.getBean(Pawl.class)).isSameAs(own));
+  }
+
+  /** As when an application wants everything encrypted, and nothing else changed. */
+  @Test
+  void a_pawl_of_its_own_can_use_the_storage_it_would_have_had() {
+    withDatabase
+        .withUserConfiguration(OwnPawl.class)
+        .run(context ->
+            assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(PostgresStorage.class));
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  static class OwnPawl {
+
+    @Bean
+    Pawl pawl(Storage storage) {
+      return Pawl.on(storage);
+    }
   }
 
   @Test

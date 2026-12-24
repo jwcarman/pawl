@@ -86,5 +86,5 @@ is written that way, with reminders and escalation.
 uses smart states, and undoes earlier steps when a later one fails.
 
 A generic class must say what it is made of, because Java forgets what a plain `new` was given. Fill the
-types in with a subclass, such as `new Approvals<Receipt>() {}`. `stateMachine` refuses one that
+types in with a subclass, such as `new Approvals<Receipt>() {}`. Pawl refuses to start one that
 leaves them out.

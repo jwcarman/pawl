@@ -61,3 +61,18 @@ everything yourself. The starter then leaves that one to you.
 
 Your application's `JsonMapper` is not used. A setting changed for a web API would otherwise change how
 saved states are read. If you want your own, declare a `Pawl` and give it `json(mapper)`.
+
+The same goes for [compressing or encrypting](storage.md#compressing-and-encrypting) what is saved. Take the
+starter's `Storage`, so that your `Pawl` still keeps everything in your database:
+
+```java
+@Bean
+Pawl pawl(Storage storage, EnvelopeCodec encryption) {
+  return Pawl.on(storage)
+      .transform(new GzipCodec())
+      .transform(encryption);
+}
+```
+
+A `Pawl` of your own does not read `pawl.poll-interval` or your `Clock` bean. Give it `pollEvery` and
+`clock` if you need them.

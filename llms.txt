@@ -53,7 +53,7 @@ The API and the tables will change without notice; check the
 
 ## Operating
 
-- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, other stores
+- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
 
 ## Example

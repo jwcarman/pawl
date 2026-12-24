@@ -23,6 +23,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
+import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.specular.TypeRef;
 import tools.jackson.databind.json.JsonMapper;
@@ -39,6 +40,7 @@ public final class Pawl {
 
   private final Storage storage;
   private final JsonMapper json;
+  private final Optional<Codec<byte[]>> transform;
   private final Clock clock;
   private final RandomGenerator random;
   private final Duration pollInterval;
@@ -46,11 +48,13 @@ public final class Pawl {
   private Pawl(
       Storage storage,
       JsonMapper json,
+      Optional<Codec<byte[]>> transform,
       Clock clock,
       RandomGenerator random,
       Duration pollInterval) {
     this.storage = Objects.requireNonNull(storage, "storage must not be null");
     this.json = json;
+    this.transform = transform;
     this.clock = Objects.requireNonNull(clock, "clock must not be null");
     this.random = Objects.requireNonNull(random, "random must not be null");
     this.pollInterval = pollInterval;
@@ -63,6 +67,7 @@ public final class Pawl {
     return new Pawl(
         storage,
         JsonMapper.builder().build(),
+        Optional.empty(),
         Clock.systemUTC(),
         () -> ThreadLocalRandom.current().nextLong(),
         USUAL_POLL_INTERVAL);
@@ -70,23 +75,50 @@ public final class Pawl {
 
   /** What time it is. The clocks of servers sharing a database should agree. */
   public Pawl clock(Clock time) {
-    return new Pawl(storage, json, time, random, pollInterval);
+    return new Pawl(storage, json, transform, time, random, pollInterval);
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
   public Pawl random(RandomGenerator source) {
-    return new Pawl(storage, json, clock, source, pollInterval);
+    return new Pawl(storage, json, transform, clock, source, pollInterval);
   }
 
   /**
-   * How states, events and tasks are written. A sealed type needs Jackson's {@code JsonTypeInfo},
-   * or nothing would say which of its kinds was saved. {@code JsonTypeInfo.Id.SIMPLE_NAME} is a
-   * good choice: a class saved under its simple name can be moved, though not renamed.
+   * How states, events and tasks are written as JSON. A sealed type needs Jackson's {@code
+   * JsonTypeInfo}, or nothing would say which of its kinds was saved. {@code
+   * JsonTypeInfo.Id.SIMPLE_NAME} is a good choice: a class saved under its simple name can be
+   * moved, though not renamed. A state machine that is not to be saved as JSON has {@link
+   * StateMachineBuilder#codecs} instead.
    */
   public Pawl json(JsonMapper mapper) {
     return new Pawl(
         storage,
         Objects.requireNonNull(mapper, "mapper must not be null"),
+        transform,
+        clock,
+        random,
+        pollInterval);
+  }
+
+  /**
+   * Adds something to do to the bytes of states, events and tasks before they are saved, and to
+   * undo when they are read. Compression and encryption are what it is for. The first one added is
+   * given what they were written as, and each one after it what the one before made, so add
+   * encryption last. Ids, names, versions, times and policies are saved as they are, because work
+   * is found by them.
+   *
+   * <p>Nothing says which transforms a value was saved with, so settle them before saving anything:
+   * what was written with some cannot be read with others. Codec's {@code VersionedCodec} does say,
+   * so start with that if they may ever change.
+   *
+   * @param next must be safe to share between threads
+   */
+  public Pawl transform(Codec<byte[]> next) {
+    Objects.requireNonNull(next, "next must not be null");
+    return new Pawl(
+        storage,
+        json,
+        Optional.of(transform.map(before -> before.andThen(next)).orElse(next)),
         clock,
         random,
         pollInterval);
@@ -100,7 +132,7 @@ public final class Pawl {
     if (interval.toMillis() < 1) {
       throw new IllegalArgumentException("the interval must be at least a millisecond");
     }
-    return new Pawl(storage, json, clock, random, interval);
+    return new Pawl(storage, json, transform, clock, random, interval);
   }
 
   /**
@@ -122,14 +154,16 @@ public final class Pawl {
   public <S, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
       String name, Decider<S, C, E, T> decider) {
     Ids.requireValid("a state machine's name", name);
-    IntFunction<Optional<TypeRef<?>>> declared = declaration(decider);
-    Instances.Codecs<S, E, T> codecs =
-        new Instances.Codecs<>(
-            JsonCodec.saving("states", json, declared.apply(0)),
-            JsonCodec.saving("events", json, declared.apply(2)),
-            JsonCodec.saving("tasks", json, declared.apply(3)));
     return new StateMachineBuilder<>(
-        name, decider, storage.open(name), codecs, clock, random, pollInterval);
+        name, decider, storage, () -> asJson(decider), transform, clock, random, pollInterval);
+  }
+
+  private <S, E, T> Instances.Codecs<S, E, T> asJson(Decider<S, ?, E, T> decider) {
+    IntFunction<Optional<TypeRef<?>>> declared = declaration(decider);
+    return new Instances.Codecs<>(
+        JsonCodec.saving("states", json, declared.apply(0)),
+        JsonCodec.saving("events", json, declared.apply(2)),
+        JsonCodec.saving("tasks", json, declared.apply(3)));
   }
 
   /** The types a decider works in, by position, from where the application wrote them down. */

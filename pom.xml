@@ -56,7 +56,7 @@
 
     <properties>
         <java.release>25</java.release>
-        <codec.version>0.10.0</codec.version>
+        <codec.version>0.11.0</codec.version>
         <specular.version>0.6.0</specular.version>
         <spring-boot.version>4.2.1</spring-boot.version>
         <migratory.version>0.2.0</migratory.version>
@@ -90,6 +90,26 @@
             <dependency>
                 <groupId>org.jwcarman.codec</groupId>
                 <artifactId>codec-core</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-transforms</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-crypto</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-versioned</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-fory</artifactId>
                 <version>${codec.version}</version>
             </dependency>
             <dependency>
