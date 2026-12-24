@@ -77,6 +77,10 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
     return store.due(now, skip, limit);
   }
 
+  List<Store.Due> spent(Instant now, int skip, int limit) {
+    return store.spent(now, skip, limit);
+  }
+
   Optional<Instant> nextDue(Instant now) {
     return store.nextDue(now);
   }

@@ -72,7 +72,9 @@ a person needs a longer one than the usual hour.**
 The policy is saved with the task. Changing it in code affects new tasks and not those already
 waiting.
 
-Nothing stops an attempt that outlives its timeout. It may still be running when the next one starts.
+Nothing stops an attempt that outlives its timeout. It may still be running when the next one starts,
+and it no longer counts towards `tasksAtOnce`, so attempts that hang cannot hold up everything else.
+Give the calls a handler makes timeouts of their own, or the hung ones will pile up.
 The first answer wins, whichever attempt it comes from. Any later one is not used, and is logged as a
 warning, because the work may have been done twice.
 

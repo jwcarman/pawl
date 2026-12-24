@@ -83,3 +83,7 @@ It has the same `decide` and `apply`, with the state as the first argument, and 
 is written that way, with reminders and escalation.
 [OrderMachine](https://github.com/jwcarman/pawl/blob/main/pawl-postgres/src/test/java/org/jwcarman/pawl/examples/OrderMachine.java)
 uses smart states, and undoes earlier steps when a later one fails.
+
+A generic class must say what it is made of, because Java forgets what a plain `new` was given. Fill the
+types in with a subclass, such as `new Approvals<Receipt>() {}`. `stateMachine` refuses one that
+leaves them out.

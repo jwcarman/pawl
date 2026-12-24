@@ -67,6 +67,12 @@ public interface Store {
    */
   List<Due> due(Instant now, int skip, int limit);
 
+  /**
+   * As {@link #due}, but only tasks with no attempt left to make: the deadline has passed, or every
+   * attempt has been made. Dealing with these takes no work, so they need not wait behind the rest.
+   */
+  List<Due> spent(Instant now, int skip, int limit);
+
   /** The first moment after {@code now} that a task becomes actionable. */
   Optional<Instant> nextDue(Instant now);
 

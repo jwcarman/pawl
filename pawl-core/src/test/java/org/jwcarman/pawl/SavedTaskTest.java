@@ -26,6 +26,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Nested;
@@ -34,6 +35,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.jwcarman.pawl.Notebook.Job;
 import org.jwcarman.pawl.Notebook.Jobs;
+import org.jwcarman.pawl.store.Store;
 import org.slf4j.LoggerFactory;
 
 /** What is fixed when a task is saved, and what becomes of it however long that is ago. */
@@ -78,6 +80,24 @@ class SavedTaskTest {
     assertThat(jobs.attempts).isEmpty();
     assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Expired<>(new Job("ship")));
     assertThat(notebooks.state("a").notes()).containsExactly("do ship", "abandoned");
+  }
+
+  /** As when a newer version has written an event that this one does not know. */
+  @Test
+  void a_task_is_not_performed_while_its_answer_could_not_be_taken() {
+    Shelf shelf = new Shelf();
+    Jobs jobs = working(TaskPolicy.once());
+    var notebooks = Notebook.servers(shelf, time).get().performing(jobs).manual();
+    notebooks.tell("a", "do ship");
+    shelf.spoilStates();
+    shelf.spoilEvents(1);
+    notebooks.runDue();
+    assertThat(jobs.attempts).isEmpty();
+    shelf.restore();
+    time.elapse(Duration.ofMinutes(1), notebooks);
+    assertThat(jobs.attempts).extracting(TaskContext::attempt).containsExactly(1);
+    assertThat(jobs.abandoned).isEmpty();
+    assertThat(notebooks.state("a").notes()).containsExactly("do ship", "done");
   }
 
   @Test
@@ -151,6 +171,63 @@ class SavedTaskTest {
     notebooks.runDue();
     assertThat(quick.attempts).extracting(TaskContext::attempt).containsExactly(2);
     assertThat(notebooks.state("a").notes()).containsExactly("do charge", "done");
+  }
+
+  /** What a worker does about tasks that need no handler's time, however busy the handlers are. */
+  @Nested
+  class Settling {
+
+    private final Shelf shelf = new Shelf();
+    private final Jobs jobs = working(TaskPolicy.once());
+    private final Engine<Notebook, String, String, Job> engine =
+        Notebook.servers(shelf, time).get().performing(jobs).engine();
+    private Store.Due due;
+
+    @BeforeEach
+    void save_a_task() {
+      engine.tell("a", "do ship");
+      due = engine.due(0).getFirst();
+    }
+
+    @Test
+    void leaves_a_task_that_can_still_be_performed() {
+      assertThat(engine.spent(0)).isEmpty();
+      assertThat(engine.settle(due)).isFalse();
+      assertThat(engine.claim(due).task()).get().extracting(OpenTask::attemptsMade).isEqualTo(1);
+    }
+
+    @Test
+    void abandons_a_last_attempt_that_never_reported_back() {
+      engine.claim(due);
+      assertThat(engine.settle(due)).as("while it is running").isFalse();
+      time.advance(Duration.ofMinutes(1));
+      assertThat(engine.spent(0)).containsExactly(due);
+      assertThat(engine.settle(due)).isTrue();
+      assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Lost<>(new Job("ship")));
+      assertThat(engine.state("a").notes()).containsExactly("do ship", "abandoned");
+      assertThat(engine.settle(due)).as("once it is over").isFalse();
+    }
+
+    @Test
+    void leaves_an_instance_somebody_else_is_changing() {
+      time.advance(Duration.ofHours(1));
+      shelf.keepBusy(List.of("a"));
+      assertThat(engine.settle(due)).isFalse();
+      assertThat(jobs.abandoned).isEmpty();
+    }
+
+    @Test
+    void looks_again_later_when_the_instance_cannot_be_read() {
+      engine.claim(due);
+      time.advance(Duration.ofMinutes(1));
+      shelf.spoilStates();
+      shelf.spoilEvents(1);
+      assertThat(engine.settle(due)).isTrue();
+      assertThat(jobs.abandoned).isEmpty();
+      assertThat(engine.spent(0)).as("until a minute has gone by").isEmpty();
+      time.advance(Duration.ofMinutes(1));
+      assertThat(engine.spent(0)).containsExactly(due);
+    }
   }
 
   /** The first attempt outlives its timeout, so a second is running before it comes back. */

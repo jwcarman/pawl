@@ -17,6 +17,7 @@ package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -25,8 +26,10 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -117,6 +120,134 @@ class JsonTest {
     assertThatIllegalArgumentException()
         .isThrownBy(() -> pawl.stateMachine("vague", vague))
         .withMessageContaining("cannot tell the type of the states");
+  }
+
+  record Order(String item) {}
+
+  record Queue<I>(List<I> waiting) {}
+
+  /** Generic, so what it is made of depends on where it is created. */
+  private static class Queueing<I> implements Decider<Queue<I>, I, List<I>, Optional<I>> {
+    @Override
+    public Queue<I> initial() {
+      return new Queue<>(List.of());
+    }
+
+    @Override
+    public Decision<List<I>, Optional<I>> decide(Queue<I> queue, I command, Instant now) {
+      return happened(List.of(command));
+    }
+
+    @Override
+    public Queue<I> apply(Queue<I> queue, List<I> event) {
+      return new Queue<>(Stream.concat(queue.waiting().stream(), event.stream()).toList());
+    }
+  }
+
+  private record Chain<I>(List<I> links) implements SmartState<Chain<I>, I, String, String> {
+    @Override
+    public Decision<String, String> decide(I command, Instant now) {
+      return ignore();
+    }
+
+    @Override
+    public Chain<I> apply(String event) {
+      return this;
+    }
+  }
+
+  /** Its own type variable is nobody else's business. */
+  private static final class Labelled<L> implements Decider<String, String, String, String> {
+    private final L label;
+
+    Labelled(L label) {
+      this.label = label;
+    }
+
+    @Override
+    public String initial() {
+      return label.toString();
+    }
+
+    @Override
+    public Decision<String, String> decide(String state, String command, Instant now) {
+      return happened(command);
+    }
+
+    @Override
+    public String apply(String state, String event) {
+      return event;
+    }
+  }
+
+  private static <I> Decider<Queue<I>, I, List<I>, Optional<I>> queueing() {
+    return new Queueing<I>() {};
+  }
+
+  @Nested
+  class A_generic_state_machine {
+
+    private final Pawl pawl = Pawl.on(new Shelf());
+
+    @Test
+    void is_refused_when_nothing_says_what_is_inside_its_states() {
+      var orders = new Queueing<Order>();
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .withMessageContaining("cannot tell the type of the states");
+    }
+
+    @Test
+    void is_refused_when_its_states_carry_the_rules() {
+      var chain = new Chain<Order>(List.of());
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> pawl.stateMachine("chain", chain))
+          .withMessageContaining("cannot tell the type of the states");
+    }
+
+    @Test
+    void is_refused_when_a_generic_method_made_it() {
+      Decider<Queue<Order>, Order, List<Order>, Optional<Order>> orders = queueing();
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .withMessageContaining("cannot tell the type of the states");
+    }
+
+    @Test
+    void keeps_its_types_when_a_class_fills_them_in() {
+      var orders =
+          pawl.stateMachine("orders", new Queueing<Order>() {})
+              .performing(new Idle<Optional<Order>, Order>())
+              .manual();
+      orders.tell("a", new Order("lamp"));
+      assertThat(orders.state("a").waiting()).containsExactly(new Order("lamp"));
+      assertThat(orders.history("a"))
+          .extracting(Recorded::event)
+          .containsExactly(List.of(new Order("lamp")));
+    }
+
+    @Test
+    void may_have_a_type_variable_that_is_not_saved() {
+      var labelled = new Labelled<>(12);
+      assertThatNoException().isThrownBy(() -> pawl.stateMachine("labelled", labelled));
+    }
+  }
+
+  private record Idle<T, C>() implements TaskHandler<T, C> {
+    @Override
+    public TaskPolicy policyFor(T task) {
+      return TaskPolicy.once();
+    }
+
+    @Override
+    public TaskOutcome<C> perform(T task, TaskContext context) {
+      return TaskOutcome.done();
+    }
+
+    @Override
+    public Optional<C> onAbandoned(AbandonedTask<T> abandoned) {
+      return Optional.empty();
+    }
   }
 
   private record Vague<X>(X initial) implements Decider<X, X, X, X> {

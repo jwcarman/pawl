@@ -18,6 +18,7 @@ package org.jwcarman.pawl;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
 import org.jwcarman.codec.Codec;
@@ -114,28 +115,39 @@ public final class Pawl {
   public <S, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
       String name, Decider<S, C, E, T> decider) {
     Ids.requireValid("a state machine's name", name);
-    JavaType[] declared = declaration(decider);
+    Declaration declared = declaration(decider);
     Instances.Codecs<S, E, T> codecs =
         new Instances.Codecs<>(
-            codec("states", declared[0]),
-            codec("events", declared[2]),
-            codec("tasks", declared[3]));
+            codec("states", declared, 0),
+            codec("events", declared, 2),
+            codec("tasks", declared, 3));
     return new StateMachineBuilder<>(
         name, decider, storage.open(name), codecs, clock, random, pollInterval);
   }
 
-  /** The types a decider works in, from where the application wrote them down. */
-  private JavaType[] declaration(Decider<?, ?, ?, ?> decider) {
+  /** The types a decider works in, and which of them, by position, are not fully known. */
+  private record Declaration(JavaType[] types, Set<Integer> unknown) {}
+
+  /** What a decider works in, from where the application wrote it down. */
+  private Declaration declaration(Decider<?, ?, ?, ?> decider) {
     return decider instanceof SmartStateDecider<?, ?, ?, ?>(var initial)
-        ? json.constructType(initial.getClass()).findTypeParameters(SmartState.class)
-        : json.constructType(decider.getClass()).findTypeParameters(Decider.class);
+        ? declaration(initial.getClass(), SmartState.class)
+        : declaration(decider.getClass(), Decider.class);
   }
 
-  private <X> Codec<X> codec(String what, JavaType type) {
-    // What a type variable comes to when nothing says what it stands for.
-    if (type.isJavaLangObject()) {
+  private Declaration declaration(Class<?> type, Class<?> target) {
+    return new Declaration(
+        json.constructType(type).findTypeParameters(target), DeclaredTypes.unknown(type, target));
+  }
+
+  private <X> Codec<X> codec(String what, Declaration declared, int position) {
+    JavaType type = declared.types()[position];
+    if (declared.unknown().contains(position) || type.isJavaLangObject()) {
       throw new IllegalArgumentException(
-          "cannot tell the type of the " + what + ": name it where the class is declared");
+          "cannot tell the type of the "
+              + what
+              + ": name it where the class is declared, or fill it in with a subclass, as in"
+              + " new Rules<Order>() {}");
     }
     SealedTypes.requireDistinctNames(type.getRawClass());
     return new JsonCodec<>(json, type);

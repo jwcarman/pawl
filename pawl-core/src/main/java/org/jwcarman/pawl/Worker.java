@@ -18,10 +18,14 @@ package org.jwcarman.pawl;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.function.IntFunction;
+import java.util.function.Predicate;
 import org.jwcarman.codec.CodecException;
 import org.jwcarman.pawl.store.Store;
 import org.slf4j.Logger;
@@ -45,11 +49,13 @@ final class Worker implements AutoCloseable {
   private final ExecutorService performers = Executors.newVirtualThreadPerTaskExecutor();
   private final Thread loop;
   private volatile boolean closing;
+  // Only the loop uses this.
+  private long nextSettling = System.nanoTime();
 
   private <T> Worker(Engine<?, ?, ?, T> engine, Duration pollInterval, int atOnce) {
     this.pollInterval = pollInterval;
     this.slots = new Semaphore(atOnce);
-    this.pass = () -> startDue(engine);
+    this.pass = () -> look(engine);
     Runnable listener = wake::release;
     engine.onWork(listener);
     this.detach = () -> engine.offWork(listener);
@@ -58,7 +64,7 @@ final class Worker implements AutoCloseable {
 
   /**
    * @param pollInterval how late a timer, a retry or another process's task may be noticed
-   * @param atOnce the most tasks to perform at the same time
+   * @param atOnce the most tasks to perform at the same time, not counting any out of time
    */
   static Worker start(Engine<?, ?, ?, ?> engine, Duration pollInterval, int atOnce) {
     Worker worker = new Worker(engine, pollInterval, atOnce);
@@ -84,17 +90,35 @@ final class Worker implements AutoCloseable {
     }
   }
 
-  private <T> void startDue(Engine<?, ?, ?, T> engine) {
+  private <T> void look(Engine<?, ?, ?, T> engine) {
+    // However busy the handlers are, and however much is queued ahead. Not on every wake-up, or a
+    // long queue would be searched again each time a task finished.
+    if (System.nanoTime() - nextSettling >= 0) {
+      nextSettling = System.nanoTime() + pollInterval.toNanos();
+      each(engine::spent, () -> true, due -> settle(engine, due));
+    }
+    // Finishing a task frees a slot and wakes the loop, so nothing is lost by stopping for want of
+    // one.
+    each(engine::due, slots::tryAcquire, due -> start(engine, due));
+  }
+
+  /**
+   * Acts on every task found, for as long as acting changes anything.
+   *
+   * @param ready asked before each one. Stops for good when it says no.
+   * @param act says whether anything changed, so that what is found has moved up
+   */
+  private void each(
+      IntFunction<List<Store.Due>> find, BooleanSupplier ready, Predicate<Store.Due> act) {
     int skip = 0;
     while (!closing) {
-      List<Store.Due> page = engine.due(skip);
+      List<Store.Due> page = find.apply(skip);
       boolean progress = false;
       for (Store.Due due : page) {
-        // Finishing a task frees a slot and wakes the loop, so nothing is lost by stopping.
-        if (closing || !slots.tryAcquire()) {
+        if (closing || !ready.getAsBoolean()) {
           return;
         }
-        progress |= start(engine, due);
+        progress |= act.test(due);
       }
       if (progress) {
         skip = 0;
@@ -106,14 +130,22 @@ final class Worker implements AutoCloseable {
     }
   }
 
+  private static boolean settle(Engine<?, ?, ?, ?> engine, Store.Due due) {
+    try {
+      return engine.settle(due);
+    } catch (RuntimeException e) {
+      report("abandon", due.taskId(), "it will be tried again", e);
+      return false;
+    }
+  }
+
   /** Holds one slot on entry, and gives it back unless there is something to perform. */
   private <T> boolean start(Engine<?, ?, ?, T> engine, Store.Due due) {
     boolean performing = false;
     try {
       Engine.Claim<T> claim = engine.claim(due);
       if (claim.task().isPresent()) {
-        OpenTask<T> open = claim.task().get();
-        performers.execute(() -> perform(engine, open));
+        perform(engine, claim.task().get());
         performing = true;
       }
       return claim.changed();
@@ -127,15 +159,36 @@ final class Worker implements AutoCloseable {
     }
   }
 
+  /**
+   * Performs a task in the background. Its slot is free again when it ends or when its time is up,
+   * whichever is first, so attempts that never end cannot use up every slot. One that is out of
+   * time is not interrupted: it may yet have an answer.
+   */
   private <T> void perform(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
-    try {
-      engine.perform(open);
-    } catch (RuntimeException e) {
-      report("record the outcome of", open.id(), "it will be presumed lost", e);
-    } finally {
-      slots.release();
-      wake.release();
-    }
+    CompletableFuture<Boolean> ended = new CompletableFuture<>();
+    performers.execute(() -> {
+      try {
+        engine.perform(open);
+      } catch (RuntimeException e) {
+        report("record the outcome of", open.id(), "it will be presumed lost", e);
+      } finally {
+        ended.complete(true);
+      }
+    });
+    ended
+        .completeOnTimeout(false, engine.timeLeft(open).toMillis() + 1, TimeUnit.MILLISECONDS)
+        .thenAccept(inTime -> {
+          if (!inTime) {
+            LOG.warn(
+                "attempt {} at task {} of {} is out of time and still running; starting others in"
+                    + " its place",
+                open.attemptsMade(),
+                open.id(),
+                open.instanceId());
+          }
+          slots.release();
+          wake.release();
+        });
   }
 
   /** The cause of a codec's failure can quote the data, so only its own message is logged. */

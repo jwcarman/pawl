@@ -24,6 +24,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -151,6 +152,77 @@ class WorkerTest {
       await().until(() -> reported.contains("good"));
     }
     assertThat(counters.openTasks("good")).isEmpty();
+  }
+
+  /** Performs "do hold" until told to stop, and gives everything else a tenth of a second. */
+  private record Holding(Duration holdFor, CountDownLatch finish, List<String> performed)
+      implements TaskHandler<Notebook.Job, String> {
+
+    private static final Duration SOON = Duration.ofMillis(100);
+
+    @Override
+    public TaskPolicy policyFor(Notebook.Job job) {
+      return job.name().equals("hold")
+          ? TaskPolicy.once(holdFor)
+          : TaskPolicy.once(SOON).within(SOON);
+    }
+
+    @Override
+    public TaskOutcome<String> perform(Notebook.Job job, TaskContext context) {
+      performed.add(context.instanceId());
+      if (job.name().equals("hold")) {
+        hold(finish);
+      }
+      return TaskOutcome.tell("done");
+    }
+
+    @Override
+    public Optional<String> onAbandoned(AbandonedTask<Notebook.Job> abandoned) {
+      if (abandoned.equals(new AbandonedTask.Expired<>(new Notebook.Job("fail")))) {
+        throw new IllegalStateException("broken handler");
+      }
+      return Optional.of("abandoned");
+    }
+  }
+
+  @Test
+  void an_attempt_that_outlives_its_timeout_gives_up_its_place() {
+    CountDownLatch finish = new CountDownLatch(1);
+    var handler = new Holding(Duration.ofMillis(100), finish, reported);
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().performing(handler).engine();
+    try (var _ = Worker.start(notebooks, Duration.ofMillis(20), 1)) {
+      try {
+        notebooks.tell("stuck", "do hold");
+        await().until(() -> notebooks.state("stuck").notes().contains("abandoned"));
+        notebooks.tell("next", "do hold");
+        await().until(() -> notebooks.state("next").notes().contains("abandoned"));
+      } finally {
+        finish.countDown();
+      }
+    }
+    assertThat(reported).containsExactly("stuck", "next");
+    assertThat(notebooks.state("stuck").notes()).containsExactly("do hold", "abandoned");
+  }
+
+  @Test
+  void a_deadline_is_kept_while_every_place_is_taken() {
+    CountDownLatch finish = new CountDownLatch(1);
+    var handler = new Holding(NEVER, finish, reported);
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().performing(handler).engine();
+    try (var _ = Worker.start(notebooks, Duration.ofMillis(20), 1)) {
+      try {
+        notebooks.tell("slow", "do hold");
+        await().until(() -> reported.contains("slow"));
+        notebooks.tell("broken", "do fail");
+        notebooks.tell("late", "do ship");
+        await().until(() -> notebooks.state("late").notes().contains("abandoned"));
+        assertThat(notebooks.state("slow").notes()).containsExactly("do hold");
+      } finally {
+        finish.countDown();
+      }
+    }
+    assertThat(reported).containsExactly("slow");
+    assertThat(notebooks.state("slow").notes()).containsExactly("do hold", "done");
   }
 
   @Test

@@ -263,16 +263,40 @@ record PostgresStore(String name, JdbcClient jdbc, TransactionTemplate transacti
 
   @Override
   public List<Due> due(Instant now, int skip, int limit) {
+    return found(
+        """
+        SELECT instance_id, id FROM pawl_task
+        WHERE state_machine = ? AND actionable_at <= ?
+        ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
+        """,
+        name,
+        utc(now),
+        skip,
+        limit);
+  }
+
+  @Override
+  public List<Due> spent(Instant now, int skip, int limit) {
+    return found(
+        """
+        SELECT instance_id, id FROM pawl_task
+        WHERE state_machine = ? AND actionable_at <= ?
+          AND (deadline <= ? OR attempts_made >= max_attempts)
+        ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
+        """,
+        name,
+        utc(now),
+        utc(now),
+        skip,
+        limit);
+  }
+
+  private List<Due> found(String sql, Object... params) {
     if (TransactionSynchronizationManager.isActualTransactionActive()) {
       throw new IllegalStateException("tasks cannot be performed inside a caller's transaction");
     }
-    return jdbc.sql(
-            """
-            SELECT instance_id, id FROM pawl_task
-            WHERE state_machine = ? AND actionable_at <= ?
-            ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
-            """)
-        .params(name, utc(now), skip, limit)
+    return jdbc.sql(sql)
+        .params(params)
         .query((row, n) -> new Due(row.getString("instance_id"), row.getObject("id", UUID.class)))
         .list();
   }

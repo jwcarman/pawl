@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 import org.jwcarman.pawl.store.Change;
 import org.jwcarman.pawl.store.SavedEvent;
@@ -135,8 +136,24 @@ public final class MemoryStorage implements Storage {
 
     @Override
     public List<Due> due(Instant now, int skip, int limit) {
+      return due(now, skip, limit, _ -> true);
+    }
+
+    @Override
+    public List<Due> spent(Instant now, int skip, int limit) {
+      return due(
+          now,
+          skip,
+          limit,
+          task ->
+              !now.isBefore(task.deadline())
+                  || task.progress().attemptsMade() >= task.limits().maxAttempts());
+    }
+
+    private List<Due> due(Instant now, int skip, int limit, Predicate<SavedTask> wanted) {
       return tasks()
           .filter(placed -> !placed.actionableAt().isAfter(now))
+          .filter(placed -> wanted.test(placed.task()))
           .skip(skip)
           .limit(limit)
           .map(placed -> new Due(placed.instanceId(), placed.task().id()))

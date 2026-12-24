@@ -29,6 +29,8 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
+import org.jwcarman.codec.InvalidPayloadException;
+import org.jwcarman.codec.UnsupportedFormatException;
 import org.jwcarman.pawl.OpenTask.Content;
 import org.jwcarman.pawl.store.SavedTask.Status;
 import org.jwcarman.pawl.store.Store;
@@ -181,6 +183,24 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
         instances.tryUpdate(due.instanceId(), changing(draft -> draft.claim(due.taskId())));
     claimed.ifPresent(claim -> instances.afterCommit(claim::log));
     return claimed.map(Noted::result).orElseGet(() -> new Claim<>(false, Optional.empty()));
+  }
+
+  /** A page of committed tasks with no attempt left to make. */
+  List<Store.Due> spent(int skip) {
+    return instances.spent(clock.instant(), skip, PAGE);
+  }
+
+  /** Deals with a {@link #spent} task. Says whether anything was written. */
+  boolean settle(Store.Due due) {
+    Optional<Noted<Boolean>> settled =
+        instances.tryUpdate(due.instanceId(), changing(draft -> draft.settle(due.taskId())));
+    settled.ifPresent(noted -> instances.afterCommit(noted::log));
+    return settled.map(Noted::result).orElse(false);
+  }
+
+  /** How long a claimed task has before it is presumed lost. */
+  Duration timeLeft(OpenTask<T> claimed) {
+    return Duration.between(clock.instant(), claimed.actionableAt());
   }
 
   /** Has {@code listener} told whenever a commit may have left something to do. */
@@ -343,33 +363,67 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
     /** Marks a task running before it is performed, so a crash leaves something to find. */
     Claim<T> claim(UUID taskId) {
       OpenTask<T> open = tasks.get(taskId);
-      if (open == null || open.actionableAt().isAfter(now)) {
+      if (!isDue(open)) {
         return new Claim<>(false, Optional.empty());
       }
+      if (settled(open)) {
+        return new Claim<>(true, Optional.empty());
+      }
+      OpenTask<T> claimed =
+          open.now(
+              Status.RUNNING,
+              open.attemptsMade() + 1,
+              beforeDeadline(open, open.policy().attemptTimeout()));
+      put(claimed);
+      return new Claim<>(true, Optional.of(claimed));
+    }
+
+    /** Whether there was anything to do about a due task short of performing it. */
+    boolean settle(UUID taskId) {
+      OpenTask<T> open = tasks.get(taskId);
+      return isDue(open) && settled(open);
+    }
+
+    private boolean isDue(OpenTask<T> open) {
+      return open != null && !open.actionableAt().isAfter(now);
+    }
+
+    private boolean settled(OpenTask<T> open) {
       if (!now.isBefore(open.deadline())) {
         abandon(open, expired(open));
-      } else if (open.content() instanceof Content.Unreadable<T>(var _, Exception cause)) {
-        put(open.now(open.status(), open.attemptsMade(), beforeDeadline(open, LOOK_AGAIN)));
-        notes.add(() ->
-            LOG.error(
-                "cannot read task {} of {}/{}; looking again until {}: {}",
-                open.id(),
-                name,
-                open.instanceId(),
-                open.deadline(),
-                cause.getMessage()));
-      } else if (open.attemptsMade() >= open.policy().maxAttempts()) {
-        abandon(open, new AbandonedTask.Lost<>(open.task().orElseThrow()));
-      } else {
-        OpenTask<T> claimed =
-            open.now(
-                Status.RUNNING,
-                open.attemptsMade() + 1,
-                beforeDeadline(open, open.policy().attemptTimeout()));
-        put(claimed);
-        return new Claim<>(true, Optional.of(claimed));
+        return true;
       }
-      return new Claim<>(true, Optional.empty());
+      if (open.content() instanceof Content.Unreadable<T>(var _, Exception cause)) {
+        lookAgain(open, "it", cause);
+        return true;
+      }
+      // Before the work and not after it, when it would be too late to leave it to somebody else.
+      try {
+        current = stateOf(before);
+      } catch (InvalidPayloadException | UnsupportedFormatException e) {
+        lookAgain(open, "what has happened to its instance", e);
+        return true;
+      }
+      if (open.attemptsMade() >= open.policy().maxAttempts()) {
+        abandon(open, new AbandonedTask.Lost<>(open.task().orElseThrow()));
+        return true;
+      }
+      return false;
+    }
+
+    /** Leaves a task for a version of the application that can read what this one cannot. */
+    private void lookAgain(OpenTask<T> open, String what, Exception cause) {
+      put(open.now(open.status(), open.attemptsMade(), beforeDeadline(open, LOOK_AGAIN)));
+      notes.add(() ->
+          LOG.error(
+              "leaving task {} of {}/{} alone, because {} cannot be read; looking again until {}:"
+                  + " {}",
+              open.id(),
+              name,
+              open.instanceId(),
+              what,
+              open.deadline(),
+              cause.getMessage()));
     }
 
     private Instant beforeDeadline(OpenTask<T> open, Duration wait) {

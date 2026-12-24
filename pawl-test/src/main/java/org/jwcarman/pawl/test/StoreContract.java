@@ -305,6 +305,37 @@ public abstract class StoreContract {
     assertThat(found(store.due(NOON, 1, 10))).containsExactly(exactly.id());
   }
 
+  private static SavedTask at(SavedTask task, int attemptsMade, Instant deadline) {
+    return new SavedTask(
+        task.id(),
+        task.position(),
+        task.body(),
+        task.limits(),
+        task.createdAt(),
+        deadline,
+        new SavedTask.Progress(
+            SavedTask.Status.RUNNING, attemptsMade, task.progress().actionableAt()));
+  }
+
+  @Test
+  void spent_tasks_are_those_due_with_no_attempt_left_to_make() {
+    Store store = store();
+    Instant never = NOON.plus(Duration.ofDays(10));
+    SavedTask expired = at(due(NOON.minusMillis(1)), 0, NOON);
+    SavedTask lost = at(due(NOON), 4, never);
+    SavedTask lastAttemptLeft = at(due(NOON), 3, NOON.plusMillis(1));
+    SavedTask stillRunning = at(due(NOON.plusMillis(1)), 4, never);
+    write(store, "a", creating(lost));
+    write(store, "b", creating(expired));
+    write(store, "c", creating(lastAttemptLeft));
+    write(store, "d", creating(stillRunning));
+    assertThat(store.spent(NOON, 0, 10))
+        .containsExactly(new Store.Due("b", expired.id()), new Store.Due("a", lost.id()));
+    assertThat(found(store.spent(NOON, 0, 1))).containsExactly(expired.id());
+    assertThat(found(store.spent(NOON, 1, 10))).containsExactly(lost.id());
+    assertThat(storage().open(name + "-2").spent(NOON, 0, 10)).isEmpty();
+  }
+
   @Test
   void the_next_moment_is_after_now() {
     Store store = store();

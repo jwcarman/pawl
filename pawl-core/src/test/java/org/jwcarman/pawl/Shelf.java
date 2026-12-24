@@ -29,9 +29,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.jwcarman.pawl.store.Change;
@@ -214,7 +214,11 @@ final class Shelf implements Storage {
       }
     }
 
-    private record Waiting(String instanceId, UUID id, Instant at) {}
+    private record Waiting(String instanceId, SavedTask task) {
+      Instant at() {
+        return task.progress().actionableAt();
+      }
+    }
 
     private List<Waiting> waiting() {
       synchronized (Shelf.this) {
@@ -227,19 +231,33 @@ final class Shelf implements Storage {
     }
 
     private static List<Waiting> waiting(String instanceId, Kept kept) {
-      return kept.instance().tasks().stream()
-          .map(task -> new Waiting(instanceId, task.id(), task.progress().actionableAt()))
-          .toList();
+      return kept.instance().tasks().stream().map(task -> new Waiting(instanceId, task)).toList();
     }
 
     @Override
     public List<Due> due(Instant now, int skip, int limit) {
       failIfAsked(failingLooks);
+      return due(now, skip, limit, _ -> true);
+    }
+
+    @Override
+    public List<Due> spent(Instant now, int skip, int limit) {
+      return due(
+          now,
+          skip,
+          limit,
+          task ->
+              !now.isBefore(task.deadline())
+                  || task.progress().attemptsMade() >= task.limits().maxAttempts());
+    }
+
+    private List<Due> due(Instant now, int skip, int limit, Predicate<SavedTask> wanted) {
       return waiting().stream()
-          .filter(task -> !task.at().isAfter(now))
+          .filter(waiting -> !waiting.at().isAfter(now))
+          .filter(waiting -> wanted.test(waiting.task()))
           .skip(skip)
           .limit(limit)
-          .map(task -> new Due(task.instanceId(), task.id()))
+          .map(task -> new Due(task.instanceId(), task.task().id()))
           .toList();
     }
 

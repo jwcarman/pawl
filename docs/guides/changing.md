@@ -47,3 +47,7 @@ During a deployment, an old server may find a task that only the new version und
 task alone, logs an error, and looks again every minute, so a newer server can take it.
 
 If nobody can read it by its deadline, `onAbandoned` is told it was `Unreadable`.
+
+The same goes for a task the old server can read but whose instance has an event it cannot. It does not
+start work whose answer it could not save. An attempt that was already running when the new event was
+saved is the exception: its answer cannot be recorded, so it is presumed lost.
