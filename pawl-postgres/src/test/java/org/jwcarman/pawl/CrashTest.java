@@ -16,6 +16,7 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Path;
@@ -69,10 +70,11 @@ class CrashTest {
 
     survivor.runDue();
     assertThat(attempts).as("not presumed dead yet").isEmpty();
-    while (!survivor.openTasks("a").isEmpty()) {
-      Thread.sleep(100);
-      survivor.runDue();
-    }
+    await()
+        .until(() -> {
+          survivor.runDue();
+          return survivor.openTasks("a").isEmpty();
+        });
     assertThat(attempts).singleElement().extracting(TaskContext::attempt).isEqualTo(2);
   }
 }

@@ -50,6 +50,17 @@ public final class VirtualTime extends Clock {
     now = end;
   }
 
+  /** Only itself: two that agree now may not once one of them moves. */
+  @Override
+  public boolean equals(Object other) {
+    return this == other;
+  }
+
+  @Override
+  public int hashCode() {
+    return System.identityHashCode(this);
+  }
+
   @Override
   public Instant instant() {
     return now;

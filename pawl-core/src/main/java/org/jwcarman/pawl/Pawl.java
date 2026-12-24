@@ -126,8 +126,8 @@ public final class Pawl {
 
   /** The types a decider works in, from where the application wrote them down. */
   private JavaType[] declaration(Decider<?, ?, ?, ?> decider) {
-    return decider instanceof SmartStateDecider<?, ?, ?, ?> smart
-        ? json.constructType(smart.initial().getClass()).findTypeParameters(SmartState.class)
+    return decider instanceof SmartStateDecider<?, ?, ?, ?>(var initial)
+        ? json.constructType(initial.getClass()).findTypeParameters(SmartState.class)
         : json.constructType(decider.getClass()).findTypeParameters(Decider.class);
   }
 

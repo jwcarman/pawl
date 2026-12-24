@@ -57,7 +57,7 @@
         <migratory.version>0.2.0</migratory.version>
         <mimeo.version>0.2.0</mimeo.version>
         <testcontainers.version>2.0.5</testcontainers.version>
-        <!-- Measurements, not checks. Run them with -Dpawl.excludedGroups= -Dtest=ReplayCost -->
+        <!-- Measurements, not checks. Run them with -Dpawl.excludedGroups= -Dtest=ReplayCostTest -->
         <pawl.excludedGroups>cost</pawl.excludedGroups>
 
         <!-- SonarQube Cloud -->

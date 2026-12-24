@@ -17,6 +17,7 @@ package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -24,9 +25,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
@@ -59,13 +58,7 @@ class WorkerTest {
     return servers.get().performing(new Counter.Reporter(reporter)).engine();
   }
 
-  private static void until(BooleanSupplier condition) throws InterruptedException {
-    while (!condition.getAsBoolean()) {
-      TimeUnit.MILLISECONDS.sleep(5);
-    }
-  }
-
-  private static void await(CountDownLatch latch) {
+  private static void hold(CountDownLatch latch) {
     try {
       latch.await();
     } catch (InterruptedException e) {
@@ -76,11 +69,12 @@ class WorkerTest {
   @Test
   void performs_what_is_told_without_waiting_for_a_poll() throws Exception {
     var counters = counters(servers(), report);
-    try (Worker _ = Worker.start(counters, NEVER, 4)) {
+    try (var _ = Worker.start(counters, NEVER, 4)) {
       for (int i = 0; i < 50; i++) {
         counters.tell("m" + i % 5, new Command.Add(1));
       }
-      until(() -> IntStream.range(0, 5).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
+      await()
+          .until(() -> IntStream.range(0, 5).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
     }
     assertThat(reported).hasSize(50);
     for (int i = 0; i < 5; i++) {
@@ -100,14 +94,15 @@ class WorkerTest {
             context -> {
               most.accumulateAndGet(running.incrementAndGet(), Math::max);
               full.countDown();
-              await(full);
+              hold(full);
               running.decrementAndGet();
             });
     for (int i = 0; i < 12; i++) {
       counters.tell("m" + i, new Command.Add(1));
     }
-    try (Worker _ = Worker.start(counters, NEVER, 3)) {
-      until(() -> IntStream.range(0, 12).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
+    try (var _ = Worker.start(counters, NEVER, 3)) {
+      await()
+          .until(() -> IntStream.range(0, 12).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
     }
     assertThat(most.get()).isEqualTo(3);
   }
@@ -115,10 +110,11 @@ class WorkerTest {
   @Test
   void polls_for_work_left_by_somebody_else() throws Exception {
     var servers = servers();
-    try (Worker _ = Worker.start(counters(servers, report), Duration.ofMillis(50), 1)) {
+    try (var _ = Worker.start(counters(servers, report), Duration.ofMillis(50), 1)) {
       counters(servers, report).tell("a", new Command.Add(1));
-      until(() -> !reported.isEmpty());
+      await().until(() -> !reported.isEmpty());
     }
+    assertThat(reported).containsExactly("a");
   }
 
   @Test
@@ -130,7 +126,7 @@ class WorkerTest {
             servers(),
             context -> {
               started.countDown();
-              await(finish);
+              hold(finish);
               report.accept(context);
             });
     counters.tell("a", new Command.Add(1));
@@ -148,11 +144,11 @@ class WorkerTest {
   @Test
   void a_broken_machine_does_not_stop_it() throws Exception {
     var counters = counters(servers(), report);
-    try (Worker _ = Worker.start(counters, NEVER, 1)) {
+    try (var _ = Worker.start(counters, NEVER, 1)) {
       counters.tell("bad", new Command.Add(-1));
-      until(() -> reported.contains("bad"));
+      await().until(() -> reported.contains("bad"));
       counters.tell("good", new Command.Add(1));
-      until(() -> reported.contains("good"));
+      await().until(() -> reported.contains("good"));
     }
     assertThat(counters.openTasks("good")).isEmpty();
   }

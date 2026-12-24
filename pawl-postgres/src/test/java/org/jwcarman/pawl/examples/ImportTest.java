@@ -68,7 +68,7 @@ class ImportTest {
     public TaskPolicy policyFor(Task task) {
       return switch (task) {
         case Task.ImportChunk _ -> TaskPolicy.retrying(2).attemptTimeout(Duration.ofMinutes(5));
-        case Task.SendReport _ -> TaskPolicy.ONCE;
+        case Task.SendReport _ -> TaskPolicy.once();
       };
     }
 

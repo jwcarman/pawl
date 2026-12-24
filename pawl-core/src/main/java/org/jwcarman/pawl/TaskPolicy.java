@@ -33,9 +33,6 @@ import java.util.Objects;
 public record TaskPolicy(
     int maxAttempts, Duration attemptTimeout, Backoff backoff, Duration totalTimeout) {
 
-  /** One attempt, never repeated, for work that is not safe to do twice. */
-  public static final TaskPolicy ONCE = retrying(1);
-
   public TaskPolicy {
     Objects.requireNonNull(backoff, "backoff must not be null");
     if (maxAttempts < 1) {
@@ -46,9 +43,14 @@ public record TaskPolicy(
     }
   }
 
-  /** As {@link #ONCE}, for an attempt that takes longer or should take less. */
+  /** One attempt, never repeated, for work that is not safe to do twice. */
+  public static TaskPolicy once() {
+    return retrying(1);
+  }
+
+  /** As {@link #once()}, for an attempt that takes longer or should take less. */
   public static TaskPolicy once(Duration attemptTimeout) {
-    TaskPolicy once = ONCE.attemptTimeout(attemptTimeout);
+    TaskPolicy once = once().attemptTimeout(attemptTimeout);
     return attemptTimeout.compareTo(once.totalTimeout) > 0 ? once.within(attemptTimeout) : once;
   }
 

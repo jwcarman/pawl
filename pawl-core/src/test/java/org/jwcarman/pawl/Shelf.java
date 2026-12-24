@@ -23,12 +23,14 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -50,6 +52,9 @@ final class Shelf implements Storage {
   static final String RUBBISH = "card4111111111111111";
 
   private final Map<String, Books> machines = new HashMap<>();
+  private final Set<String> busy = new HashSet<>();
+  private final AtomicInteger failingLooks = new AtomicInteger();
+  private final AtomicInteger failingClaims = new AtomicInteger();
   private final Set<byte[]> spoiled = Collections.newSetFromMap(new IdentityHashMap<>());
 
   /** Each builder is one more server, or the same one restarted: they share what is saved. */
@@ -81,6 +86,27 @@ final class Shelf implements Storage {
 
   synchronized void restore() {
     spoiled.clear();
+  }
+
+  /** Has somebody else always be changing these instances. */
+  synchronized void keepBusy(Collection<String> instanceIds) {
+    busy.addAll(instanceIds);
+  }
+
+  /** Has the next few looks for work fail, as when a database is away. */
+  void failNextLooks(int looks) {
+    failingLooks.set(looks);
+  }
+
+  /** Has the next few attempts to take a task fail. */
+  void failNextClaims(int claims) {
+    failingClaims.set(claims);
+  }
+
+  private static void failIfAsked(AtomicInteger left) {
+    if (left.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
+      throw new IllegalStateException("the shelf is away");
+    }
   }
 
   private Stream<Kept> kept() {
@@ -158,6 +184,12 @@ final class Shelf implements Storage {
 
     @Override
     public <R> Optional<R> tryUpdate(String instanceId, Function<SavedInstance, Change<R>> change) {
+      failIfAsked(failingClaims);
+      synchronized (Shelf.this) {
+        if (busy.contains(instanceId)) {
+          return Optional.empty();
+        }
+      }
       return Optional.of(update(instanceId, change));
     }
 
@@ -202,6 +234,7 @@ final class Shelf implements Storage {
 
     @Override
     public List<Due> due(Instant now, int skip, int limit) {
+      failIfAsked(failingLooks);
       return waiting().stream()
           .filter(task -> !task.at().isAfter(now))
           .skip(skip)

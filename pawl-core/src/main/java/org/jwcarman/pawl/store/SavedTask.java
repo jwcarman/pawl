@@ -17,6 +17,8 @@ package org.jwcarman.pawl.store;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.UUID;
 import org.jwcarman.pawl.Backoff;
 
@@ -34,6 +36,51 @@ public record SavedTask(
     Instant createdAt,
     Instant deadline,
     Progress progress) {
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof SavedTask that
+        && id.equals(that.id)
+        && position == that.position
+        && Arrays.equals(body, that.body)
+        && limits.equals(that.limits)
+        && createdAt.equals(that.createdAt)
+        && deadline.equals(that.deadline)
+        && progress.equals(that.progress);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, position, Arrays.hashCode(body), limits, createdAt, deadline, progress);
+  }
+
+  /** Says how long the body is and not what is in it, which may be private. */
+  @Override
+  public String toString() {
+    return "SavedTask["
+        + "id="
+        + id
+        + ", "
+        + "position="
+        + position
+        + ", "
+        + "body="
+        + body.length
+        + " bytes"
+        + ", "
+        + "limits="
+        + limits
+        + ", "
+        + "createdAt="
+        + createdAt
+        + ", "
+        + "deadline="
+        + deadline
+        + ", "
+        + "progress="
+        + progress
+        + "]";
+  }
 
   /** How hard to try, as it was settled when the task was created. */
   public record Limits(int maxAttempts, Duration attemptTimeout, Backoff backoff) {}

@@ -16,6 +16,7 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -23,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -57,18 +57,12 @@ class PostgresWorkerTest {
     return servers.get().performing(new Counter.Reporter(reporter)).engine();
   }
 
-  private static void until(BooleanSupplier condition) throws InterruptedException {
-    while (!condition.getAsBoolean()) {
-      TimeUnit.MILLISECONDS.sleep(5);
-    }
-  }
-
   @Test
   void a_caller_who_has_not_committed_does_not_wake_it() throws Exception {
     var counters = counters(servers(), report);
     TransactionTemplate caller =
         new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
-    try (Worker _ = Worker.start(counters, NEVER, 1)) {
+    try (var _ = Worker.start(counters, NEVER, 1)) {
       caller.executeWithoutResult(status -> {
         counters.tell("undone", new Command.Add(1));
         status.setRollbackOnly();
@@ -78,7 +72,7 @@ class PostgresWorkerTest {
         // Long enough that a wake-up sent now would find nothing, and then never look again.
         pause();
       });
-      until(() -> !reported.isEmpty());
+      await().until(() -> !reported.isEmpty());
     }
     assertThat(reported).containsExactly("done");
   }
@@ -88,12 +82,12 @@ class PostgresWorkerTest {
     var servers = servers();
     var here = counters(servers, report);
     var there = counters(servers, report);
-    try (Worker _ = Worker.start(here, Duration.ofMillis(20), 4);
-        Worker _ = Worker.start(there, Duration.ofMillis(20), 4)) {
+    try (var _ = Worker.start(here, Duration.ofMillis(20), 4);
+        var _ = Worker.start(there, Duration.ofMillis(20), 4)) {
       for (int i = 0; i < 100; i++) {
         here.tell("m" + i % 10, new Command.Add(1));
       }
-      until(() -> reported.size() >= 100);
+      await().until(() -> reported.size() >= 100);
     }
     assertThat(reported).hasSize(100);
   }

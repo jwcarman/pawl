@@ -114,7 +114,8 @@ class AttemptTest {
   @Test
   void each_task_may_have_limits_of_its_own() {
     policy =
-        errand -> TaskPolicy.ONCE.within(Duration.ofMinutes(errand.name().equals("long") ? 60 : 1));
+        errand ->
+            TaskPolicy.once().within(Duration.ofMinutes(errand.name().equals("long") ? 60 : 1));
     var diaries = diaries();
     diaries.tell("a", "both");
     diaries.runDue();
@@ -125,7 +126,7 @@ class AttemptTest {
 
   @Test
   void once_means_once() {
-    policy = errand -> TaskPolicy.ONCE;
+    policy = errand -> TaskPolicy.once();
     work =
         context -> {
           throw new IOException("down");

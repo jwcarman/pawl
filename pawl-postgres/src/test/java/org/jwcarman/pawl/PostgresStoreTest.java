@@ -29,6 +29,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -146,8 +147,8 @@ class PostgresStoreTest {
       Future<?> slow = slowCaller(told, commit);
       told.await();
       Future<Receipt> rival = threads.submit(() -> counters.tell("a", new Command.Add(10)));
-      Thread.sleep(200);
-      assertThat(rival.isDone()).isFalse();
+      assertThatThrownBy(() -> rival.get(200, TimeUnit.MILLISECONDS))
+          .isInstanceOf(TimeoutException.class);
       commit.countDown();
       slow.get();
       assertThat(rival.get()).isEqualTo(Receipt.ACCEPTED);

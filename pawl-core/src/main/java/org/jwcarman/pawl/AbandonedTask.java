@@ -15,6 +15,9 @@
  */
 package org.jwcarman.pawl;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 /** A task that will not be tried again, and why. The work may have been done all the same. */
 public sealed interface AbandonedTask<T> {
 
@@ -39,5 +42,35 @@ public sealed interface AbandonedTask<T> {
    * @param body the task as it was saved
    */
   record Unreadable<T>(String instanceId, byte[] body, Exception cause)
-      implements AbandonedTask<T> {}
+      implements AbandonedTask<T> {
+
+    @Override
+    public boolean equals(Object other) {
+      return other instanceof Unreadable<?> that
+          && instanceId.equals(that.instanceId)
+          && Arrays.equals(body, that.body)
+          && cause.equals(that.cause);
+    }
+
+    @Override
+    public int hashCode() {
+      return Objects.hash(instanceId, Arrays.hashCode(body), cause);
+    }
+
+    /** Says how long the body is and not what is in it, which may be private. */
+    @Override
+    public String toString() {
+      return "Unreadable["
+          + "instanceId="
+          + instanceId
+          + ", "
+          + "body="
+          + body.length
+          + " bytes"
+          + ", "
+          + "cause="
+          + cause
+          + "]";
+    }
+  }
 }

@@ -155,10 +155,10 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
             default -> ignore();
           };
 
-      case State.Paid paid -> ignore();
-      case State.Rejected rejected -> ignore();
-      case State.Unanswered unanswered -> ignore();
-      case State.Unpaid unpaid -> ignore();
+      case State.Paid _ -> ignore();
+      case State.Rejected _ -> ignore();
+      case State.Unanswered _ -> ignore();
+      case State.Unpaid _ -> ignore();
     };
   }
 
@@ -193,10 +193,10 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
       case Event.Asked(int level) -> new State.Waiting(waiting(state).claim(), level, 0);
       case Event.Reminded(int reminder) ->
           new State.Waiting(waiting(state).claim(), waiting(state).level(), reminder);
-      case Event.Approved(String by) -> new State.Paying(waiting(state).claim());
+      case Event.Approved(_) -> new State.Paying(waiting(state).claim());
       case Event.Denied(String by, String reason) ->
           new State.Rejected(waiting(state).claim(), by, reason);
-      case Event.ApprovalExpired(String by) -> new State.Unanswered(waiting(state).claim());
+      case Event.ApprovalExpired(_) -> new State.Unanswered(waiting(state).claim());
       case Event.Reimbursed() -> new State.Paid(((State.Paying) state).claim());
       case Event.PaymentStuck(String problem) ->
           new State.Unpaid(((State.Paying) state).claim(), problem);

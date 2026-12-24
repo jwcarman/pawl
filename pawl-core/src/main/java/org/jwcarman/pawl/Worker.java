@@ -118,7 +118,7 @@ final class Worker implements AutoCloseable {
       }
       return claim.changed();
     } catch (RuntimeException e) {
-      report("could not start task {}; it will be tried again", due.taskId(), e);
+      report("start", due.taskId(), "it will be tried again", e);
       return false;
     } finally {
       if (!performing) {
@@ -131,7 +131,7 @@ final class Worker implements AutoCloseable {
     try {
       engine.perform(open);
     } catch (RuntimeException e) {
-      report("could not record how task {} went; it will be presumed lost", open.id(), e);
+      report("record the outcome of", open.id(), "it will be presumed lost", e);
     } finally {
       slots.release();
       wake.release();
@@ -139,11 +139,11 @@ final class Worker implements AutoCloseable {
   }
 
   /** The cause of a codec's failure can quote the data, so only its own message is logged. */
-  private static void report(String problem, UUID taskId, RuntimeException e) {
+  private static void report(String what, UUID taskId, String next, RuntimeException e) {
     if (e instanceof CodecException) {
-      LOG.error(problem + ": {}", taskId, e.getMessage());
+      LOG.error("could not {} task {}; {}: {}", what, taskId, next, e.getMessage());
     } else {
-      LOG.error(problem, taskId, e);
+      LOG.error("could not {} task {}; {}", what, taskId, next, e);
     }
   }
 

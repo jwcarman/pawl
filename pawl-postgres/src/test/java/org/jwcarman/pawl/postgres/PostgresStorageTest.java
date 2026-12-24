@@ -15,14 +15,51 @@
  */
 package org.jwcarman.pawl.postgres;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
 import org.jwcarman.pawl.Backing;
+import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.Storage;
+import org.jwcarman.pawl.store.Store;
 import org.jwcarman.pawl.test.StoreContract;
+import org.springframework.dao.OptimisticLockingFailureException;
 
 class PostgresStorageTest extends StoreContract {
 
   @Override
   protected Storage storage() {
     return Backing.postgres();
+  }
+
+  @Test
+  void a_change_that_changes_its_own_instance_fails_and_writes_nothing() {
+    Store store = storage().open("nested-" + UUID.randomUUID());
+    store.update("a", before -> adding("first"));
+    assertThatThrownBy(() ->
+            store.update(
+                "a",
+                before -> {
+                  store.update("a", again -> adding("inner"));
+                  return adding("outer");
+                }))
+        .isInstanceOf(OptimisticLockingFailureException.class);
+    assertThat(store.events("a", 0)).hasSize(1);
+  }
+
+  private static Change<String> adding(String body) {
+    var event = new SavedEvent(Instant.EPOCH, body.getBytes(StandardCharsets.UTF_8));
+    return new Change<>(
+        body,
+        Optional.of(
+            new Change.Write(List.of(event), Optional.empty(), List.of(), Map.of(), List.of())));
   }
 }

@@ -112,7 +112,7 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
                 carryOn(state, new Event.CancelRequested());
             default -> ignore();
           };
-      case State.Finished finished -> ignore();
+      case State.Finished _ -> ignore();
     };
   }
 
@@ -146,7 +146,7 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
     }
     State.Importing s = (State.Importing) state;
     return switch (event) {
-      case Event.Started started -> throw new IllegalStateException("handled above");
+      case Event.Started _ -> throw new IllegalStateException("handled above");
       case Event.ChunkHandedOut(int chunk) -> {
         Set<Integer> running = new HashSet<>(s.running());
         running.add(chunk);

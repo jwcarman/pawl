@@ -15,6 +15,9 @@
  */
 package org.jwcarman.pawl.store;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 /**
  * A state, kept so that the events before it need not be replayed.
  *
@@ -22,4 +25,34 @@ package org.jwcarman.pawl.store;
  *     the store's business.
  * @param events how many events led to it
  */
-public record SavedState(int revision, int events, byte[] body) {}
+public record SavedState(int revision, int events, byte[] body) {
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof SavedState that
+        && revision == that.revision
+        && events == that.events
+        && Arrays.equals(body, that.body);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(revision, events, Arrays.hashCode(body));
+  }
+
+  /** Says how long the body is and not what is in it, which may be private. */
+  @Override
+  public String toString() {
+    return "SavedState["
+        + "revision="
+        + revision
+        + ", "
+        + "events="
+        + events
+        + ", "
+        + "body="
+        + body.length
+        + " bytes"
+        + "]";
+  }
+}

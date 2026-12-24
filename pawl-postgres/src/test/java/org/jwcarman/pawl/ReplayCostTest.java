@@ -22,7 +22,7 @@ import org.jwcarman.pawl.Counter.Command;
 
 /** What a step costs as an instance's history grows. A measurement, so it asserts nothing. */
 @Tag("cost")
-class ReplayCost {
+class ReplayCostTest {
 
   private static final int STEPS = 200;
 

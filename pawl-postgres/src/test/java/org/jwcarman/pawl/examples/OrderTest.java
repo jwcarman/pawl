@@ -100,7 +100,7 @@ class OrderTest {
         case Task.ReserveStock _, Task.ChargeCard _, Task.RefundCard _, Task.ReleaseStock _ ->
             SAFE_TO_REPEAT;
         // The carrier cannot tell a repeat, and would send two.
-        case Task.ShipOrder _ -> TaskPolicy.ONCE;
+        case Task.ShipOrder _ -> TaskPolicy.once();
       };
     }
 

@@ -58,9 +58,9 @@ public record Backoff(Duration first, double multiplier, Duration max) {
   }
 
   Duration pauseAfter(int attemptsMade, RandomGenerator random) {
-    double grown = first.toMillis() * Math.pow(multiplier, attemptsMade - 1.0);
+    double grown = (double) first.toMillis() * Math.pow(multiplier, attemptsMade - 1.0);
     // Capped as a double, because a long would overflow after enough attempts.
-    double capped = Math.min(grown, max.toMillis());
+    double capped = Math.min(grown, (double) max.toMillis());
     return Duration.ofMillis((long) (capped * (1 - JITTER * random.nextDouble())));
   }
 }

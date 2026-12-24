@@ -59,9 +59,9 @@ class SavedTaskTest {
   @Test
   void work_that_must_not_be_repeated_survives_a_restart() {
     var servers = Notebook.servers(time);
-    servers.get().performing(working(TaskPolicy.ONCE)).manual().tell("a", "do ship");
+    servers.get().performing(working(TaskPolicy.once())).manual().tell("a", "do ship");
     time.advance(Duration.ofMinutes(30));
-    Jobs jobs = working(TaskPolicy.ONCE);
+    Jobs jobs = working(TaskPolicy.once());
     var restarted = servers.get().performing(jobs).manual();
     restarted.runDue();
     assertThat(jobs.attempts).hasSize(1);
@@ -70,7 +70,7 @@ class SavedTaskTest {
 
   @Test
   void nothing_is_performed_at_or_after_its_deadline() {
-    Jobs jobs = working(TaskPolicy.ONCE);
+    Jobs jobs = working(TaskPolicy.once());
     var notebooks = Notebook.servers(time).get().performing(jobs).manual();
     notebooks.tell("a", "do ship");
     time.advance(Duration.ofHours(1));
@@ -89,7 +89,7 @@ class SavedTaskTest {
             .within(Duration.ofMinutes(20));
     var servers = Notebook.servers(time);
     servers.get().performing(failing(before)).manual().tell("a", "do charge");
-    Jobs jobs = failing(TaskPolicy.ONCE);
+    Jobs jobs = failing(TaskPolicy.once());
     var changed = servers.get().performing(jobs).manual();
     time.elapse(Duration.ofMinutes(20), changed);
     assertThat(jobs.attempts).extracting(TaskContext::attempt).containsExactly(1, 2, 3, 4);
@@ -247,13 +247,13 @@ class SavedTaskTest {
   @ParameterizedTest
   @ValueSource(strings = {"", "  ", "a\0b"})
   void an_instance_needs_a_usable_id(String id) {
-    var notebooks = Notebook.servers(time).get().performing(working(TaskPolicy.ONCE)).manual();
+    var notebooks = Notebook.servers(time).get().performing(working(TaskPolicy.once())).manual();
     assertThatIllegalArgumentException().isThrownBy(() -> notebooks.tell(id, "hello"));
   }
 
   @Test
   void an_instances_id_has_a_longest_length() {
-    var notebooks = Notebook.servers(time).get().performing(working(TaskPolicy.ONCE)).manual();
+    var notebooks = Notebook.servers(time).get().performing(working(TaskPolicy.once())).manual();
     String longest = "x".repeat(200);
     assertThat(notebooks.tell(longest, "hello")).isEqualTo(Receipt.ACCEPTED);
     String longer = longest + "x";
@@ -264,7 +264,7 @@ class SavedTaskTest {
   class That_cannot_be_read {
 
     private final Shelf shelf = new Shelf();
-    private final Jobs jobs = working(TaskPolicy.ONCE);
+    private final Jobs jobs = working(TaskPolicy.once());
     private final ManualStateMachine<Notebook, String, String, Job> notebooks =
         Notebook.servers(shelf, time).get().performing(jobs).manual();
 

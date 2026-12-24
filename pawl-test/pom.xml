@@ -32,6 +32,12 @@
     <name>Pawl - Test</name>
     <description>Tests state machines without a database, and tests new stores</description>
 
+    <properties>
+        <!-- StoreContract is a test, though it ships in the jar, so SonarQube Cloud reads it as one. -->
+        <sonar.exclusions>**/StoreContract.java</sonar.exclusions>
+        <sonar.tests>src/test/java,src/main/java/org/jwcarman/pawl/test/StoreContract.java</sonar.tests>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.jwcarman.pawl</groupId>

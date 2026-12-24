@@ -95,7 +95,11 @@ public final class MemoryStorage implements Storage {
     private boolean replaced(String instanceId, Kept latest, Kept next) {
       // The very object that was read, so any change in between is noticed.
       return instances.compute(
-              instanceId, (id, now) -> (now == null ? Kept.NOTHING : now) == latest ? next : now)
+              instanceId,
+              (id, now) -> {
+                boolean unchanged = now == latest || (now == null && latest == Kept.NOTHING);
+                return unchanged ? next : now;
+              })
           == next;
     }
 

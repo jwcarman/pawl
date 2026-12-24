@@ -77,7 +77,7 @@ class ReplyTest {
             .get()
             .performing(
                 new Notebook.Jobs(
-                    TaskPolicy.ONCE,
+                    TaskPolicy.once(),
                     (job, context) -> {
                       assertThat(other.reply("a", context.taskId(), "yes"))
                           .isEqualTo(Receipt.ACCEPTED);

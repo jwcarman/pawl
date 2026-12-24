@@ -16,6 +16,8 @@
 package org.jwcarman.pawl;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.jwcarman.pawl.store.SavedTask.Limits;
@@ -41,10 +43,42 @@ record OpenTask<T>(
     Progress progress) {
 
   sealed interface Content<T> {
-    record Readable<T>(T task) implements Content<T> {}
+    /** Empty when it cannot be read. */
+    Optional<T> known();
+
+    record Readable<T>(T task) implements Content<T> {
+      @Override
+      public Optional<T> known() {
+        return Optional.of(task);
+      }
+    }
 
     /** Perhaps saved by a newer version of the application than this one. */
-    record Unreadable<T>(byte[] body, Exception cause) implements Content<T> {}
+    record Unreadable<T>(byte[] body, Exception cause) implements Content<T> {
+
+      @Override
+      public Optional<T> known() {
+        return Optional.empty();
+      }
+
+      @Override
+      public boolean equals(Object other) {
+        return other instanceof Unreadable<?> that
+            && Arrays.equals(body, that.body)
+            && cause.equals(that.cause);
+      }
+
+      @Override
+      public int hashCode() {
+        return Objects.hash(Arrays.hashCode(body), cause);
+      }
+
+      /** Says how long the body is and not what is in it, which may be private. */
+      @Override
+      public String toString() {
+        return "Unreadable[" + "body=" + body.length + " bytes" + ", " + "cause=" + cause + "]";
+      }
+    }
   }
 
   static <T> OpenTask<T> create(
@@ -61,7 +95,7 @@ record OpenTask<T>(
   }
 
   Optional<T> task() {
-    return content instanceof Content.Readable<T>(T task) ? Optional.of(task) : Optional.empty();
+    return content.known();
   }
 
   Status status() {

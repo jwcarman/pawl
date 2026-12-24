@@ -16,6 +16,25 @@
 package org.jwcarman.pawl.store;
 
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.Objects;
 
 /** An event and when it happened. */
-public record SavedEvent(Instant at, byte[] body) {}
+public record SavedEvent(Instant at, byte[] body) {
+
+  @Override
+  public boolean equals(Object other) {
+    return other instanceof SavedEvent that && at.equals(that.at) && Arrays.equals(body, that.body);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(at, Arrays.hashCode(body));
+  }
+
+  /** Says how long the body is and not what is in it, which may be private. */
+  @Override
+  public String toString() {
+    return "SavedEvent[" + "at=" + at + ", " + "body=" + body.length + " bytes" + "]";
+  }
+}
