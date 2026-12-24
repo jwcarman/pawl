@@ -63,9 +63,9 @@ record OpenTask<T>(
 
       @Override
       public boolean equals(Object other) {
-        return other instanceof Unreadable<?> that
-            && Arrays.equals(body, that.body)
-            && cause.equals(that.cause);
+        return other instanceof Unreadable<?>(var itsBody, var itsCause)
+            && Arrays.equals(body, itsBody)
+            && cause.equals(itsCause);
       }
 
       @Override

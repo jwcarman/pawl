@@ -46,10 +46,10 @@ public sealed interface AbandonedTask<T> {
 
     @Override
     public boolean equals(Object other) {
-      return other instanceof Unreadable<?> that
-          && instanceId.equals(that.instanceId)
-          && Arrays.equals(body, that.body)
-          && cause.equals(that.cause);
+      return other instanceof Unreadable<?>(var itsInstanceId, var itsBody, var itsCause)
+          && instanceId.equals(itsInstanceId)
+          && Arrays.equals(body, itsBody)
+          && cause.equals(itsCause);
     }
 
     @Override

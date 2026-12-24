@@ -116,7 +116,7 @@ class PrivateDataTest {
   }
 
   @Test
-  void an_unreadable_event_is_not_quoted() throws Exception {
+  void an_unreadable_event_is_not_quoted() {
     var engine = notebooks.snapshots(Snapshots.when(state -> false)).engine();
     engine.tell("a", "do charge");
     shelf.spoilEvents(1);

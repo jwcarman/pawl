@@ -24,7 +24,9 @@ public record SavedEvent(Instant at, byte[] body) {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof SavedEvent that && at.equals(that.at) && Arrays.equals(body, that.body);
+    return other instanceof SavedEvent(var itsAt, var itsBody)
+        && at.equals(itsAt)
+        && Arrays.equals(body, itsBody);
   }
 
   @Override

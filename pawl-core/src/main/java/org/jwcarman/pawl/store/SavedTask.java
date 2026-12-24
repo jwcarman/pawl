@@ -39,14 +39,23 @@ public record SavedTask(
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof SavedTask that
-        && id.equals(that.id)
-        && position == that.position
-        && Arrays.equals(body, that.body)
-        && limits.equals(that.limits)
-        && createdAt.equals(that.createdAt)
-        && deadline.equals(that.deadline)
-        && progress.equals(that.progress);
+    return other
+            instanceof
+            SavedTask(
+                var itsId,
+                var itsPosition,
+                var itsBody,
+                var itsLimits,
+                var itsCreatedAt,
+                var itsDeadline,
+                var itsProgress)
+        && id.equals(itsId)
+        && position == itsPosition
+        && Arrays.equals(body, itsBody)
+        && limits.equals(itsLimits)
+        && createdAt.equals(itsCreatedAt)
+        && deadline.equals(itsDeadline)
+        && progress.equals(itsProgress);
   }
 
   @Override

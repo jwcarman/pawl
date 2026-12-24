@@ -147,7 +147,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
             default -> ignore();
           };
 
-      case State.Paying(Claim claim) ->
+      case State.Paying _ ->
           switch (command) {
             case Command.RecordPayment() -> happened(new Event.Reimbursed());
             case Command.RecordNoPayment() ->

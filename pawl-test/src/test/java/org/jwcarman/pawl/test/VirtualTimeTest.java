@@ -24,6 +24,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -127,6 +128,6 @@ class VirtualTimeTest {
 
   @Test
   void two_clocks_that_agree_are_still_two() {
-    assertThat(time).isEqualTo(time).hasSameHashCodeAs(time).isNotEqualTo(new VirtualTime(NOON));
+    assertThat(Set.of(time, new VirtualTime(NOON))).hasSize(2);
   }
 }

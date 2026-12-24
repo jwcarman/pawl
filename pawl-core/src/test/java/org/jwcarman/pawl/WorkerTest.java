@@ -67,7 +67,7 @@ class WorkerTest {
   }
 
   @Test
-  void performs_what_is_told_without_waiting_for_a_poll() throws Exception {
+  void performs_what_is_told_without_waiting_for_a_poll() {
     var counters = counters(servers(), report);
     try (var _ = Worker.start(counters, NEVER, 4)) {
       for (int i = 0; i < 50; i++) {
@@ -84,7 +84,7 @@ class WorkerTest {
   }
 
   @Test
-  void performs_several_at_once_but_no_more_than_asked() throws Exception {
+  void performs_several_at_once_but_no_more_than_asked() {
     AtomicInteger running = new AtomicInteger();
     AtomicInteger most = new AtomicInteger();
     CountDownLatch full = new CountDownLatch(3);
@@ -108,7 +108,7 @@ class WorkerTest {
   }
 
   @Test
-  void polls_for_work_left_by_somebody_else() throws Exception {
+  void polls_for_work_left_by_somebody_else() {
     var servers = servers();
     try (var _ = Worker.start(counters(servers, report), Duration.ofMillis(50), 1)) {
       counters(servers, report).tell("a", new Command.Add(1));
@@ -142,7 +142,7 @@ class WorkerTest {
   }
 
   @Test
-  void a_broken_machine_does_not_stop_it() throws Exception {
+  void a_broken_machine_does_not_stop_it() {
     var counters = counters(servers(), report);
     try (var _ = Worker.start(counters, NEVER, 1)) {
       counters.tell("bad", new Command.Add(-1));

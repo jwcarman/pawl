@@ -23,7 +23,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -58,7 +57,7 @@ class PostgresWorkerTest {
   }
 
   @Test
-  void a_caller_who_has_not_committed_does_not_wake_it() throws Exception {
+  void a_caller_who_has_not_committed_does_not_wake_it() {
     var counters = counters(servers(), report);
     TransactionTemplate caller =
         new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
@@ -70,7 +69,7 @@ class PostgresWorkerTest {
       caller.executeWithoutResult(status -> {
         counters.tell("done", new Command.Add(1));
         // Long enough that a wake-up sent now would find nothing, and then never look again.
-        pause();
+        await().during(Duration.ofMillis(200)).until(reported::isEmpty);
       });
       await().until(() -> !reported.isEmpty());
     }
@@ -78,7 +77,7 @@ class PostgresWorkerTest {
   }
 
   @Test
-  void two_workers_share_the_work_without_repeating_it() throws Exception {
+  void two_workers_share_the_work_without_repeating_it() {
     var servers = servers();
     var here = counters(servers, report);
     var there = counters(servers, report);
@@ -90,13 +89,5 @@ class PostgresWorkerTest {
       await().until(() -> reported.size() >= 100);
     }
     assertThat(reported).hasSize(100);
-  }
-
-  private static void pause() {
-    try {
-      TimeUnit.MILLISECONDS.sleep(200);
-    } catch (InterruptedException e) {
-      throw new IllegalStateException(e);
-    }
   }
 }

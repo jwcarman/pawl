@@ -29,10 +29,10 @@ public record SavedState(int revision, int events, byte[] body) {
 
   @Override
   public boolean equals(Object other) {
-    return other instanceof SavedState that
-        && revision == that.revision
-        && events == that.events
-        && Arrays.equals(body, that.body);
+    return other instanceof SavedState(var itsRevision, var itsEvents, var itsBody)
+        && revision == itsRevision
+        && events == itsEvents
+        && Arrays.equals(body, itsBody);
   }
 
   @Override
