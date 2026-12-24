@@ -1,0 +1,7 @@
+#Licence file for arcmutate mutation testing https://www.arcmutate.com
+#Thu Dec 17 09:29:47 GMT 2026
+expires=17/12/2029
+keyVersion=1
+packages=org.jwcarman.*
+signature=gNkE1hYMc8xu/hooVpZI0M8Ky7em0tukjHoFtvi7DaH8TcsD0TTNILIoig2aRdTtHMRjP8yM12alW0xQ2fJ4aJguD1eGYOAZy2oCz/XZRGiUEdK11o8FxrQL+wfpZtJn5a14Z+zzsEtpBFSyt4zLGgCrBrGf72HEHTGM9foZHzY\=
+type=OSSS

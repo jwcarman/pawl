@@ -1,0 +1,56 @@
+# pawl
+
+> pawl keeps durable state machines in the application's own Postgres: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
+
+Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
+a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. Requires Java 25. Nothing
+has been released: build it from source with `./mvnw install -DskipTests` and use `0.1.0-SNAPSHOT`.
+The API and the tables will change without notice; check the
+[changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
+
+- `decide` and `apply` are pure: no I/O, no clock (use the `now` passed to `decide`), no randomness.
+  Work in the outside world is a task, performed by the `TaskHandler`.
+- A `Decision` is built from `happened(event)`, then `.perform(task)`, `.performAfter(duration, task)`,
+  `.performAt(instant, task)` or `.cancel(task)`; `ignore()` means nothing happened. A task planned or
+  cancelled without an event is refused with `IllegalArgumentException`.
+- Commands are imperative (`Approve`), events are past tense (`PurchaseApproved`). Write each as a
+  sealed interface of records: they need no Jackson annotations. Each is saved under its simple class
+  name, so a class can be moved but not renamed; a renamed one keeps its old name with `@JsonTypeName`.
+- A `TaskHandler` implements `policyFor`, `perform` and `onAbandoned`. `perform` returns
+  `TaskOutcome.tell(command)`, `done()`, `awaitReply()`, `tellAndAwaitReply(command)` or
+  `failed(command, cause)`, and throws when an attempt failed with nothing to say.
+- Tasks are performed at least once, never exactly once. Pass `TaskContext.taskId()` to the outside
+  service as the idempotency key.
+- After `awaitReply()`, deliver the answer with `reply(instanceId, taskId, command)`. Keep both ids with
+  whoever was asked. The first answer wins, and later ones return `Receipt.IGNORED`. A task id is not a
+  secret: the application checks who is replying.
+- The wait for a reply is bounded by the policy's `within(duration)`, an hour by default. Set it for
+  people: `TaskPolicy.retrying(3).within(Duration.ofDays(10))`.
+- `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
+- `stateMachine(name, …)`: the name is saved with everything, so it must never change.
+- Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
+  application with no Liquibase changelog of its own must set `spring.liquibase.enabled=false`.
+- In tests use `Pawl.on(new MemoryStorage()).clock(virtualTime)` and `.manual()` in place of
+  `.start()`; then `runDue()` performs what is due and `virtualTime.elapse(duration, machine)` passes
+  time. Never sleep. `MemoryStorage` is for tests only.
+
+## Setup
+
+- [Getting Started](https://jwcarman.org/pawl/guides/getting-started/index.md): a purchase approval, from the rules to a running state machine
+- [Spring Boot](https://jwcarman.org/pawl/guides/spring-boot/index.md): the starter, its beans, its one property, and Liquibase
+
+## Writing state machines
+
+- [Writing the Rules](https://jwcarman.org/pawl/guides/writing-rules/index.md): `decide` and `apply`, planning tasks and timers, cancelling
+- [Tasks](https://jwcarman.org/pawl/guides/tasks/index.md): retries, timeouts, idempotency keys, abandoned tasks
+- [Replies](https://jwcarman.org/pawl/guides/replies/index.md): answers that arrive later, and checking who gives them
+- [Testing](https://jwcarman.org/pawl/guides/testing/index.md): testing without a database or any waiting
+
+## Operating
+
+- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, other stores
+- [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
+
+## Optional
+
+- [Every page in one file](https://jwcarman.org/pawl/llms-full.txt)
