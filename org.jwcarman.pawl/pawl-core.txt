@@ -40,13 +40,13 @@ classPath:
 - {name: org.jwcarman.pawl.DecisionTest, hash: 2731762752, hierarchicalHash: a2d36440}
 - {name: org.jwcarman.pawl.Engine, hash: 2225880373, hierarchicalHash: 84ac3d35}
 - {name: org.jwcarman.pawl.Engine$Claim, hash: 3926788510, hierarchicalHash: 16eba46d3}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 3593216697, hierarchicalHash: 15ad85fee}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 2816888573, hierarchicalHash: 12c928c32}
 - {name: org.jwcarman.pawl.Engine$Noted, hash: 1089566500, hierarchicalHash: c59db459}
 - {name: org.jwcarman.pawl.Ids, hash: 3847440819, hierarchicalHash: e55349b3}
 - {name: org.jwcarman.pawl.IdsTest, hash: 71152764, hierarchicalHash: 43db47c}
-- {name: org.jwcarman.pawl.Instances, hash: 1296177630, hierarchicalHash: 4d4219de}
-- {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: e08a53f8}
-- {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 124c066a3}
+- {name: org.jwcarman.pawl.Instances, hash: 1066472930, hierarchicalHash: 3f9115e2}
+- {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: d2d94ffc}
+- {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 1170f62a7}
 - {name: org.jwcarman.pawl.JsonCodec, hash: 475935202, hierarchicalHash: 1c5e31e2}
 - {name: org.jwcarman.pawl.JsonTest, hash: 1129416763, hierarchicalHash: 4351883b}
 - {name: org.jwcarman.pawl.JsonTest$1, hash: 3112338498, hierarchicalHash: 1ca24c06c}
@@ -100,9 +100,9 @@ classPath:
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
 - {name: org.jwcarman.pawl.Pawl, hash: 3923800328, hierarchicalHash: e9e07108}
-- {name: org.jwcarman.pawl.PrivateDataTest, hash: 1103209145, hierarchicalHash: 41c1a2b9}
-- {name: org.jwcarman.pawl.PrivateDataTest$1, hash: 872164744, hierarchicalHash: 75bdd041}
-- {name: org.jwcarman.pawl.PrivateDataTest$Awkward, hash: 3316743686, hierarchicalHash: 1077320bf}
+- {name: org.jwcarman.pawl.PrivateDataTest, hash: 1117329727, hierarchicalHash: 4299193f}
+- {name: org.jwcarman.pawl.PrivateDataTest$1, hash: 1127624084, hierarchicalHash: 85cf46d3}
+- {name: org.jwcarman.pawl.PrivateDataTest$Awkward, hash: 3522919954, hierarchicalHash: '114949751'}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
 - {name: org.jwcarman.pawl.ReplyTest, hash: 668896376, hierarchicalHash: 27de8c78}
@@ -137,10 +137,12 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 1188432719, hierarchicalHash: 46d60b4f}
 - {name: org.jwcarman.pawl.TaskPolicyTest, hash: 3337758116, hierarchicalHash: c6f225a4}
-- {name: org.jwcarman.pawl.Trouble, hash: 1542042493, hierarchicalHash: 5be9b37d}
+- {name: org.jwcarman.pawl.Trouble, hash: 2644848906, hierarchicalHash: 9da5310a}
+- {name: org.jwcarman.pawl.Trouble$Broken, hash: 3228138005, hierarchicalHash: 15e0eab1f}
+- {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 483644860, hierarchicalHash: ba7906c6}
 - {name: org.jwcarman.pawl.TroubleTest, hash: 2338781478, hierarchicalHash: 8b66f926}
 - {name: org.jwcarman.pawl.VirtualTime, hash: 808302705, hierarchicalHash: 302db871}
-- {name: org.jwcarman.pawl.Worker, hash: 926317771, hierarchicalHash: 37367ccb}
+- {name: org.jwcarman.pawl.Worker, hash: 2279765317, hierarchicalHash: '87e27545'}
 - {name: org.jwcarman.pawl.WorkerTest, hash: 2494147839, hierarchicalHash: 94a9acff}
 - {name: org.jwcarman.pawl.WorkerTest$Holding, hash: 1336280210, hierarchicalHash: e44fb191}
 - {name: org.jwcarman.pawl.store.Change, hash: 2620255129, hierarchicalHash: 9c2deb99}
@@ -358,9 +360,10 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:a_fixed_pause_stays_the_same()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedBodiesTest, org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedBodiesTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 53
       method: doubling
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/Backoff;
@@ -416,8 +419,8 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:doubles_up_to_a_minute()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 61
       method: pauseAfter
       methodDesc: (ILjava/util/random/RandomGenerator;)Ljava/time/Duration;
@@ -427,8 +430,8 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:the_maximum_holds_however_many_attempts_there_have_been()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 64
       method: pauseAfter
       methodDesc: (ILjava/util/random/RandomGenerator;)Ljava/time/Duration;
@@ -438,8 +441,8 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:a_fixed_pause_stays_the_same()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 64
       method: pauseAfter
       methodDesc: (ILjava/util/random/RandomGenerator;)Ljava/time/Duration;
@@ -449,8 +452,8 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:jitter_shortens_a_pause_by_up_to_a_fifth_and_never_lengthens_it()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 64
       method: pauseAfter
       methodDesc: (ILjava/util/random/RandomGenerator;)Ljava/time/Duration;
@@ -460,8 +463,8 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:jitter_shortens_a_pause_by_up_to_a_fifth_and_never_lengthens_it()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 64
       method: pauseAfter
       methodDesc: (ILjava/util/random/RandomGenerator;)Ljava/time/Duration;
@@ -471,8 +474,8 @@ files:
       killingTest: org.jwcarman.pawl.BackoffTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.BackoffTest]/[method:a_fixed_pause_stays_the_same()]
       killingTestClass: org.jwcarman.pawl.BackoffTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BackoffTest,
-        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
+        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
 - name: Decider.java
   classes:
   - name: org.jwcarman.pawl.Decider
@@ -1030,8 +1033,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 177
       method: due
       methodDesc: (I)Ljava/util/List;
@@ -1321,7 +1324,8 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_exception_does_not_queue_another_attempt()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 300
       method: lambda$perform$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;Lorg/jwcarman/pawl/Engine$Draft;)Lorg/jwcarman/pawl/Receipt;
@@ -1338,7 +1342,8 @@ files:
       indexes: [7]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
   - name: org.jwcarman.pawl.Engine$Claim
     mutants:
     - line: 250
@@ -1871,17 +1876,21 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:leaves_a_task_that_can_still_be_performed()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 417
       method: claim
       methodDesc: (Ljava/util/UUID;)Lorg/jwcarman/pawl/Engine$Claim;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [61]
-      status: TIMED_OUT
+      status: KILLED
+      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:waiting_for_a_reply_is_not_an_answer()]
+      killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 418
       method: claim
       methodDesc: (Ljava/util/UUID;)Lorg/jwcarman/pawl/Engine$Claim;
@@ -1891,8 +1900,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:leaves_a_task_that_can_still_be_performed()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 424
       method: settle
       methodDesc: (Ljava/util/UUID;)Z
@@ -2173,8 +2183,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:abandons_a_last_attempt_that_never_reported_back()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 452
       method: settled
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
@@ -2184,8 +2195,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:leaves_a_task_that_can_still_be_performed()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 453
       method: settled
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
@@ -2213,8 +2225,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:leaves_a_task_that_can_still_be_performed()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 462
       method: lookAgain
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/String;Ljava/lang/Exception;)V
@@ -2460,7 +2473,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:waiting_for_a_reply_is_not_an_answer()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
-      coveringTestClasses: [org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 514
       method: finished
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)Lorg/jwcarman/pawl/Receipt;
@@ -2528,7 +2542,8 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_exception_does_not_queue_another_attempt()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 540
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
@@ -2538,7 +2553,8 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 541
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
@@ -2555,7 +2571,8 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_retry_that_would_come_after_the_deadline_is_not_waited_for()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 543
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
@@ -2565,7 +2582,8 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 544
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
@@ -2575,7 +2593,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_retry_that_would_come_after_the_deadline_is_not_waited_for()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 546
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
@@ -2583,7 +2601,8 @@ files:
       indexes: [29]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 551
       method: giveUp
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
@@ -2593,7 +2612,7 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[nested-class:Cancelled_while_running]/[method:a_failure_is_the_end_of_it()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 551
       method: giveUp
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
@@ -2603,7 +2622,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_retry_that_would_come_after_the_deadline_is_not_waited_for()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 552
       method: giveUp
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
@@ -2622,7 +2641,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_retry_that_would_come_after_the_deadline_is_not_waited_for()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 574
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2632,7 +2651,8 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[nested-class:Cancelled_while_running]/[method:a_failure_is_the_end_of_it()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 574
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2642,7 +2662,8 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 575
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2661,7 +2682,8 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:what_finally_failed_a_task_is_logged()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 578
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2671,7 +2693,8 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
     - line: 578
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2680,8 +2703,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_retry_that_would_come_after_the_deadline_is_not_waited_for()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 578
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2690,8 +2713,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 579
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2701,7 +2724,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_retry_that_would_come_after_the_deadline_is_not_waited_for()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 581
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2710,8 +2733,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_exception_does_not_queue_another_attempt()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 592
       method: again
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Z
@@ -2720,8 +2743,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 605
       method: lambda$abandon$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
@@ -2731,7 +2754,8 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:what_finally_failed_a_task_is_logged()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 605
       method: lambda$abandon$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
@@ -2741,8 +2765,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:nothing_is_performed_at_or_after_its_deadline()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
-    - line: 606
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 608
       method: abandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2751,8 +2776,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:nothing_is_performed_at_or_after_its_deadline()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2761,8 +2787,9 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2771,8 +2798,9 @@ files:
       killingTest: org.jwcarman.pawl.ReplyTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.ReplyTest]/[method:a_reply_can_beat_the_attempt_that_asked_for_it()]
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2781,16 +2809,18 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_exception_does_not_queue_another_attempt()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [17]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2799,8 +2829,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_exception_does_not_queue_another_attempt()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2809,8 +2840,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_failure_does_not_speak_for_the_attempt_that_replaced_it()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 616
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 618
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2819,8 +2851,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_failure_does_not_speak_for_the_attempt_that_replaced_it()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 620
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 622
       method: isUnderWay
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2829,8 +2862,9 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[method:cancelling_a_task_leaves_the_others()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 620
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 622
       method: isUnderWay
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2839,8 +2873,9 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:a_late_exception_does_not_queue_another_attempt()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 620
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 622
       method: isUnderWay
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2849,7 +2884,7 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[nested-class:Cancelled_while_running]/[method:a_failure_is_the_end_of_it()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest]
-    - line: 620
+    - line: 622
       method: isUnderWay
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2858,7 +2893,7 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[method:cancelling_a_task_leaves_the_others()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest]
-    - line: 620
+    - line: 622
       method: isUnderWay
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2867,8 +2902,9 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[method:cancelling_a_task_leaves_the_others()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 625
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 627
       method: isCancelled
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2877,8 +2913,9 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[nested-class:Cancelled_while_running]/[method:a_failure_is_the_end_of_it()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 625
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
+    - line: 627
       method: isCancelled
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2887,7 +2924,8 @@ files:
       killingTest: org.jwcarman.pawl.ReplyTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.ReplyTest]/[method:a_task_waiting_for_a_reply_is_not_attempted_again()]
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest]
   - name: org.jwcarman.pawl.Engine$Noted
     mutants:
     - line: 257
@@ -3192,8 +3230,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 108
       method: afterCommit
       methodDesc: (Ljava/lang/Runnable;)V
@@ -3892,8 +3930,8 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:an_answer_that_is_not_used_is_logged()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
-        org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
     - line: 127
       method: lambda$describe$0
       methodDesc: (Ljava/lang/Object;)Ljava/lang/String;
@@ -3901,8 +3939,8 @@ files:
       indexes: [6]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
-        org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
   - name: org.jwcarman.pawl.OpenTask$Content$Readable
     mutants:
     - line: 52
@@ -4005,7 +4043,7 @@ files:
       indexes: [5]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 70
       method: clock
       methodDesc: (Ljava/time/Clock;)Lorg/jwcarman/pawl/Pawl;
@@ -5025,8 +5063,9 @@ files:
       killingTest: org.jwcarman.pawl.TroubleTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TroubleTest]/[method:closing_from_an_interrupted_thread_still_stops_it()]
       killingTestClass: org.jwcarman.pawl.TroubleTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
     - line: 79
       method: within
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/TaskPolicy;
@@ -5042,43 +5081,32 @@ files:
   classes:
   - name: org.jwcarman.pawl.Trouble
     mutants:
-    - line: 36
+    - line: 52
       method: contain
-      methodDesc: (Ljava/util/concurrent/Callable;)Ljava/lang/Object;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [11]
-      status: TIMED_OUT
-      coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 38
-      method: contain
-      methodDesc: (Ljava/util/concurrent/Callable;)Ljava/lang/Object;
+      methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [17]
+      indexes: [8]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 40
+    - line: 54
       method: contain
-      methodDesc: (Ljava/util/concurrent/Callable;)Ljava/lang/Object;
+      methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [29]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.PrivateDataTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PrivateDataTest]/[method:nor_when_the_applications_own_code_could_not_read_something()]
-      killingTestClass: org.jwcarman.pawl.PrivateDataTest
+      indexes: [20]
+      status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 40
+    - line: 54
       method: contain
-      methodDesc: (Ljava/util/concurrent/Callable;)Ljava/lang/Object;
+      methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [29]
+      indexes: [20]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 49
+    - line: 63
       method: lambda$contain$0
       methodDesc: (Ljava/lang/Runnable;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5087,29 +5115,84 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 56
-      method: report
-      methodDesc: (Lorg/slf4j/Logger;Ljava/lang/String;Ljava/util/UUID;Ljava/lang/String;Ljava/lang/Exception;)V
+    - line: 73
+      method: loggable
+      methodDesc: (Ljava/lang/Throwable;)Ljava/lang/Throwable;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
+      indexes: [8]
       status: KILLED
-      killingTest: org.jwcarman.pawl.PrivateDataTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PrivateDataTest]/[method:nor_when_the_applications_own_code_could_not_read_something()]
+      killingTest: org.jwcarman.pawl.PrivateDataTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PrivateDataTest]/[test-template:nor_when_an_attempt_failed_because_of_it(boolean)]/[test-template-invocation:#2]
       killingTestClass: org.jwcarman.pawl.PrivateDataTest
-      coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 56
-      method: report
-      methodDesc: (Lorg/slf4j/Logger;Ljava/lang/String;Ljava/util/UUID;Ljava/lang/String;Ljava/lang/Exception;)V
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 73
+      method: loggable
+      methodDesc: (Ljava/lang/Throwable;)Ljava/lang/Throwable;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [5]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
+      indexes: [8]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.TroubleTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TroubleTest]/[method:a_worker_that_cannot_take_a_task_tries_again()]
+      killingTestClass: org.jwcarman.pawl.TroubleTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 74
+      method: loggable
+      methodDesc: (Ljava/lang/Throwable;)Ljava/lang/Throwable;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [13]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.PrivateDataTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PrivateDataTest]/[test-template:nor_when_an_attempt_failed_because_of_it(boolean)]/[test-template-invocation:#2]
+      killingTestClass: org.jwcarman.pawl.PrivateDataTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 74
+      method: loggable
+      methodDesc: (Ljava/lang/Throwable;)Ljava/lang/Throwable;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [13]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.TroubleTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TroubleTest]/[method:a_worker_that_cannot_take_a_task_tries_again()]
+      killingTestClass: org.jwcarman.pawl.TroubleTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 75
+      method: loggable
+      methodDesc: (Ljava/lang/Throwable;)Ljava/lang/Throwable;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [23]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.PrivateDataTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PrivateDataTest]/[test-template:nor_when_an_attempt_failed_because_of_it(boolean)]/[test-template-invocation:#2]
+      killingTestClass: org.jwcarman.pawl.PrivateDataTest
+      coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest]
+    - line: 78
+      method: loggable
+      methodDesc: (Ljava/lang/Throwable;)Ljava/lang/Throwable;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:what_finally_failed_a_task_is_logged()]
+      killingTestClass: org.jwcarman.pawl.SavedTaskTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
+        org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+  - name: org.jwcarman.pawl.Trouble$Unquoted
+    mutants:
+    - line: 45
+      method: <init>
+      methodDesc: (Lorg/jwcarman/codec/CodecException;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [15]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest]
 - name: Worker.java
   classes:
   - name: org.jwcarman.pawl.Worker
     mutants:
-    - line: 57
+    - line: 56
       method: lambda$new$0
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5118,7 +5201,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 59
+    - line: 58
       method: <init>
       methodDesc: (Lorg/jwcarman/pawl/Engine;Ljava/time/Duration;I)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5127,7 +5210,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 60
+    - line: 59
       method: lambda$new$1
       methodDesc: (Lorg/jwcarman/pawl/Engine;Ljava/lang/Runnable;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5136,7 +5219,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 70
+    - line: 69
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Ljava/time/Duration;I)Lorg/jwcarman/pawl/Worker;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5145,7 +5228,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 71
+    - line: 70
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Ljava/time/Duration;I)Lorg/jwcarman/pawl/Worker;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -5156,7 +5239,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 75
+    - line: 74
       method: loop
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5165,7 +5248,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 75
+    - line: 74
       method: loop
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5174,7 +5257,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 82
+    - line: 81
       method: loop
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5183,14 +5266,14 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 84
+    - line: 83
       method: loop
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [52]
       status: NO_COVERAGE
       coveringTestClasses: []
-    - line: 95
+    - line: 94
       method: look
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -5199,7 +5282,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 95
+    - line: 94
       method: look
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -5208,7 +5291,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 95
+    - line: 94
       method: look
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_IF
@@ -5217,7 +5300,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 96
+    - line: 95
       method: look
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -5226,7 +5309,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 97
+    - line: 96
       method: lambda$look$0
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -5234,7 +5317,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 97
+    - line: 96
       method: look
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5243,7 +5326,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 101
+    - line: 100
       method: look
       methodDesc: (Lorg/jwcarman/pawl/Engine;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5252,7 +5335,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 113
+    - line: 112
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5261,7 +5344,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 113
+    - line: 112
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5270,7 +5353,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 117
+    - line: 116
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5279,16 +5362,18 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 117
+    - line: 116
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [43]
-      status: TIMED_OUT
+      status: KILLED
+      killingTest: org.jwcarman.pawl.WorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.WorkerTest]/[method:closing_waits_for_what_is_running_and_starts_nothing_else()]
+      killingTestClass: org.jwcarman.pawl.WorkerTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 120
+    - line: 119
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -5297,7 +5382,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 122
+    - line: 121
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5306,7 +5391,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 122
+    - line: 121
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5315,7 +5400,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 124
+    - line: 123
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5324,7 +5409,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 124
+    - line: 123
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5333,14 +5418,14 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 125
+    - line: 124
       method: each
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
       indexes: [82]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.TroubleTest]
-    - line: 134
+    - line: 133
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -5348,7 +5433,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 134
+    - line: 133
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -5356,21 +5441,21 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 136
+    - line: 135
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [20]
       status: NO_COVERAGE
       coveringTestClasses: []
-    - line: 137
+    - line: 136
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
       indexes: [24]
       status: NO_COVERAGE
       coveringTestClasses: []
-    - line: 146
+    - line: 145
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5379,7 +5464,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 146
+    - line: 145
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5390,7 +5475,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 147
+    - line: 146
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5398,7 +5483,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 150
+    - line: 149
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -5407,7 +5492,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 150
+    - line: 149
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -5416,28 +5501,28 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 152
+    - line: 151
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [62]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.TroubleTest]
-    - line: 153
+    - line: 152
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
       indexes: [80]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.TroubleTest]
-    - line: 153
+    - line: 152
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
       indexes: [80]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.TroubleTest]
-    - line: 155
+    - line: 154
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5446,7 +5531,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 155
+    - line: 154
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5457,7 +5542,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 156
+    - line: 155
       method: start
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5465,7 +5550,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 168
+    - line: 167
       method: perform
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5473,7 +5558,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 170
+    - line: 169
       method: lambda$perform$0
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;Ljava/util/concurrent/CompletableFuture;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5481,14 +5566,14 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 172
+    - line: 171
       method: lambda$perform$0
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;Ljava/util/concurrent/CompletableFuture;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [28]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.WorkerTest]
-    - line: 178
+    - line: 177
       method: perform
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -5496,7 +5581,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 180
+    - line: 179
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5504,7 +5589,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 180
+    - line: 179
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5512,7 +5597,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 188
+    - line: 187
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5520,7 +5605,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 189
+    - line: 188
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5528,7 +5613,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 196
+    - line: 194
       method: lambda$performAndRecord$0
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5536,7 +5621,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 196
+    - line: 194
       method: performAndRecord
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5544,21 +5629,21 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 199
+    - line: 197
       method: lambda$performAndRecord$1
-      methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;Ljava/util/concurrent/ExecutionException;)V
+      methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/Trouble$Broken;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [6]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest]
-    - line: 199
+    - line: 197
       method: performAndRecord
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [20]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest]
-    - line: 207
+    - line: 205
       method: close
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5567,7 +5652,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 208
+    - line: 206
       method: close
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5576,7 +5661,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 210
+    - line: 208
       method: close
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5585,7 +5670,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 212
+    - line: 210
       method: close
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -5594,7 +5679,7 @@ files:
       killingTest: org.jwcarman.pawl.TroubleTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TroubleTest]/[method:closing_from_an_interrupted_thread_still_stops_it()]
       killingTestClass: org.jwcarman.pawl.TroubleTest
       coveringTestClasses: [org.jwcarman.pawl.TroubleTest]
-    - line: 214
+    - line: 212
       method: close
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
