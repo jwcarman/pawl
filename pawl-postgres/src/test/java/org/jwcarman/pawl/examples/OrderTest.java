@@ -116,7 +116,7 @@ class OrderTest {
     }
 
     @Override
-    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned, TaskContext context) {
       return Optional.of(
           switch (abandoned) {
             case AbandonedTask.Known<Task> known ->

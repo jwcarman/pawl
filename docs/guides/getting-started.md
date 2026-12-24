@@ -26,6 +26,9 @@ Pawl needs Java 25. It is not on Maven Central yet, so build it from source firs
 </dependency>
 ```
 
+To give the version once, import `pawl-bom` in your `dependencyManagement`, with type `pom` and scope
+`import`.
+
 With Spring Boot, use [the starter](spring-boot.md) in place of `pawl-postgres`.
 
 Pawl has three tables of its own. [Storage](storage.md#the-tables) says how to create them.
@@ -208,7 +211,8 @@ final class PurchaseTasks implements TaskHandler<Task, Command> {
   }
 
   @Override
-  public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+  public Optional<Command> onAbandoned(
+      AbandonedTask<Task> abandoned, TaskContext context) {
     return Optional.of(
         switch (abandoned) {
           case AbandonedTask.Known<Task> known ->
@@ -318,3 +322,9 @@ class PurchaseTest {
 ```
 
 No database, and no waiting. See [Testing](testing.md).
+
+## Run it
+
+[pawl-example](https://github.com/jwcarman/pawl/tree/main/pawl-example) is this purchase approval as a
+Spring Boot application. Ask for a chair, approve it with `curl`, and kill the server half way through to
+see it carry on.

@@ -75,7 +75,7 @@ class SavedTaskTest {
     Jobs jobs = working(TaskPolicy.once());
     var notebooks = Notebook.servers(time).get().performing(jobs).manual();
     notebooks.tell("a", "do ship");
-    time.advance(Duration.ofHours(1));
+    time.advance(Duration.ofDays(7));
     notebooks.runDue();
     assertThat(jobs.attempts).isEmpty();
     assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Expired<>(new Job("ship")));
@@ -98,6 +98,41 @@ class SavedTaskTest {
     assertThat(jobs.attempts).extracting(TaskContext::attempt).containsExactly(1);
     assertThat(jobs.abandoned).isEmpty();
     assertThat(notebooks.state("a").notes()).containsExactly("do ship", "done");
+  }
+
+  @Test
+  void a_task_that_came_due_while_every_server_was_down_is_still_performed() {
+    Jobs jobs = working(TaskPolicy.retrying(3));
+    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    notebooks.tell("a", "do ship");
+    time.advance(Duration.ofDays(3));
+    notebooks.runDue();
+    assertThat(jobs.abandoned).isEmpty();
+    assertThat(notebooks.openTasks("a")).isEmpty();
+  }
+
+  @Test
+  void whoever_hears_of_an_abandoned_task_hears_which_it_was() {
+    Jobs jobs = failing(TaskPolicy.retrying(2));
+    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    notebooks.tell("a", "do ship");
+    time.elapse(Duration.ofMinutes(1), notebooks);
+    assertThat(jobs.abandonedIn).containsExactly(jobs.attempts.getLast());
+  }
+
+  @Test
+  void a_task_abandoned_untried_was_attempted_no_times() {
+    Jobs jobs = working(TaskPolicy.once());
+    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    notebooks.tell("a", "do ship");
+    time.advance(Duration.ofDays(7));
+    notebooks.runDue();
+    assertThat(jobs.abandonedIn)
+        .singleElement()
+        .satisfies(context -> {
+          assertThat(context.instanceId()).isEqualTo("a");
+          assertThat(context.attempt()).isZero();
+        });
   }
 
   @Test
@@ -130,7 +165,7 @@ class SavedTaskTest {
     notebooks.tell("a", "do ship");
     shelf.spoilStates();
     shelf.spoilEvents(1);
-    time.advance(Duration.ofHours(1));
+    time.advance(Duration.ofDays(7));
     notebooks.runDue();
     assertThat(jobs.abandoned).as("nobody could be told").isEmpty();
     assertThat(notebooks.nextDue()).contains(time.instant().plus(Duration.ofMinutes(1)));
@@ -250,7 +285,7 @@ class SavedTaskTest {
 
     @Test
     void does_not_let_a_last_attempt_outlive_the_deadline() {
-      time.advance(Duration.ofMinutes(59).plusSeconds(30));
+      time.advance(Duration.ofDays(7).minusSeconds(30));
       engine.claim(due);
       time.advance(Duration.ofSeconds(30));
       assertThat(engine.settleOrPutOff(due)).isTrue();
@@ -259,7 +294,7 @@ class SavedTaskTest {
 
     @Test
     void leaves_an_instance_somebody_else_is_changing() {
-      time.advance(Duration.ofHours(1));
+      time.advance(Duration.ofDays(7));
       shelf.keepBusy(List.of("a"));
       assertThat(engine.settleOrPutOff(due)).isFalse();
       assertThat(jobs.abandoned).isEmpty();
@@ -435,7 +470,7 @@ class SavedTaskTest {
     void is_abandoned_at_its_deadline() {
       notebooks.tell("stuck-3", "do ship");
       shelf.spoilTasks();
-      time.elapse(Duration.ofMinutes(59), notebooks);
+      time.elapse(Duration.ofDays(7).minusMinutes(1), notebooks);
       assertThat(jobs.abandoned).isEmpty();
       time.elapse(Duration.ofMinutes(1), notebooks);
       assertThat(jobs.abandoned)
@@ -443,7 +478,6 @@ class SavedTaskTest {
           .isInstanceOfSatisfying(
               AbandonedTask.Unreadable.class,
               unreadable -> {
-                assertThat(unreadable.instanceId()).isEqualTo("stuck-3");
                 assertThat(unreadable.body()).asString().isEqualTo(Shelf.RUBBISH);
                 assertThat(unreadable.cause()).isNotNull();
               });

@@ -213,15 +213,16 @@ record PostgresStore(
     if (before.version() == 0) {
       return jdbc.sql(
               """
-              INSERT INTO pawl_instance (state_machine, instance_id, version, events)
-              VALUES (?, ?, 1, ?)
+              INSERT INTO pawl_instance
+                (state_machine, instance_id, version, events, created_at, updated_at)
+              VALUES (?, ?, 1, ?, now(), now())
               """)
           .params(name, instanceId, happened)
           .update();
     }
     return jdbc.sql(
             """
-            UPDATE pawl_instance SET version = version + 1, events = events + ?
+            UPDATE pawl_instance SET version = version + 1, events = events + ?, updated_at = now()
             WHERE state_machine = ? AND instance_id = ? AND version = ?
             """)
         .params(happened, name, instanceId, before.version())

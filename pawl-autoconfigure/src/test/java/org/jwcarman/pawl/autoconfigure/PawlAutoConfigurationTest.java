@@ -93,7 +93,7 @@ class PawlAutoConfigurationTest {
     }
 
     @Override
-    public Optional<String> onAbandoned(AbandonedTask<String> abandoned) {
+    public Optional<String> onAbandoned(AbandonedTask<String> abandoned, TaskContext context) {
       return Optional.empty();
     }
   }

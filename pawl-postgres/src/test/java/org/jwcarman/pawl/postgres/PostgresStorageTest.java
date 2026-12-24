@@ -18,9 +18,11 @@ package org.jwcarman.pawl.postgres;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -33,6 +35,7 @@ import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.store.Store;
 import org.jwcarman.pawl.test.StoreContract;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.jdbc.support.JdbcTransactionManager;
@@ -81,6 +84,32 @@ class PostgresStorageTest extends StoreContract {
     Store store = new PostgresStorage(aware, manager).open("aware-" + UUID.randomUUID());
     store.update("a", before -> adding("one"));
     assertThat(store.events("a", 0)).hasSize(1);
+  }
+
+  @Test
+  void an_instance_says_when_it_was_made_and_last_changed() {
+    String name = "dated-" + UUID.randomUUID();
+    Store store = storage().open(name);
+    store.update("a", before -> adding("one"));
+    List<Instant> first = dates(name);
+    assertThat(first.getFirst())
+        .isEqualTo(first.getLast())
+        .isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
+    store.update("a", before -> adding("two"));
+    List<Instant> second = dates(name);
+    assertThat(second.getFirst()).isEqualTo(first.getFirst());
+    assertThat(second.getLast()).isAfter(first.getLast());
+  }
+
+  private static List<Instant> dates(String name) {
+    return JdbcClient.create(Backing.dataSource())
+        .sql("SELECT created_at, updated_at FROM pawl_instance WHERE state_machine = ?")
+        .param(name)
+        .query((row, n) ->
+            List.of(
+                row.getTimestamp("created_at").toInstant(),
+                row.getTimestamp("updated_at").toInstant()))
+        .single();
   }
 
   private static Change<String> adding(String body) {

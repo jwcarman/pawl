@@ -149,13 +149,14 @@ class PrivateDataTest {
           }
 
           @Override
-          public Optional<String> onAbandoned(AbandonedTask<Notebook.Job> abandoned) {
+          public Optional<String> onAbandoned(
+              AbandonedTask<Notebook.Job> abandoned, TaskContext context) {
             return Optional.of(strings.decode(Shelf.RUBBISH.getBytes(StandardCharsets.UTF_8)));
           }
         };
     var engine = Notebook.servers(shelf, time).get().performing(reading).engine();
     engine.tell("a", "do charge");
-    time.advance(Duration.ofHours(1));
+    time.advance(Duration.ofDays(7));
     try (var _ = Worker.start(engine, Duration.ofHours(1), 1)) {
       await().until(() -> !lines().isEmpty());
     }

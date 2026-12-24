@@ -62,7 +62,7 @@ class GettingStartedTest {
     }
 
     @Override
-    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned, TaskContext context) {
       return Optional.of(new Command.RecordUnknown());
     }
   }

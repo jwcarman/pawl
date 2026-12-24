@@ -31,21 +31,21 @@ class TaskPolicyTest {
     TaskPolicy once = TaskPolicy.once();
     assertThat(once.maxAttempts()).isEqualTo(1);
     assertThat(once.attemptTimeout()).isEqualTo(Duration.ofMinutes(1));
-    assertThat(once.totalTimeout()).isEqualTo(Duration.ofHours(1));
+    assertThat(once.totalTimeout()).isEqualTo(Duration.ofDays(7));
   }
 
   @Test
-  void a_short_attempt_leaves_the_whole_task_its_usual_hour() {
+  void a_short_attempt_leaves_the_whole_task_its_usual_week() {
     TaskPolicy once = TaskPolicy.once(Duration.ofSeconds(5));
     assertThat(once.attemptTimeout()).isEqualTo(Duration.ofSeconds(5));
-    assertThat(once.totalTimeout()).isEqualTo(Duration.ofHours(1));
+    assertThat(once.totalTimeout()).isEqualTo(Duration.ofDays(7));
   }
 
   @Test
-  void an_attempt_longer_than_the_usual_hour_extends_the_whole_task() {
-    TaskPolicy once = TaskPolicy.once(Duration.ofHours(3));
-    assertThat(once.attemptTimeout()).isEqualTo(Duration.ofHours(3));
-    assertThat(once.totalTimeout()).isEqualTo(Duration.ofHours(3));
+  void an_attempt_longer_than_the_usual_week_extends_the_whole_task() {
+    TaskPolicy once = TaskPolicy.once(Duration.ofDays(9));
+    assertThat(once.attemptTimeout()).isEqualTo(Duration.ofDays(9));
+    assertThat(once.totalTimeout()).isEqualTo(Duration.ofDays(9));
   }
 
   @Test

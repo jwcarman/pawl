@@ -190,12 +190,14 @@ final class Worker implements AutoCloseable {
   }
 
   private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
+    Runnable record;
     try {
-      Trouble.contain(() -> engine.perform(open));
+      record = Trouble.contain(() -> engine.attempt(open));
     } catch (Trouble.Broken e) {
       // No more of an answer than an exception is.
-      Trouble.contain(() -> engine.failed(open, e));
+      record = () -> engine.failed(open, e);
     }
+    Trouble.contain(record);
   }
 
   /** Starts nothing more, and waits for what is running to finish. */

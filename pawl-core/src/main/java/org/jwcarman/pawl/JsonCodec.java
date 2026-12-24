@@ -18,10 +18,13 @@ package org.jwcarman.pawl;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.InvalidValueException;
+import org.jwcarman.specular.TypeRef;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.JavaType;
@@ -43,28 +46,34 @@ record JsonCodec<X>(JsonMapper mapper, JavaType type) implements Codec<X> {
    * could not read again is refused now.
    *
    * @param what its values are, for the message
+   * @param declared what the application says they are, if it says
    */
-  static <X> JsonCodec<X> saving(String what, JsonMapper mapper, JavaType type) {
-    if (isVague(type)) {
-      throw new IllegalArgumentException(
-          "cannot tell the type of the "
-              + what
-              + ": name it where the class is declared, or fill it in with a subclass, as in"
-              + " new Rules<Order>() {}");
-    }
+  static <X> JsonCodec<X> saving(String what, JsonMapper mapper, Optional<TypeRef<?>> declared) {
+    TypeRef<?> known =
+        declared
+            .filter(type -> !isVague(type))
+            .orElseThrow(() ->
+                new IllegalArgumentException(
+                    "cannot tell the type of the "
+                        + what
+                        + ": name it where the class is declared, or fill it in with a subclass, as in"
+                        + " new Rules<Order>() {}"));
+    JavaType type = mapper.constructType(known.type());
     requireEachKindToSayWhichItIs(what, mapper, type);
     return new JsonCodec<>(mapper, type);
   }
 
-  /**
-   * {@code Object} is what a type variable comes to when nothing says what it stands for, unless it
-   * is missing altogether.
-   */
-  private static boolean isVague(JavaType type) {
-    return type.isJavaLangObject()
-        || type.isArrayType() && isVague(type.getContentType())
-        || type.getBindings().size() < type.getRawClass().getTypeParameters().length
-        || type.getBindings().getTypeParameters().stream().anyMatch(JsonCodec::isVague);
+  /** Whether any part of it could be anything at all, so nobody could say how to read it back. */
+  private static boolean isVague(TypeRef<?> type) {
+    return type.type() == Object.class
+        || type.isRaw()
+        || type.isTypeVariable()
+        || Stream.of(
+                type.componentType().stream(),
+                type.typeArguments().stream(),
+                type.upperBounds().stream())
+            .flatMap(Function.identity())
+            .anyMatch(JsonCodec::isVague);
   }
 
   private static void requireEachKindToSayWhichItIs(String what, JsonMapper mapper, JavaType type) {

@@ -82,7 +82,7 @@ class StarterTest {
     }
 
     @Override
-    public Optional<Parcel> onAbandoned(AbandonedTask<Post> abandoned) {
+    public Optional<Parcel> onAbandoned(AbandonedTask<Post> abandoned, TaskContext context) {
       return Optional.empty();
     }
   }

@@ -85,7 +85,7 @@ class BrokenCodeTest {
     }
 
     @Override
-    public Optional<String> onAbandoned(AbandonedTask<Job> abandoned) {
+    public Optional<String> onAbandoned(AbandonedTask<Job> abandoned, TaskContext context) {
       if (abandoned instanceof AbandonedTask.Known<Job> known
           && known.task().name().equals("spoil")) {
         toldOfSpoil.incrementAndGet();
@@ -120,7 +120,7 @@ class BrokenCodeTest {
     var handler = new Breaking(failure);
     var notebooks = notebooks(time, handler);
     notebooks.tell("a", "do spoil");
-    time.advance(Duration.ofHours(1));
+    time.advance(Duration.ofDays(7));
     try (var _ = Worker.start(notebooks, OFTEN, 1)) {
       for (int i = 0; i < 20; i++) {
         String id = "ok-" + i;
@@ -134,13 +134,28 @@ class BrokenCodeTest {
     assertThat(notebooks.openTasks("a")).containsExactly(new Job("spoil"));
   }
 
+  @ParameterizedTest
+  @EnumSource
+  void being_told_of_an_abandoned_task_breaks_only_once(Failure failure) {
+    var handler = new Breaking(failure);
+    var notebooks = notebooks(new VirtualTime(Instant.EPOCH), handler);
+    try (var _ = Worker.start(notebooks, OFTEN, 1)) {
+      notebooks.tell("a", "do spoil");
+      await().until(() -> handler.toldOfSpoil.get() > 0);
+      // There is one slot, so by now the other is dealt with.
+      notebooks.tell("b", "do ship");
+      await().until(() -> notebooks.state("b").notes().contains("done"));
+    }
+    assertThat(handler.toldOfSpoil).hasValue(1);
+  }
+
   /** A test that drives the state machine itself should fail for the same reason its code did. */
   @Test
   void somebody_running_it_by_hand_sees_what_broke() {
     var time = new VirtualTime(Instant.EPOCH);
     var notebooks = notebooks(time, new Breaking(Failure.EXCEPTION));
     notebooks.tell("a", "do spoil");
-    time.advance(Duration.ofHours(1));
+    time.advance(Duration.ofDays(7));
     assertThatIllegalStateException().isThrownBy(notebooks::runDue).withMessage("broken");
   }
 }

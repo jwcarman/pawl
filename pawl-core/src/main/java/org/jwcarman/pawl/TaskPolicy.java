@@ -56,14 +56,15 @@ public record TaskPolicy(
 
   /**
    * For work that is safe to repeat. A minute an attempt, pausing for a second and then twice as
-   * long each time, and an hour in all, unless told otherwise.
+   * long each time, and a week in all, unless told otherwise: long enough that a weekend with every
+   * server down does not end a task nobody has tried.
    */
   public static TaskPolicy retrying(int maxAttempts) {
     return new TaskPolicy(
         maxAttempts,
         Duration.ofMinutes(1),
         Backoff.doubling(Duration.ofSeconds(1)),
-        Duration.ofHours(1));
+        Duration.ofDays(7));
   }
 
   public TaskPolicy attemptTimeout(Duration timeout) {

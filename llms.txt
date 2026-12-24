@@ -3,7 +3,7 @@
 > pawl keeps durable state machines in the application's own Postgres: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
 
 Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
-a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. Requires Java 25. Nothing
+a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. Nothing
 has been released: build it from source with `./mvnw install -DskipTests` and use `0.1.0-SNAPSHOT`.
 The API and the tables will change without notice; check the
 [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
@@ -24,10 +24,12 @@ The API and the tables will change without notice; check the
   `failed(command, cause)`, and throws when an attempt failed with nothing to say.
 - Tasks are performed at least once, never exactly once. Pass `TaskContext.taskId()` to the outside
   service as the idempotency key.
+- `onAbandoned(abandoned, context)` hears of a task that will not be tried again. Its context has the
+  instance and task ids. Return empty only if the state machine is not waiting for the task.
 - After `awaitReply()`, deliver the answer with `reply(instanceId, taskId, command)`. Keep both ids with
   whoever was asked. The first answer wins, and later ones return `Receipt.IGNORED`. A task id is not a
   secret: the application checks who is replying.
-- The wait for a reply is bounded by the policy's `within(duration)`, an hour by default. Set it for
+- The wait for a reply is bounded by the policy's `within(duration)`, a week by default. Set it for
   people: `TaskPolicy.retrying(3).within(Duration.ofDays(10))`.
 - `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
@@ -53,6 +55,10 @@ The API and the tables will change without notice; check the
 
 - [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, other stores
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
+
+## Example
+
+- [pawl-example](https://github.com/jwcarman/pawl/tree/main/pawl-example): a purchase approval as a Spring Boot application
 
 ## Optional
 

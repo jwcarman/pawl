@@ -45,6 +45,8 @@ public interface TaskHandler<T, C> {
    *
    * <p>Return empty only when the state machine is not waiting for this task. One that is waiting
    * and hears nothing waits forever.
+   *
+   * @param context the last attempt made. Its number is zero if there never was one.
    */
-  Optional<C> onAbandoned(AbandonedTask<T> abandoned);
+  Optional<C> onAbandoned(AbandonedTask<T> abandoned, TaskContext context);
 }

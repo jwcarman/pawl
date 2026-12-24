@@ -89,7 +89,7 @@ class Counter implements Decider<Integer, Command, Event, Task> {
     }
 
     @Override
-    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned, TaskContext context) {
       return Optional.empty();
     }
   }

@@ -41,36 +41,24 @@ public sealed interface AbandonedTask<T> {
    *
    * @param body the task as it was saved
    */
-  record Unreadable<T>(String instanceId, byte[] body, Exception cause)
-      implements AbandonedTask<T> {
+  record Unreadable<T>(byte[] body, Exception cause) implements AbandonedTask<T> {
 
     @Override
     public boolean equals(Object other) {
-      return other instanceof Unreadable<?>(var itsInstanceId, var itsBody, var itsCause)
-          && instanceId.equals(itsInstanceId)
+      return other instanceof Unreadable<?>(var itsBody, var itsCause)
           && Arrays.equals(body, itsBody)
           && cause.equals(itsCause);
     }
 
     @Override
     public int hashCode() {
-      return Objects.hash(instanceId, Arrays.hashCode(body), cause);
+      return Objects.hash(Arrays.hashCode(body), cause);
     }
 
     /** Says how long the body is and not what is in it, which may be private. */
     @Override
     public String toString() {
-      return "Unreadable["
-          + "instanceId="
-          + instanceId
-          + ", "
-          + "body="
-          + body.length
-          + " bytes"
-          + ", "
-          + "cause="
-          + cause
-          + "]";
+      return "Unreadable[" + "body=" + body.length + " bytes" + ", " + "cause=" + cause + "]";
     }
   }
 }

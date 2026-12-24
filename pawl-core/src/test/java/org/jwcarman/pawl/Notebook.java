@@ -70,6 +70,7 @@ record Notebook(List<String> notes) implements SmartState<Notebook, String, Stri
   static final class Jobs implements TaskHandler<Job, String> {
     final List<TaskContext> attempts = new ArrayList<>();
     final List<AbandonedTask<Job>> abandoned = new ArrayList<>();
+    final List<TaskContext> abandonedIn = new ArrayList<>();
     private final TaskPolicy policy;
     private final Work work;
 
@@ -95,8 +96,9 @@ record Notebook(List<String> notes) implements SmartState<Notebook, String, Stri
     }
 
     @Override
-    public Optional<String> onAbandoned(AbandonedTask<Job> task) {
+    public Optional<String> onAbandoned(AbandonedTask<Job> task, TaskContext context) {
       abandoned.add(task);
+      abandonedIn.add(context);
       return Optional.of("abandoned");
     }
   }

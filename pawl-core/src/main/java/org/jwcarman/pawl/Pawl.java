@@ -18,10 +18,13 @@ package org.jwcarman.pawl;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 import org.jwcarman.pawl.store.Storage;
-import tools.jackson.databind.JavaType;
+import org.jwcarman.specular.TypeRef;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -119,20 +122,30 @@ public final class Pawl {
   public <S, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
       String name, Decider<S, C, E, T> decider) {
     Ids.requireValid("a state machine's name", name);
-    JavaType[] declared = declaration(decider);
+    IntFunction<Optional<TypeRef<?>>> declared = declaration(decider);
     Instances.Codecs<S, E, T> codecs =
         new Instances.Codecs<>(
-            JsonCodec.saving("states", json, declared[0]),
-            JsonCodec.saving("events", json, declared[2]),
-            JsonCodec.saving("tasks", json, declared[3]));
+            JsonCodec.saving("states", json, declared.apply(0)),
+            JsonCodec.saving("events", json, declared.apply(2)),
+            JsonCodec.saving("tasks", json, declared.apply(3)));
     return new StateMachineBuilder<>(
         name, decider, storage.open(name), codecs, clock, random, pollInterval);
   }
 
-  /** The types a decider works in, from where the application wrote them down. */
-  private JavaType[] declaration(Decider<?, ?, ?, ?> decider) {
+  /** The types a decider works in, by position, from where the application wrote them down. */
+  private static IntFunction<Optional<TypeRef<?>>> declaration(Decider<?, ?, ?, ?> decider) {
     return decider instanceof SmartStateDecider<?, ?, ?, ?>(var initial)
-        ? json.constructType(initial.getClass()).findTypeParameters(SmartState.class)
-        : json.constructType(decider.getClass()).findTypeParameters(Decider.class);
+        ? position -> declaredBy(initial.getClass()).typeArgument(SmartState.class, position)
+        : position -> declaredBy(decider.getClass()).typeArgument(Decider.class, position);
+  }
+
+  /**
+   * A generic class with its type variables standing for themselves. Without them it would be a raw
+   * type, which forgets all it says of its supertypes, even what has no type variable in it.
+   */
+  private static TypeRef<?> declaredBy(Class<?> type) {
+    TypeRef<?>[] variables =
+        Stream.of(type.getTypeParameters()).map(TypeRef::of).toArray(TypeRef<?>[]::new);
+    return variables.length == 0 ? TypeRef.of(type) : TypeRef.parameterized(type, variables);
   }
 }

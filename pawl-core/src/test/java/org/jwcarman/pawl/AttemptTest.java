@@ -107,7 +107,7 @@ class AttemptTest {
     }
 
     @Override
-    public Optional<String> onAbandoned(AbandonedTask<Errand> abandoned) {
+    public Optional<String> onAbandoned(AbandonedTask<Errand> abandoned, TaskContext context) {
       return Optional.of("abandoned: " + abandoned.getClass().getSimpleName().toLowerCase());
     }
   }
@@ -199,7 +199,7 @@ class AttemptTest {
         .singleElement()
         .extracting(TaskContext::deadline)
         .as("counted from when it was due, not from when it was saved")
-        .isEqualTo(START.plus(Duration.ofDays(1)).plus(Duration.ofHours(1)));
+        .isEqualTo(START.plus(Duration.ofDays(1)).plus(Duration.ofDays(7)));
     assertThat(diaries.state("a").last()).isEqualTo(START.plus(Duration.ofDays(1)));
   }
 

@@ -24,7 +24,6 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,8 +33,9 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import tools.jackson.databind.JavaType;
+import org.jwcarman.specular.TypeRef;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.annotation.JsonDeserialize;
 import tools.jackson.databind.json.JsonMapper;
@@ -140,7 +140,7 @@ class JsonTest {
   }
 
   private static void save(Class<?> type) {
-    JsonCodec.saving("events", MAPPER, MAPPER.constructType(type));
+    JsonCodec.saving("events", MAPPER, Optional.of(TypeRef.of(type)));
   }
 
   sealed interface Forgotten {
@@ -179,22 +179,20 @@ class JsonTest {
   @ParameterizedTest
   @ValueSource(classes = {Told.class, List.class, Map.class, Number.class, JsonNode.class})
   void one_that_jackson_knows_how_to_read_is_fine(Class<?> type) {
-    JavaType known =
-        type.getTypeParameters().length == 0
-            ? MAPPER.constructType(type)
-            : MAPPER
-                .getTypeFactory()
-                .constructParametricType(
-                    type,
-                    Collections.nCopies(type.getTypeParameters().length, String.class)
-                        .toArray(Class<?>[]::new));
+    TypeRef<?>[] arguments =
+        Stream.of(type.getTypeParameters())
+            .map(_ -> TypeRef.of(String.class))
+            .toArray(TypeRef<?>[]::new);
+    Optional<TypeRef<?>> known =
+        Optional.of(
+            arguments.length == 0 ? TypeRef.of(type) : TypeRef.parameterized(type, arguments));
     assertThatNoException().isThrownBy(() -> JsonCodec.saving("events", MAPPER, known));
   }
 
   @Test
   void how_to_say_it_is_up_to_the_mapper() {
     JsonMapper mapper = JsonMapper.builder().addMixIn(Forgotten.class, Animal.class).build();
-    JavaType type = mapper.constructType(Forgotten.class);
+    Optional<TypeRef<?>> type = Optional.of(TypeRef.of(Forgotten.class));
     assertThatNoException().isThrownBy(() -> JsonCodec.saving("events", mapper, type));
   }
 
@@ -238,10 +236,36 @@ class JsonTest {
 
   @Test
   void a_type_variable_is_found_in_an_array() {
-    var type = MAPPER.getTypeFactory().constructArrayType(Object.class);
+    Optional<TypeRef<?>> type = Optional.of(TypeRef.of(Object[].class));
     assertThatIllegalArgumentException()
         .isThrownBy(() -> JsonCodec.saving("events", MAPPER, type))
         .withMessageContaining("cannot tell the type of the events");
+  }
+
+  static Stream<TypeRef<?>> vague() {
+    return Stream.of(
+        TypeRef.of(Object.class),
+        TypeRef.of(List.class),
+        TypeRef.of(List[].class),
+        new TypeRef<List<?>>() {},
+        new TypeRef<List<? super Order>>() {},
+        new TypeRef<Map<String, List<Object>>>() {},
+        new TypeRef<List<Object>[]>() {});
+  }
+
+  @ParameterizedTest
+  @MethodSource("vague")
+  void a_type_that_could_hold_anything_is_refused(TypeRef<?> type) {
+    Optional<TypeRef<?>> declared = Optional.of(type);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> JsonCodec.saving("events", MAPPER, declared))
+        .withMessageContaining("cannot tell the type of the events");
+  }
+
+  @Test
+  void a_wildcard_is_as_good_as_its_bound() {
+    Optional<TypeRef<?>> declared = Optional.of(new TypeRef<List<? extends Order>>() {});
+    assertThatNoException().isThrownBy(() -> JsonCodec.saving("events", MAPPER, declared));
   }
 
   @Test
@@ -357,6 +381,8 @@ class JsonTest {
     }
   }
 
+  private static class OrderQueue extends Queueing<Order> {}
+
   private static <I> Decider<Queue<I>, I, List<I>, Optional<I>> queueing() {
     return new Queueing<I>() {};
   }
@@ -412,9 +438,25 @@ class JsonTest {
     }
 
     @Test
+    void is_refused_when_only_the_bound_of_its_type_variable_is_known() {
+      class Bounded<O extends Order> extends Queueing<O> {}
+      var orders = new Bounded<Order>();
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .withMessageContaining("cannot tell the type of the states");
+    }
+
+    @Test
     void may_have_a_type_variable_that_is_not_saved() {
       var labelled = new Labelled<>(12);
       assertThatNoException().isThrownBy(() -> pawl.stateMachine("labelled", labelled));
+    }
+
+    @Test
+    void may_have_one_that_is_bounded_by_itself() {
+      class Sorted<L extends Comparable<L>> extends OrderQueue {}
+      var sorted = new Sorted<Integer>();
+      assertThatNoException().isThrownBy(() -> pawl.stateMachine("sorted", sorted));
     }
   }
 
@@ -430,7 +472,7 @@ class JsonTest {
     }
 
     @Override
-    public Optional<C> onAbandoned(AbandonedTask<T> abandoned) {
+    public Optional<C> onAbandoned(AbandonedTask<T> abandoned, TaskContext context) {
       return Optional.empty();
     }
   }

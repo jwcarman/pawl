@@ -177,7 +177,8 @@ class WorkerTest {
     }
 
     @Override
-    public Optional<String> onAbandoned(AbandonedTask<Notebook.Job> abandoned) {
+    public Optional<String> onAbandoned(
+        AbandonedTask<Notebook.Job> abandoned, TaskContext context) {
       if (abandoned.equals(new AbandonedTask.Expired<>(new Notebook.Job("fail")))) {
         throw new IllegalStateException("broken handler");
       }

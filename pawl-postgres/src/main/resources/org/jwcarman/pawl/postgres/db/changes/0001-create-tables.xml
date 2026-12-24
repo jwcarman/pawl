@@ -24,6 +24,13 @@
       <column name="state_events" type="INTEGER"/>
       <!-- The revision of the application's rules that saved it. -->
       <column name="revision" type="INTEGER"/>
+      <!-- By the database's clock. Nothing here reads them: they are for finding old instances. -->
+      <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
+        <constraints nullable="false"/>
+      </column>
+      <column name="updated_at" type="TIMESTAMP WITH TIME ZONE">
+        <constraints nullable="false"/>
+      </column>
     </createTable>
   </changeSet>
 
@@ -88,7 +95,7 @@
       <column name="deadline" type="TIMESTAMP WITH TIME ZONE">
         <constraints nullable="false"/>
       </column>
-      <!-- Only these three change: PENDING, RUNNING or AWAITING_REPLY, and how far it has got. -->
+      <!-- Only these three change: PENDING, RUNNING, AWAITING_REPLY or CANCELLED, and how far it has got. -->
       <column name="status" type="TEXT">
         <constraints nullable="false"/>
       </column>

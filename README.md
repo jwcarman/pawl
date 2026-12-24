@@ -39,7 +39,7 @@ orders.tell("o-1", new Command.PlaceOrder(order));
 example in full.
 
 The [documentation](https://jwcarman.org/pawl/) starts with a purchase approval, built from the rules
-up.
+up. [pawl-example](pawl-example) is the same thing as an application you can run, and kill.
 
 > **This is an early exploration.** Nothing has been released, the name is a working title, and the
 > API and the tables will change without notice.
@@ -50,6 +50,8 @@ up.
 | `pawl-postgres` | Keeping them in Postgres |
 | `pawl-spring-boot-starter` | All of that, set up in a Spring Boot application |
 | `pawl-test` | Testing them without a database, and testing new stores |
+| `pawl-bom` | One version for all of them |
+| `pawl-example` | An application to try it with, which is not published |
 
 Building it needs JDK 25, and Docker for the Postgres tests: `./mvnw verify`.
 

@@ -55,7 +55,7 @@ class SavedBodiesTest {
         body -> new SavedEvent(Instant.EPOCH, body),
         body -> new SavedState(1, 2, body),
         SavedBodiesTest::task,
-        body -> new AbandonedTask.Unreadable<String>("a", body, CAUSE),
+        body -> new AbandonedTask.Unreadable<String>(body, CAUSE),
         body -> new OpenTask.Content.Unreadable<String>(body, CAUSE));
   }
 
@@ -95,8 +95,8 @@ class SavedBodiesTest {
         List.of(new SavedEvent(Instant.EPOCH, body), new SavedEvent(later, body)),
         List.of(new SavedState(1, 2, body), new SavedState(2, 2, body), new SavedState(1, 3, body)),
         List.of(
-            new AbandonedTask.Unreadable<String>("a", body, CAUSE),
-            new AbandonedTask.Unreadable<String>("b", body, CAUSE)),
+            new AbandonedTask.Unreadable<String>(body, CAUSE),
+            new AbandonedTask.Unreadable<String>(body, new IllegalStateException("other"))),
         List.of(
             task(0, 1, Instant.EPOCH, Instant.EPOCH),
             task(1, 1, Instant.EPOCH, Instant.EPOCH),

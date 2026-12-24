@@ -79,7 +79,7 @@ class VirtualTimeTest {
     }
 
     @Override
-    public Optional<String> onAbandoned(AbandonedTask<Ring> abandoned) {
+    public Optional<String> onAbandoned(AbandonedTask<Ring> abandoned, TaskContext context) {
       return Optional.empty();
     }
   }

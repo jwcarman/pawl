@@ -36,7 +36,8 @@ They are created by a Liquibase changelog in the jar. There are two ways to run 
 <include file="org/jwcarman/pawl/postgres/db/changelog.xml"/>
 ```
 
-Instances are kept after they finish. Pawl does not delete them for you yet.
+Instances are kept after they finish. Pawl does not delete them for you yet, but `created_at` and
+`updated_at` on `pawl_instance` say how old each one is, by the database's clock.
 
 ## Your transactions
 

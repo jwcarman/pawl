@@ -84,7 +84,7 @@ class ImportTest {
     }
 
     @Override
-    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned, TaskContext context) {
       // A chunk that cannot be read cannot be counted, so that import is left for a person to see.
       return abandoned instanceof AbandonedTask.Known<Task> known
               && known.task() instanceof Task.ImportChunk(_, int chunk)

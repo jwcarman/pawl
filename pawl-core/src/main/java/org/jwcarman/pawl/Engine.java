@@ -281,23 +281,26 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
 
   /** One attempt at a claimed task. */
   void perform(OpenTask<T> open) {
+    attempt(open).run();
+  }
+
+  /** Makes one attempt at a claimed task. What it came to is saved when the result is run. */
+  Runnable attempt(OpenTask<T> open) {
     TaskOutcome<C> outcome;
     try {
       outcome =
           Objects.requireNonNull(
-              handler.perform(
-                  open.task().orElseThrow(),
-                  new TaskContext(
-                      open.instanceId(),
-                      open.id().toString(),
-                      open.attemptsMade(),
-                      open.deadline())),
+              handler.perform(open.task().orElseThrow(), contextOf(open)),
               "an attempt must come to something");
     } catch (Exception e) {
-      failed(open, e);
-      return;
+      return () -> failed(open, e);
     }
-    atomically(open.instanceId(), draft -> draft.finished(open, outcome));
+    return () -> atomically(open.instanceId(), draft -> draft.finished(open, outcome));
+  }
+
+  private static TaskContext contextOf(OpenTask<?> open) {
+    return new TaskContext(
+        open.instanceId(), open.id().toString(), open.attemptsMade(), open.deadline());
   }
 
   /** Records an attempt that had no answer. */
@@ -486,7 +489,7 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
       return switch (open.content()) {
         case Content.Readable<T>(T task) -> new AbandonedTask.Expired<>(task);
         case Content.Unreadable<T>(byte[] body, Exception cause) ->
-            new AbandonedTask.Unreadable<>(open.instanceId(), body, cause);
+            new AbandonedTask.Unreadable<>(body, cause);
       };
     }
 
@@ -605,7 +608,7 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
               abandoned instanceof AbandonedTask.Failed<T> failed
                   ? Trouble.loggable(failed.cause())
                   : null));
-      handler.onAbandoned(abandoned).ifPresent(this::step);
+      handler.onAbandoned(abandoned, contextOf(open)).ifPresent(this::step);
     }
 
     private void put(OpenTask<T> open) {

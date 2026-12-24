@@ -18,7 +18,7 @@ package org.jwcarman.pawl;
 import java.time.Instant;
 
 /**
- * What an attempt may need to know beyond the task itself.
+ * What an attempt, or giving up on one, may need to know beyond the task itself.
  *
  * <p>The instance id and the task id are what a later answer needs, for {@link StateMachine#reply}.
  * Carry both to wherever the answer will come from and back: in a link, in a message's headers, or
@@ -31,7 +31,7 @@ import java.time.Instant;
  * @param instanceId which instance asked for the task
  * @param taskId the same on every attempt, and different for every task. Give it to other services
  *     as an idempotency key, so they can tell a repeat.
- * @param attempt counts from one
+ * @param attempt counts from one, so it is zero for a task abandoned before it was ever tried
  * @param deadline when the task expires, however many attempts are left
  */
 public record TaskContext(String instanceId, String taskId, int attempt, Instant deadline) {}

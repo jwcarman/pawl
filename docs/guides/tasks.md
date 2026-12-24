@@ -64,9 +64,10 @@ var policy =
 | `retrying(n)` | attempts in total, counting the first and any lost in a crash | |
 | `attemptTimeout` | how long one attempt may stay silent before it is presumed lost | a minute |
 | `backoff` | the pause between attempts, each shortened by up to a fifth at random | a second, doubling up to a minute |
-| `within` | how long the whole task is worth pursuing, from when it is first due | an hour |
+| `within` | how long the whole task is worth pursuing, from when it is first due | a week |
 
-`within` covers everything: queueing, attempts, pauses and waiting for a reply. **A task that waits for
+`within` covers everything: queueing, attempts, pauses, waiting for a reply, and time when every server
+is down. Make it short only when late is worse than never. **A task that waits for
 a person needs a longer one than the usual hour.**
 
 The policy is saved with the task. Changing it in code affects new tasks and not those already
@@ -84,7 +85,8 @@ When a task will not be tried again, `onAbandoned` turns that into a command:
 
 ```java
 @Override
-public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+public Optional<Command> onAbandoned(
+    AbandonedTask<Task> abandoned, TaskContext context) {
   return Optional.of(
       switch (abandoned) {
         case AbandonedTask.Known<Task> known ->
@@ -104,7 +106,8 @@ public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
 | `Expired` | the deadline passed first |
 | `Unreadable` | the deadline passed and [the saved task could not be read](changing.md#tasks-that-cannot-be-read) |
 
-The first three are `Known`: it is known which task it was, which is often all that matters.
+The first three are `Known`: it is known which task it was, which is often all that matters. The context
+has the instance and task ids, and the number of the last attempt, which is zero if there never was one.
 
 **Abandoned does not mean not done.** The work may have happened and only the answer been lost. That is
 why the example says `RecordNoOrder`, and leads to a state that asks a person to look.

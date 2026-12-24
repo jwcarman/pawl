@@ -108,7 +108,7 @@ class ExpenseTest {
     }
 
     @Override
-    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned, TaskContext context) {
       return switch (abandoned) {
         case AbandonedTask.Known<Task> known ->
             switch (known.task()) {
