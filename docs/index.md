@@ -14,29 +14,40 @@ processes in your application: an order, an approval, an import. Each step is sa
 it calls for, and a crash never undoes it.
 
 You write the rules as plain functions. Given a state and a command, they say what happened and
-what needs doing next:
+what needs doing next.
+
+Here the rules live on the states. `State` is the application's own interface, which extends Pawl's
+`SmartState`, and each state is a record:
 
 ```java
-record New() implements State {
-  @Override
-  public Decision<Event, Task> decide(Command command, Instant now) {
-    return command instanceof Command.RequestPurchase(Item item)
-        ? happened(new Event.PurchaseRequested(item))
-            .perform(new Task.AskManager(item))
-        : ignore();
+sealed interface State extends SmartState<State, Command, Event, Task> {
+
+  record New() implements State {
+    @Override
+    public Decision<Event, Task> decide(Command command, Instant now) {
+      return command instanceof Command.RequestPurchase(Item item)
+          ? happened(new Event.PurchaseRequested(item))
+              .perform(new Task.AskManager(item))
+          : ignore();
+    }
+
+    @Override
+    public State apply(Event event) {
+      return event instanceof Event.PurchaseRequested(Item item)
+          ? new Waiting(item)
+          : unexpected(event);
+    }
   }
 
-  @Override
-  public State apply(Event event) {
-    return event instanceof Event.PurchaseRequested(Item item)
-        ? new Waiting(item)
-        : unexpected(event);
-  }
+  // Waiting, Ordered and the rest follow, with what to do about an unexpected event.
 }
 ```
 
 Pawl saves the event and the task in one transaction, then performs the task: after a crash, after
 a failure, or after somebody has taken a week to answer.
+
+`SmartState` is optional. To keep your states as plain data, put all the rules in one class that
+implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) instead.
 
 !!! warning "An early exploration"
     Nothing has been released, the name is a working title, and the API and the tables will change
