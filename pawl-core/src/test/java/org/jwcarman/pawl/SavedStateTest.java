@@ -16,6 +16,7 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Clock;
@@ -107,6 +108,17 @@ class SavedStateTest {
   }
 
   @Test
+  void a_state_is_saved_when_the_strategy_says_so() {
+    var counters = new Counters();
+    var saving = counters.with(new Counter(), Snapshots.when(total -> total % 2 == 0));
+    saving.tell("a", new Command.Add(2));
+    saving.tell("a", new Command.Add(1));
+    assertThat(counters.savedAt("a")).isEqualTo(1);
+    saving.tell("a", new Command.Add(1));
+    assertThat(counters.savedAt("a")).isEqualTo(3);
+  }
+
+  @Test
   void a_strategy_can_be_changed_at_any_time() {
     var counters = new Counters();
     counters.with(new Counter(), Snapshots.when(total -> false)).tell("a", new Command.Add(5));
@@ -128,6 +140,7 @@ class SavedStateTest {
 
   @Test
   void a_snapshot_needs_an_event() {
+    assertThatNoException().isThrownBy(() -> Snapshots.every(1));
     assertThatThrownBy(() -> Snapshots.every(0)).isInstanceOf(IllegalArgumentException.class);
   }
 

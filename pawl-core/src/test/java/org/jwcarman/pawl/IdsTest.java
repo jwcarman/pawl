@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -37,5 +38,11 @@ class IdsTest {
   @ValueSource(strings = {"a", "order 7/β"})
   void almost_anything_else_is(String id) {
     assertThat(Ids.isValid(id)).isTrue();
+  }
+
+  @Test
+  void there_is_a_longest() {
+    assertThat(Ids.isValid("a".repeat(200))).isTrue();
+    assertThat(Ids.isValid("a".repeat(201))).isFalse();
   }
 }

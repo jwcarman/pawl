@@ -69,6 +69,16 @@ class ReplyTest {
   }
 
   @Test
+  void a_task_waiting_for_a_reply_is_not_attempted_again() {
+    var notebooks = notebooks();
+    asked(notebooks);
+    time.elapse(Duration.ofHours(23), notebooks);
+    assertThat(jobs.attempts).hasSize(1);
+    assertThat(jobs.abandoned).isEmpty();
+    assertThat(notebooks.openTasks("a")).hasSize(1);
+  }
+
+  @Test
   void a_reply_can_beat_the_attempt_that_asked_for_it() {
     var servers = Notebook.servers(time);
     var other = servers.get().performing(jobs).manual();

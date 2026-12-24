@@ -25,6 +25,7 @@ import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import ch.qos.logback.core.read.ListAppender;
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -123,6 +124,21 @@ class PrivateDataTest {
     try (var _ = Worker.start(engine, Duration.ofHours(1), 1)) {
       await().until(() -> !lines().isEmpty());
     }
+    assertSaidWhereAndNotWhat();
+  }
+
+  @Test
+  void nor_when_an_expired_task_cannot_be_abandoned_because_of_it() {
+    var time = new VirtualTime(Instant.EPOCH);
+    var engine = Notebook.servers(shelf, time).get().performing(jobs).engine();
+    engine.tell("a", "do charge");
+    time.advance(Duration.ofHours(1));
+    shelf.spoilStates();
+    shelf.spoilEvents(1);
+    try (var _ = Worker.start(engine, Duration.ofHours(1), 1)) {
+      await().until(() -> lines().stream().anyMatch(line -> line.contains("could not start")));
+    }
+    assertThat(lines()).anyMatch(line -> line.contains("could not abandon"));
     assertSaidWhereAndNotWhat();
   }
 }

@@ -209,4 +209,37 @@ class AttemptTest {
     diaries.runDue();
     assertThat(diaries.state("a").heard()).containsExactly("yesterday", "ok");
   }
+
+  @Test
+  void cancelling_a_task_leaves_the_others() {
+    var diaries = diaries();
+    diaries.tell("a", "both");
+    diaries.tell("a", "tomorrow");
+    diaries.tell("a", "stop");
+    assertThat(diaries.openTasks("a")).containsExactly(new Errand("short"), new Errand("long"));
+  }
+
+  @Test
+  void a_task_that_is_running_cannot_be_cancelled() {
+    var servers = new Shelf().servers(time, new Listening());
+    var other = diaries(servers);
+    work =
+        context -> {
+          other.tell("a", "stop");
+          return tell("ok");
+        };
+    var diaries = diaries(servers);
+    diaries.tell("a", "go");
+    diaries.runDue();
+    assertThat(diaries.state("a").heard()).containsExactly("go", "stop", "ok");
+  }
+
+  @Test
+  void work_that_asks_for_more_work_is_followed_to_the_end() {
+    work = context -> tell(attempts.size() < 3 ? "go" : "ok");
+    var diaries = diaries();
+    diaries.tell("a", "go");
+    diaries.runDue();
+    assertThat(diaries.state("a").heard()).containsExactly("go", "go", "go", "ok");
+  }
 }

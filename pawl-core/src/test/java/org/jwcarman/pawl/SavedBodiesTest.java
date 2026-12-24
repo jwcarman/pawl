@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -71,6 +72,43 @@ class SavedBodiesTest {
         .hasSameHashCodeAs(holding.apply(bytes("secret")))
         .isNotEqualTo(holding.apply(bytes("public")))
         .isNotEqualTo("secret");
+    assertThat(one.hashCode()).isNotEqualTo(holding.apply(bytes("public")).hashCode());
+  }
+
+  private static SavedTask task(int position, int maxAttempts, Instant created, Instant deadline) {
+    return new SavedTask(
+        ID,
+        position,
+        new byte[0],
+        new SavedTask.Limits(
+            maxAttempts, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
+        created,
+        deadline,
+        new SavedTask.Progress(SavedTask.Status.PENDING, 0, Instant.EPOCH));
+  }
+
+  /** Each differs from the first in one thing, and not in its bytes. */
+  static Stream<List<Object>> families() {
+    byte[] body = new byte[0];
+    Instant later = Instant.EPOCH.plusSeconds(1);
+    return Stream.of(
+        List.of(new SavedEvent(Instant.EPOCH, body), new SavedEvent(later, body)),
+        List.of(new SavedState(1, 2, body), new SavedState(2, 2, body), new SavedState(1, 3, body)),
+        List.of(
+            new AbandonedTask.Unreadable<String>("a", body, CAUSE),
+            new AbandonedTask.Unreadable<String>("b", body, CAUSE)),
+        List.of(
+            task(0, 1, Instant.EPOCH, Instant.EPOCH),
+            task(1, 1, Instant.EPOCH, Instant.EPOCH),
+            task(0, 2, Instant.EPOCH, Instant.EPOCH),
+            task(0, 1, later, Instant.EPOCH),
+            task(0, 1, Instant.EPOCH, later)));
+  }
+
+  @ParameterizedTest
+  @MethodSource("families")
+  void are_not_equal_when_anything_else_differs(List<Object> family) {
+    assertThat(family).doesNotHaveDuplicates();
   }
 
   @ParameterizedTest

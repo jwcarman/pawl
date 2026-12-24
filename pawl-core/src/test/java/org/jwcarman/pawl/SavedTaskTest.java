@@ -209,6 +209,15 @@ class SavedTaskTest {
     }
 
     @Test
+    void does_not_let_a_last_attempt_outlive_the_deadline() {
+      time.advance(Duration.ofMinutes(59).plusSeconds(30));
+      engine.claim(due);
+      time.advance(Duration.ofSeconds(30));
+      assertThat(engine.settle(due)).isTrue();
+      assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Expired<>(new Job("ship")));
+    }
+
+    @Test
     void leaves_an_instance_somebody_else_is_changing() {
       time.advance(Duration.ofHours(1));
       shelf.keepBusy(List.of("a"));
@@ -308,6 +317,19 @@ class SavedTaskTest {
       assertThat(engine.state("a").notes()).containsExactly("do charge");
       engine.perform(second);
       assertThat(engine.state("a").notes()).containsExactly("do charge", "attempt 2");
+    }
+
+    @Test
+    void a_late_exception_does_not_queue_another_attempt() {
+      var engine =
+          engine((job, context) -> {
+            throw new IOException("down");
+          });
+      var presumedLostAt = engine.nextDue();
+      engine.perform(first);
+      assertThat(engine.nextDue()).isEqualTo(presumedLostAt);
+      engine.perform(second);
+      assertThat(engine.nextDue()).isNotEqualTo(presumedLostAt);
     }
 
     @Test

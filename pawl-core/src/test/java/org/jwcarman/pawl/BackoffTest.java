@@ -80,4 +80,9 @@ class BackoffTest {
     Backoff backoff = Backoff.fixed(SECOND);
     assertThatIllegalArgumentException().isThrownBy(() -> backoff.upTo(Duration.ofMillis(1)));
   }
+
+  @Test
+  void a_millisecond_is_long_enough() {
+    assertThat(Backoff.fixed(Duration.ofMillis(1)).first()).isEqualTo(Duration.ofMillis(1));
+  }
 }

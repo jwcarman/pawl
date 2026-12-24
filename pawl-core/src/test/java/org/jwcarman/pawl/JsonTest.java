@@ -88,6 +88,32 @@ class JsonTest {
         .isEqualTo("{\"@type\":\"Circle\",\"radius\":1.5}");
   }
 
+  /** So a field that is one kind today can hold any of them tomorrow. */
+  @Test
+  void one_kind_says_which_it_is_even_where_no_other_would_fit() {
+    JsonCodec<Shape.Polygon.Square> squares = codec(Shape.Polygon.Square.class);
+    byte[] square = squares.encode(new Shape.Polygon.Square(2));
+    assertThat(new String(square, StandardCharsets.UTF_8))
+        .isEqualTo("{\"@type\":\"Square\",\"side\":2.0}");
+    JsonCodec<Shape> shapes = codec(Shape.class);
+    assertThat(shapes.decode(square)).isEqualTo(new Shape.Polygon.Square(2));
+  }
+
+  abstract static sealed class Vehicle {
+    static final class Car extends Vehicle {
+      public int getDoors() {
+        return 4;
+      }
+    }
+  }
+
+  @Test
+  void a_sealed_family_may_be_classes() {
+    JsonCodec<Vehicle.Car> cars = codec(Vehicle.Car.class);
+    assertThat(new String(cars.encode(new Vehicle.Car()), StandardCharsets.UTF_8))
+        .isEqualTo("{\"@type\":\"Car\",\"doors\":4}");
+  }
+
   @Test
   void annotated_types_are_written_as_annotated() {
     JsonCodec<Animal> animals = codec(Animal.class);
@@ -122,6 +148,32 @@ class JsonTest {
         .withMessageContaining("cannot tell the type of the states");
   }
 
+  private static final class Clashing implements Decider<String, String, Clash, String> {
+    @Override
+    public String initial() {
+      return "";
+    }
+
+    @Override
+    public Decision<Clash, String> decide(String state, String command, Instant now) {
+      return ignore();
+    }
+
+    @Override
+    public String apply(String state, Clash event) {
+      return state;
+    }
+  }
+
+  @Test
+  void a_state_machine_with_two_events_of_one_name_is_refused() {
+    Pawl pawl = Pawl.on(new Shelf());
+    var clashing = new Clashing();
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> pawl.stateMachine("clashing", clashing))
+        .withMessageContaining("Same");
+  }
+
   record Order(String item) {}
 
   record Queue<I>(List<I> waiting) {}
@@ -141,6 +193,23 @@ class JsonTest {
     @Override
     public Queue<I> apply(Queue<I> queue, List<I> event) {
       return new Queue<>(Stream.concat(queue.waiting().stream(), event.stream()).toList());
+    }
+  }
+
+  private static final class Anything implements Decider<Object, String, String, String> {
+    @Override
+    public Object initial() {
+      return "";
+    }
+
+    @Override
+    public Decision<String, String> decide(Object state, String command, Instant now) {
+      return ignore();
+    }
+
+    @Override
+    public Object apply(Object state, String event) {
+      return state;
     }
   }
 
@@ -210,6 +279,14 @@ class JsonTest {
       Decider<Queue<Order>, Order, List<Order>, Optional<Order>> orders = queueing();
       assertThatIllegalArgumentException()
           .isThrownBy(() -> pawl.stateMachine("orders", orders))
+          .withMessageContaining("cannot tell the type of the states");
+    }
+
+    @Test
+    void is_refused_when_what_fills_it_in_could_be_anything() {
+      var anything = new Anything();
+      assertThatIllegalArgumentException()
+          .isThrownBy(() -> pawl.stateMachine("anything", anything))
           .withMessageContaining("cannot tell the type of the states");
     }
 

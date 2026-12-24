@@ -18,16 +18,20 @@ package org.jwcarman.pawl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.awaitility.Awaitility.await;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.jwcarman.pawl.Notebook.Job;
 import org.jwcarman.pawl.Notebook.Jobs;
 import tools.jackson.databind.PropertyNamingStrategies;
@@ -131,5 +135,29 @@ class RunningStateMachineTest {
   @Test
   void must_look_for_work_at_some_interval() {
     assertThatIllegalArgumentException().isThrownBy(() -> pawl.pollEvery(Duration.ZERO));
+  }
+
+  @Test
+  void performs_nothing_more_once_it_is_closed() throws Exception {
+    var notebooks = notebooks(pawl.pollEvery(Duration.ofMillis(5))).performing(asking()).start();
+    notebooks.tell("a", "do ship");
+    asked.take();
+    notebooks.close();
+    notebooks.tell("b", "do ship");
+    assertThat(asked.poll(100, TimeUnit.MILLISECONDS)).isNull();
+    assertThat(notebooks.state("b").notes()).containsExactly("do ship");
+  }
+
+  @Test
+  void the_smallest_settings_are_allowed() {
+    var frequent = notebooks(pawl.pollEvery(Duration.ofMillis(1))).performing(asking());
+    assertThatNoException().isThrownBy(() -> frequent.tasksAtOnce(1));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", " ", "a\0b"})
+  void needs_a_usable_name(String name) {
+    var initial = new Notebook();
+    assertThatIllegalArgumentException().isThrownBy(() -> pawl.stateMachine(name, initial));
   }
 }

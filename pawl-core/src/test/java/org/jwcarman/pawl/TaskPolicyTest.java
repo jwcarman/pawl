@@ -55,4 +55,11 @@ class TaskPolicyTest {
     assertThatIllegalArgumentException().isThrownBy(() -> policy.attemptTimeout(Duration.ZERO));
     assertThatIllegalArgumentException().isThrownBy(() -> policy.within(Duration.ZERO));
   }
+
+  @Test
+  void a_millisecond_is_long_enough() {
+    TaskPolicy brief =
+        TaskPolicy.once().attemptTimeout(Duration.ofMillis(1)).within(Duration.ofMillis(1));
+    assertThat(brief.attemptTimeout()).isEqualTo(brief.totalTimeout());
+  }
 }
