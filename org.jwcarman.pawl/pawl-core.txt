@@ -127,7 +127,7 @@ classPath:
 - {name: org.jwcarman.pawl.TaskPolicyTest, hash: 3337758116, hierarchicalHash: c6f225a4}
 - {name: org.jwcarman.pawl.TroubleTest, hash: 2338781478, hierarchicalHash: 8b66f926}
 - {name: org.jwcarman.pawl.VirtualTime, hash: 808302705, hierarchicalHash: 302db871}
-- {name: org.jwcarman.pawl.Worker, hash: 1155313402, hierarchicalHash: 44dcaefa}
+- {name: org.jwcarman.pawl.Worker, hash: 654160562, hierarchicalHash: 26fdb2b2}
 - {name: org.jwcarman.pawl.WorkerTest, hash: 2494147839, hierarchicalHash: 94a9acff}
 - {name: org.jwcarman.pawl.WorkerTest$Holding, hash: 1336280210, hierarchicalHash: e44fb191}
 - {name: org.jwcarman.pawl.store.Change, hash: 2620255129, hierarchicalHash: 9c2deb99}
@@ -4628,7 +4628,9 @@ files:
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [43]
-      status: TIMED_OUT
+      status: KILLED
+      killingTest: org.jwcarman.pawl.WorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.WorkerTest]/[method:closing_waits_for_what_is_running_and_starts_nothing_else()]
+      killingTestClass: org.jwcarman.pawl.WorkerTest
       coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
     - line: 121
@@ -4636,7 +4638,9 @@ files:
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
       indexes: [55]
-      status: SURVIVED
+      status: KILLED
+      killingTest: org.jwcarman.pawl.PrivateDataTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PrivateDataTest]/[method:nor_when_an_expired_task_cannot_be_abandoned_because_of_it()]
+      killingTestClass: org.jwcarman.pawl.PrivateDataTest
       coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
     - line: 123
@@ -4784,9 +4788,7 @@ files:
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [69, 86, 39]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.WorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.WorkerTest]/[method:closing_waits_for_what_is_running_and_starts_nothing_else()]
-      killingTestClass: org.jwcarman.pawl.WorkerTest
+      status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
     - line: 157
@@ -4832,7 +4834,7 @@ files:
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
+      indexes: [6]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
@@ -4840,7 +4842,7 @@ files:
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [5]
+      indexes: [6]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
@@ -4848,7 +4850,7 @@ files:
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [42]
+      indexes: [43]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
@@ -4856,7 +4858,7 @@ files:
       method: lambda$perform$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Boolean;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [47]
+      indexes: [48]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]

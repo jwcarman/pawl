@@ -46,7 +46,7 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$Failed, hash: 1037109770, hierarchicalHash: 10efb9f03}
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 1188432719, hierarchicalHash: 46d60b4f}
-- {name: org.jwcarman.pawl.Worker, hash: 1155313402, hierarchicalHash: 44dcaefa}
+- {name: org.jwcarman.pawl.Worker, hash: 654160562, hierarchicalHash: 26fdb2b2}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration, hash: 4178013943, hierarchicalHash: f9076ef7}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration$PostgresConfiguration,
   hash: 1360527023, hierarchicalHash: 14a1f6da6}
