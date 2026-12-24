@@ -6,6 +6,7 @@ classPath:
 - {name: org.jwcarman.pawl.AbandonedTask$Lost, hash: 4289703372, hierarchicalHash: 147414ae6}
 - {name: org.jwcarman.pawl.AbandonedTask$Unreadable, hash: 3855562566, hierarchicalHash: 12d60d460}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
+- {name: org.jwcarman.pawl.CheckedCodec, hash: 1493117971, hierarchicalHash: 58ff2c13}
 - {name: org.jwcarman.pawl.Decider, hash: 2042605203, hierarchicalHash: 79bfae93}
 - {name: org.jwcarman.pawl.Decision, hash: 3637697910, hierarchicalHash: d8d2dd76}
 - {name: org.jwcarman.pawl.Decision$Planned, hash: 1573835392, hierarchicalHash: 136a1aff6}
@@ -13,21 +14,19 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 2516408821, hierarchicalHash: 95fd59f5}
-- {name: org.jwcarman.pawl.Engine$Claim, hash: 3926788510, hierarchicalHash: 1800b6393}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 3087297311, hierarchicalHash: 14e01c514}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 1089566500, hierarchicalHash: d6eed119}
+- {name: org.jwcarman.pawl.Engine, hash: 2311374907, hierarchicalHash: 89c4c83b}
+- {name: org.jwcarman.pawl.Engine$Claim, hash: 2946368403, hierarchicalHash: 13962cbce}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 1097784181, hierarchicalHash: cb33a3b0}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 3250680378, hierarchicalHash: 14b863a75}
 - {name: org.jwcarman.pawl.Ids, hash: 3847440819, hierarchicalHash: e55349b3}
-- {name: org.jwcarman.pawl.Instances, hash: 3678083547, hierarchicalHash: db3b19db}
-- {name: org.jwcarman.pawl.Instances$Codecs, hash: 3354852466, hierarchicalHash: 1a332164d}
-- {name: org.jwcarman.pawl.Instances$Made, hash: 1726303513, hierarchicalHash: 1422066f4}
-- {name: org.jwcarman.pawl.JsonCodec, hash: 1305957005, hierarchicalHash: 4dd7528d}
-- {name: org.jwcarman.pawl.ManualStateMachine, hash: 2878448765, hierarchicalHash: ab91a47d}
+- {name: org.jwcarman.pawl.Instances, hash: 1066472930, hierarchicalHash: 3f9115e2}
+- {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: d2d94ffc}
+- {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 1170f62a7}
 - {name: org.jwcarman.pawl.OpenTask, hash: 1985501373, hierarchicalHash: 765858bd}
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 15aa1e58b}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
-- {name: org.jwcarman.pawl.Pawl, hash: 1173375713, hierarchicalHash: 45f04ae1}
+- {name: org.jwcarman.pawl.Pawl, hash: 3166952229, hierarchicalHash: bcc3db25}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
 - {name: org.jwcarman.pawl.RunningStateMachine, hash: 2750487078, hierarchicalHash: a3f11a26}
@@ -38,7 +37,7 @@ classPath:
 - {name: org.jwcarman.pawl.Snapshots, hash: 40761004, hierarchicalHash: 26df6ac}
 - {name: org.jwcarman.pawl.Snapshots$Rule, hash: 3797641360, hierarchicalHash: e4c95f3c}
 - {name: org.jwcarman.pawl.StateMachine, hash: 2385902886, hierarchicalHash: 8e35fd26}
-- {name: org.jwcarman.pawl.StateMachineBuilder, hash: 2552774544, hierarchicalHash: 98283f90}
+- {name: org.jwcarman.pawl.StateMachineBuilder, hash: 4238211396, hierarchicalHash: fc9df944}
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
 - {name: org.jwcarman.pawl.TaskHandler, hash: 2826300451, hierarchicalHash: a875ec23}
 - {name: org.jwcarman.pawl.TaskOutcome, hash: 3509228793, hierarchicalHash: d12a94f9}
@@ -46,21 +45,24 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$Failed, hash: 1037109770, hierarchicalHash: 10efb9f03}
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 2602306630, hierarchicalHash: 9b1c0c46}
+- {name: org.jwcarman.pawl.TestableStateMachine, hash: 1109580072, hierarchicalHash: 4222d928}
 - {name: org.jwcarman.pawl.Trouble, hash: 2644848906, hierarchicalHash: 9da5310a}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3228138005, hierarchicalHash: 15e0eab1f}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 483644860, hierarchicalHash: ba7906c6}
 - {name: org.jwcarman.pawl.Worker, hash: 4076849170, hierarchicalHash: f2ffc812}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration, hash: 4178013943, hierarchicalHash: f9076ef7}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration, hash: 3919881423, hierarchicalHash: e9a4a4cf}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration$PostgresConfiguration,
-  hash: 1360527023, hierarchicalHash: 14a1f6da6}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest, hash: 563113050,
-  hierarchicalHash: 21906c5a}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Diary, hash: 843824439,
-  hierarchicalHash: 53dc2991}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Nothing, hash: 27482120,
-  hierarchicalHash: 2333c462}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$OwnPawl, hash: 2069165402,
-  hierarchicalHash: 9ce561b4}
+  hash: 1518337725, hierarchicalHash: 14424a38c}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest, hash: 2269393840,
+  hierarchicalHash: 874433b0}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$1, hash: 1808303893,
+  hierarchicalHash: f30cbac5}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Diary, hash: 2400238980,
+  hierarchicalHash: 11654f134}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Nothing, hash: 1320769610,
+  hierarchicalHash: d5fd8bfa}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$OwnPawl, hash: 798888348,
+  hierarchicalHash: b6e2454c}
 - {name: org.jwcarman.pawl.autoconfigure.PawlProperties, hash: 1069596637, hierarchicalHash: 3fc0bfdd}
 - {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 3104407294, hierarchicalHash: b9097efe}
 - {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 2782896787, hierarchicalHash: a5dfa293}
@@ -84,26 +86,32 @@ classPath:
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 3460325338, hierarchicalHash: 1321b38cf}
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Placed, hash: 1416896657,
   hierarchicalHash: b84ef986}
-- {name: org.jwcarman.pawl.test.RoundTrip, hash: 686760664, hierarchicalHash: 28ef22d8}
+- {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
+- {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 820292174, hierarchicalHash: 54a76641}
+- {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 4093303509, hierarchicalHash: 117bd96c8}
+- {name: org.jwcarman.pawl.test.PawlFixture$Then, hash: 2311293327, hierarchicalHash: ad864582}
+- {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 757966459, hierarchicalHash: 50f0626e}
+- {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3324494441, hierarchicalHash: e9ea7e5c}
+- {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 2978091845, hierarchicalHash: d544cf38}
 - {name: org.jwcarman.pawl.test.StoreContract, hash: 2513385677, hierarchicalHash: 95cf38cd}
-- {name: org.jwcarman.pawl.test.VirtualTime, hash: 992408536, hierarchicalHash: 3b26f3d8}
+- {name: org.jwcarman.pawl.test.VirtualTime, hash: 3607296016, hierarchicalHash: d702f810}
 files:
 - name: PawlAutoConfiguration.java
   classes:
   - name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration
     mutants:
-    - line: 55
+    - line: 62
       method: pawl
-      methodDesc: (Lorg/jwcarman/pawl/store/Storage;Lorg/jwcarman/pawl/autoconfigure/PawlProperties;Lorg/springframework/beans/factory/ObjectProvider;)Lorg/jwcarman/pawl/Pawl;
+      methodDesc: (Lorg/jwcarman/pawl/store/Storage;Lorg/jwcarman/pawl/autoconfigure/PawlProperties;Lorg/jwcarman/codec/CodecFactory;Lorg/springframework/beans/factory/ObjectProvider;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [19]
+      indexes: [20]
       status: KILLED
-      killingTest: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]/[method:a_clock_of_its_own_is_what_tells_the_time()]
+      killingTest: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]/[method:a_codec_factory_of_its_own_is_what_everything_is_saved_with()]
       killingTestClass: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest
       coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]
   - name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration$PostgresConfiguration
     mutants:
-    - line: 70
+    - line: 77
       method: pawlStorage
       methodDesc: (Ljavax/sql/DataSource;Lorg/springframework/transaction/PlatformTransactionManager;)Lorg/jwcarman/pawl/postgres/PostgresStorage;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
