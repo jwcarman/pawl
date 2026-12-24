@@ -86,7 +86,7 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
         saved -> {
           try {
             return Trouble.contain(() -> changed(snapshot(instanceId, saved), change));
-          } catch (Exception e) {
+          } catch (RuntimeException e) {
             return changed(snapshot(instanceId, saved), instead.apply(e));
           }
         });

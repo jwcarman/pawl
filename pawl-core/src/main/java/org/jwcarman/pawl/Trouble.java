@@ -16,9 +16,9 @@
 package org.jwcarman.pawl;
 
 import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.FutureTask;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.function.Supplier;
 import org.jwcarman.codec.CodecException;
 import org.slf4j.Logger;
 
@@ -27,36 +27,58 @@ final class Trouble {
 
   private Trouble() {}
 
-  /**
-   * Runs {@code code} here. Whatever it throws comes out as an exception: an {@code Error}, such as
-   * a failed assertion in the application's rules, is the cause of an {@link ExecutionException}.
-   */
-  static <R> R contain(Callable<R> code) throws Exception {
-    FutureTask<R> task = new FutureTask<>(code);
-    task.run();
-    try {
-      return task.get();
-    } catch (ExecutionException e) {
-      if (e.getCause() instanceof Exception cause) {
-        throw cause;
-      }
-      throw e;
+  /** An {@code Error}, such as a failed assertion in the application's rules, as an exception. */
+  static final class Broken extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    private Broken(Throwable error) {
+      super(error);
     }
   }
 
-  static void contain(Runnable code) throws Exception {
+  /** What a codec said and where, without its cause. */
+  private static final class Unquoted extends RuntimeException {
+    private static final long serialVersionUID = 1L;
+
+    private Unquoted(CodecException e) {
+      super(e.getMessage(), null, false, true);
+      setStackTrace(e.getStackTrace());
+    }
+  }
+
+  /** Runs {@code code} here. An {@code Error} comes out as {@link Broken}. */
+  static <R> R contain(Supplier<R> code) {
+    try {
+      return CompletableFuture.supplyAsync(code, Runnable::run).join();
+    } catch (CompletionException e) {
+      if (e.getCause() instanceof RuntimeException cause) {
+        throw cause;
+      }
+      throw new Broken(e.getCause());
+    }
+  }
+
+  static void contain(Runnable code) {
     contain(() -> {
       code.run();
       return null;
     });
   }
 
-  /** The cause of a codec's failure can quote the data, so only its own message is logged. */
-  static void report(Logger log, String what, UUID taskId, String next, Exception e) {
-    if (e instanceof CodecException) {
-      log.error("could not {} task {}; {}: {}", what, taskId, next, e.getMessage());
-    } else {
-      log.error("could not {} task {}; {}", what, taskId, next, e);
+  /**
+   * What may be logged of {@code e}. The cause of a codec's failure can quote the data, however
+   * deep it is, so then there is only what the codec itself said.
+   */
+  static Throwable loggable(Throwable e) {
+    for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+      if (cause instanceof CodecException codec) {
+        return new Unquoted(codec);
+      }
     }
+    return e;
+  }
+
+  static void report(Logger log, String what, UUID taskId, String next, Exception e) {
+    log.error("could not {} task {}; {}", what, taskId, next, loggable(e));
   }
 }

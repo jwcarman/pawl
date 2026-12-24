@@ -18,7 +18,6 @@ package org.jwcarman.pawl;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
@@ -83,8 +82,8 @@ final class Worker implements AutoCloseable {
       } catch (InterruptedException _) {
         Thread.currentThread().interrupt();
         return;
-      } catch (Exception e) {
-        LOG.error("could not look for work; trying again in {}", pollInterval, e);
+      } catch (RuntimeException e) {
+        LOG.error("could not look for work; trying again in {}", pollInterval, Trouble.loggable(e));
       }
     }
   }
@@ -168,7 +167,7 @@ final class Worker implements AutoCloseable {
     performers.execute(() -> {
       try {
         performAndRecord(engine, open);
-      } catch (Exception e) {
+      } catch (RuntimeException e) {
         Trouble.report(LOG, "record the outcome of", open.id(), "it will be presumed lost", e);
       } finally {
         ended.complete(true);
@@ -190,12 +189,11 @@ final class Worker implements AutoCloseable {
         });
   }
 
-  private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open)
-      throws Exception {
+  private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
     try {
       Trouble.contain(() -> engine.perform(open));
-    } catch (ExecutionException e) {
-      // An Error, which is no more of an answer than an exception is.
+    } catch (Trouble.Broken e) {
+      // No more of an answer than an exception is.
       Trouble.contain(() -> engine.failed(open, e));
     }
   }

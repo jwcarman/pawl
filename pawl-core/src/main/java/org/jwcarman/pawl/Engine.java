@@ -588,7 +588,7 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
               name,
               open.instanceId(),
               next,
-              cause));
+              Trouble.loggable(cause)));
       return true;
     }
 
@@ -602,7 +602,9 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
               open.instanceId(),
               open.attemptsMade(),
               abandoned.getClass().getSimpleName(),
-              abandoned instanceof AbandonedTask.Failed<T> failed ? failed.cause() : null));
+              abandoned instanceof AbandonedTask.Failed<T> failed
+                  ? Trouble.loggable(failed.cause())
+                  : null));
       handler.onAbandoned(abandoned).ifPresent(this::step);
     }
 

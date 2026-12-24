@@ -35,6 +35,8 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.jwcarman.codec.CodecException;
 import org.jwcarman.pawl.Notebook.Jobs;
 import org.slf4j.LoggerFactory;
@@ -158,6 +160,34 @@ class PrivateDataTest {
       await().until(() -> !lines().isEmpty());
     }
     assertThat(lines()).singleElement().asString().contains("could not deal with task");
+    assertSaidWhereAndNotWhat();
+  }
+
+  /** As when a task's code talks to another state machine, whose data it cannot read. */
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void nor_when_an_attempt_failed_because_of_it(boolean wrapped) {
+    var strings =
+        new JsonCodec<String>(new JsonMapper(), new JsonMapper().constructType(String.class));
+    var reading =
+        new Jobs(
+            TaskPolicy.retrying(2).backoff(Backoff.fixed(Duration.ofMillis(1))),
+            (job, context) -> {
+              try {
+                return TaskOutcome.tell(
+                    strings.decode(Shelf.RUBBISH.getBytes(StandardCharsets.UTF_8)));
+              } catch (CodecException e) {
+                throw wrapped ? new IllegalStateException(e) : e;
+              }
+            });
+    var time = new VirtualTime(Instant.EPOCH);
+    var machine = Notebook.servers(shelf, time).get().performing(reading).manual();
+    machine.tell("a", "do charge");
+    time.elapse(Duration.ofSeconds(1), machine);
+    assertThat(lines())
+        .satisfiesExactly(
+            line -> assertThat(line).contains("trying again", "PrivateDataTest"),
+            line -> assertThat(line).contains("abandoned", "PrivateDataTest"));
     assertSaidWhereAndNotWhat();
   }
 }
