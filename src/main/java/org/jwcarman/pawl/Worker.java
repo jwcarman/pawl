@@ -17,10 +17,12 @@ package org.jwcarman.pawl;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
+import org.jwcarman.codec.CodecException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -115,7 +117,7 @@ final class Worker implements AutoCloseable {
       }
       return claim.changed();
     } catch (RuntimeException e) {
-      LOG.error("could not start task {}; it will be tried again", due.taskId(), e);
+      report("could not start task {}; it will be tried again", due.taskId(), e);
       return false;
     } finally {
       if (!performing) {
@@ -128,10 +130,19 @@ final class Worker implements AutoCloseable {
     try {
       engine.perform(open);
     } catch (RuntimeException e) {
-      LOG.error("could not record how task {} went; it will be presumed lost", open.id(), e);
+      report("could not record how task {} went; it will be presumed lost", open.id(), e);
     } finally {
       slots.release();
       wake.release();
+    }
+  }
+
+  /** The cause of a codec's failure can quote the data, so only its own message is logged. */
+  private static void report(String problem, UUID taskId, RuntimeException e) {
+    if (e instanceof CodecException) {
+      LOG.error(problem + ": {}", taskId, e.getMessage());
+    } else {
+      LOG.error(problem, taskId, e);
     }
   }
 

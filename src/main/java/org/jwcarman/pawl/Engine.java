@@ -357,12 +357,12 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
         put(open.now(open.status(), open.attemptsMade(), beforeDeadline(open, LOOK_AGAIN)));
         notes.add(() ->
             LOG.error(
-                "cannot read task {} of {}/{}; looking again until {}",
+                "cannot read task {} of {}/{}; looking again until {}: {}",
                 open.id(),
                 name,
                 open.instanceId(),
                 open.deadline(),
-                cause));
+                cause.getMessage()));
       } else if (open.attemptsMade() >= open.policy().maxAttempts()) {
         abandon(open, new AbandonedTask.Lost<>(open.task().orElseThrow()));
       } else {

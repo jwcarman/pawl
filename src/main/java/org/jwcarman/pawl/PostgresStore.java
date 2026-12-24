@@ -182,10 +182,10 @@ final class PostgresStore<S, E, T> implements Store<S, E, T> {
       return Optional.of(states.decode(state));
     } catch (InvalidPayloadException | UnsupportedFormatException e) {
       LOG.warn(
-          "could not read the saved state of {}/{}; replaying its events instead",
+          "could not read the saved state of {}/{}; replaying its events instead: {}",
           name,
           instanceId,
-          e);
+          e.getMessage());
       return Optional.empty();
     }
   }
