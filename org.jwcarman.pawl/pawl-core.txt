@@ -13,17 +13,17 @@ classPath:
 - {name: org.jwcarman.pawl.AttemptTest$Work, hash: 765040642, hierarchicalHash: dafbd3c2}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
 - {name: org.jwcarman.pawl.BackoffTest, hash: 910272489, hierarchicalHash: 3641a7e9}
-- {name: org.jwcarman.pawl.Counter, hash: 3703051416, hierarchicalHash: dcb81498}
-- {name: org.jwcarman.pawl.Counter$Command, hash: 2036429818, hierarchicalHash: '156198892'}
-- {name: org.jwcarman.pawl.Counter$Command$Add, hash: 3132446337, hierarchicalHash: 13416ca7b}
-- {name: org.jwcarman.pawl.Counter$Command$Break, hash: 3189919025, hierarchicalHash: 13783c12b}
-- {name: org.jwcarman.pawl.Counter$Command$RecordReport, hash: 3682230039, hierarchicalHash: 154dbd311}
-- {name: org.jwcarman.pawl.Counter$Event, hash: 3609288234, hierarchicalHash: 1b3d972c2}
-- {name: org.jwcarman.pawl.Counter$Event$Added, hash: 4177876530, hierarchicalHash: 1d026b45c}
-- {name: org.jwcarman.pawl.Counter$Event$Reported, hash: 2191609954, hierarchicalHash: 159c2ae8c}
-- {name: org.jwcarman.pawl.Counter$Reporter, hash: 586327765, hierarchicalHash: ffaabb6d}
-- {name: org.jwcarman.pawl.Counter$Task, hash: 971197182, hierarchicalHash: 1169b5f96}
-- {name: org.jwcarman.pawl.Counter$Task$Report, hash: 2546358524, hierarchicalHash: d1a9a3fa}
+- {name: org.jwcarman.pawl.Counter, hash: 1286280384, hierarchicalHash: 4cab14c0}
+- {name: org.jwcarman.pawl.Counter$Command, hash: 2036429818, hierarchicalHash: c60c88ba}
+- {name: org.jwcarman.pawl.Counter$Command$Add, hash: 3210499718, hierarchicalHash: 138bdca80}
+- {name: org.jwcarman.pawl.Counter$Command$Break, hash: 3241889077, hierarchicalHash: 13a9cc12f}
+- {name: org.jwcarman.pawl.Counter$Command$RecordReport, hash: 3734200091, hierarchicalHash: 157f4d315}
+- {name: org.jwcarman.pawl.Counter$Event, hash: 2260974122, hierarchicalHash: d36eceea}
+- {name: org.jwcarman.pawl.Counter$Event$Added, hash: 39999036, hierarchicalHash: '89261066'}
+- {name: org.jwcarman.pawl.Counter$Event$Reported, hash: 2295550058, hierarchicalHash: 10f970a94}
+- {name: org.jwcarman.pawl.Counter$Reporter, hash: 3315050254, hierarchicalHash: 11242bbce}
+- {name: org.jwcarman.pawl.Counter$Task, hash: 799319771, hierarchicalHash: 7c4fbb9b}
+- {name: org.jwcarman.pawl.Counter$Task$Report, hash: 2780518667, hierarchicalHash: d55fffe6}
 - {name: org.jwcarman.pawl.Decider, hash: 2042605203, hierarchicalHash: 79bfae93}
 - {name: org.jwcarman.pawl.Decision, hash: 3637697910, hierarchicalHash: d8d2dd76}
 - {name: org.jwcarman.pawl.Decision$Planned, hash: 1573835392, hierarchicalHash: 136a1aff6}
@@ -32,19 +32,6 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
 - {name: org.jwcarman.pawl.DecisionTest, hash: 2731762752, hierarchicalHash: a2d36440}
-- {name: org.jwcarman.pawl.DeclaredTypes, hash: 1440612138, hierarchicalHash: 55ddff2a}
-- {name: org.jwcarman.pawl.DeclaredTypesTest, hash: 1191074637, hierarchicalHash: 46fe5b4d}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Arrays, hash: 425508482, hierarchicalHash: 605b19cf}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Half, hash: 1458748867, hierarchicalHash: 9df11910}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Outer, hash: 3235822714, hierarchicalHash: 107dd17c7}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Outer$Inner, hash: 3791512005, hierarchicalHash: 1a2dc9e3f}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Outer$Nested, hash: 1287723025, hierarchicalHash: 10d9fd48b}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Owned, hash: 1498674827, hierarchicalHash: a05251d8}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Pair, hash: 3200210632, hierarchicalHash: 105bdb215}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Settled, hash: 2359080198, hierarchicalHash: d39b1053}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Swapped, hash: 1866038612, hierarchicalHash: b637d8a1}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Whole, hash: 1822526376, hierarchicalHash: 10a92a4b8}
-- {name: org.jwcarman.pawl.DeclaredTypesTest$Wildcards, hash: 2287128490, hierarchicalHash: cf512af7}
 - {name: org.jwcarman.pawl.Engine, hash: 3036966803, hierarchicalHash: b5046f93}
 - {name: org.jwcarman.pawl.Engine$Claim, hash: 147116293, hierarchicalHash: bdc94098}
 - {name: org.jwcarman.pawl.Engine$Draft, hash: 1051876068, hierarchicalHash: f3b6ca77}
@@ -54,35 +41,44 @@ classPath:
 - {name: org.jwcarman.pawl.Instances, hash: 1079555381, hierarchicalHash: 4058b535}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: d3a0ef4f}
 - {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 117d701fa}
-- {name: org.jwcarman.pawl.JsonCodec, hash: 1334914976, hierarchicalHash: 4f912fa0}
-- {name: org.jwcarman.pawl.JsonTest, hash: 2343003362, hierarchicalHash: 8ba764e2}
-- {name: org.jwcarman.pawl.JsonTest$1, hash: 3873342677, hierarchicalHash: 1f6dba1ab}
-- {name: org.jwcarman.pawl.JsonTest$A_generic_state_machine, hash: 3010198183, hierarchicalHash: 13f135f89}
-- {name: org.jwcarman.pawl.JsonTest$A_generic_state_machine$1, hash: 3489276629, hierarchicalHash: 207bbd570}
-- {name: org.jwcarman.pawl.JsonTest$Animal, hash: 3096907944, hierarchicalHash: 1443e758a}
-- {name: org.jwcarman.pawl.JsonTest$Animal$Cat, hash: 1223058769, hierarchicalHash: 1017d75f9}
-- {name: org.jwcarman.pawl.JsonTest$Anything, hash: 2877261875, hierarchicalHash: 13726ed15}
-- {name: org.jwcarman.pawl.JsonTest$Chain, hash: 2433583365, hierarchicalHash: 11cb4ede7}
-- {name: org.jwcarman.pawl.JsonTest$Clash, hash: 1125341693, hierarchicalHash: cebabedf}
-- {name: org.jwcarman.pawl.JsonTest$Clash$One, hash: 4159134698, hierarchicalHash: 13afab5e7}
-- {name: org.jwcarman.pawl.JsonTest$Clash$One$Same, hash: 3691470473, hierarchicalHash: 1d3eeba73}
-- {name: org.jwcarman.pawl.JsonTest$Clash$Two, hash: 671046706, hierarchicalHash: 6b12b62f}
-- {name: org.jwcarman.pawl.JsonTest$Clash$Two$Same, hash: 2439339841, hierarchicalHash: b964bb73}
-- {name: org.jwcarman.pawl.JsonTest$Clashing, hash: 3215047999, hierarchicalHash: 14b492221}
-- {name: org.jwcarman.pawl.JsonTest$Idle, hash: 1073453004, hierarchicalHash: cba2fcae}
-- {name: org.jwcarman.pawl.JsonTest$Labelled, hash: 3186481948, hierarchicalHash: 149953ffe}
-- {name: org.jwcarman.pawl.JsonTest$Order, hash: 1600671849, hierarchicalHash: eb0fb54b}
-- {name: org.jwcarman.pawl.JsonTest$Queue, hash: 2898172865, hierarchicalHash: 1386600a3}
-- {name: org.jwcarman.pawl.JsonTest$Queueing, hash: 2220210164, hierarchicalHash: 10ffd1cd6}
-- {name: org.jwcarman.pawl.JsonTest$Shape, hash: 2882110446, hierarchicalHash: 13770e8d0}
-- {name: org.jwcarman.pawl.JsonTest$Shape$Circle, hash: 1105944193, hierarchicalHash: edb4e26f}
-- {name: org.jwcarman.pawl.JsonTest$Shape$Group, hash: 2085128449, hierarchicalHash: 128120cef}
-- {name: org.jwcarman.pawl.JsonTest$Shape$Nothing, hash: 3191874953, hierarchicalHash: 16a09a977}
-- {name: org.jwcarman.pawl.JsonTest$Shape$Polygon, hash: 3271516986, hierarchicalHash: 16ec8e728}
-- {name: org.jwcarman.pawl.JsonTest$Shape$Polygon$Square, hash: 2619441478, hierarchicalHash: 15f20e480}
-- {name: org.jwcarman.pawl.JsonTest$Vague, hash: 2835095265, hierarchicalHash: 134a383c3}
-- {name: org.jwcarman.pawl.JsonTest$Vehicle, hash: 2699391300, hierarchicalHash: 12c8cd626}
-- {name: org.jwcarman.pawl.JsonTest$Vehicle$Car, hash: 1750166012, hierarchicalHash: 1aa1c4c84}
+- {name: org.jwcarman.pawl.JsonCodec, hash: 339268587, hierarchicalHash: 1438d3eb}
+- {name: org.jwcarman.pawl.JsonTest, hash: 3866937958, hierarchicalHash: e67cca66}
+- {name: org.jwcarman.pawl.JsonTest$1, hash: 2905244698, hierarchicalHash: 24bdf0652}
+- {name: org.jwcarman.pawl.JsonTest$A_generic_state_machine, hash: 1693320602, hierarchicalHash: 14b6ad000}
+- {name: org.jwcarman.pawl.JsonTest$A_generic_state_machine$1, hash: 4006224665, hierarchicalHash: 20befe085}
+- {name: org.jwcarman.pawl.JsonTest$Animal, hash: 3096907944, hierarchicalHash: 19f13db0e}
+- {name: org.jwcarman.pawl.JsonTest$Animal$Cat, hash: 1457218912, hierarchicalHash: 10f727608}
+- {name: org.jwcarman.pawl.JsonTest$Anything, hash: 3476915153, hierarchicalHash: 1b5ba4e37}
+- {name: org.jwcarman.pawl.JsonTest$Chain, hash: 617841453, hierarchicalHash: 10b504d93}
+- {name: org.jwcarman.pawl.JsonTest$Clash, hash: 3641685501, hierarchicalHash: 1bf8c8063}
+- {name: org.jwcarman.pawl.JsonTest$Clash$One, hash: 4159134698, hierarchicalHash: 1d0f711e7}
+- {name: org.jwcarman.pawl.JsonTest$Clash$One$Same, hash: 3907739289, hierarchicalHash: 1e0d2ba83}
+- {name: org.jwcarman.pawl.JsonTest$Clash$Two, hash: 671046706, hierarchicalHash: 1010f122f}
+- {name: org.jwcarman.pawl.JsonTest$Clash$Two$Same, hash: 2655608657, hierarchicalHash: c648bb83}
+- {name: org.jwcarman.pawl.JsonTest$Clashing, hash: 195215131, hierarchicalHash: f21f8981}
+- {name: org.jwcarman.pawl.JsonTest$Deduced, hash: 565819428, hierarchicalHash: 10836828a}
+- {name: org.jwcarman.pawl.JsonTest$Deduced$Cat, hash: 513698456, hierarchicalHash: 405822bc}
+- {name: org.jwcarman.pawl.JsonTest$Deduced$Dog, hash: 2004970117, hierarchicalHash: 993b22a9}
+- {name: org.jwcarman.pawl.JsonTest$Forgotten, hash: 3617935608, hierarchicalHash: 1be221b5e}
+- {name: org.jwcarman.pawl.JsonTest$Forgotten$Kind, hash: 605378134, hierarchicalHash: fbbaa74e}
+- {name: org.jwcarman.pawl.JsonTest$Idle, hash: 749771176, hierarchicalHash: 1132d640e}
+- {name: org.jwcarman.pawl.JsonTest$Labelled, hash: 296998025, hierarchicalHash: f8309eef}
+- {name: org.jwcarman.pawl.JsonTest$Order, hash: 2436059581, hierarchicalHash: 177b01c23}
+- {name: org.jwcarman.pawl.JsonTest$Queue, hash: 1257807125, hierarchicalHash: 13175677b}
+- {name: org.jwcarman.pawl.JsonTest$Queueing, hash: 3090659282, hierarchicalHash: 19eb48238}
+- {name: org.jwcarman.pawl.JsonTest$Renamed, hash: 4261985463, hierarchicalHash: 1e485871d}
+- {name: org.jwcarman.pawl.JsonTest$Renamed$Other, hash: 2763743970, hierarchicalHash: 1a2c41f99}
+- {name: org.jwcarman.pawl.JsonTest$Renamed$Other$Round, hash: 2847436833, hierarchicalHash: 14e73d303}
+- {name: org.jwcarman.pawl.JsonTest$Renamed$Round, hash: 725649331, hierarchicalHash: 12949446a}
+- {name: org.jwcarman.pawl.JsonTest$Shape, hash: 2651709492, hierarchicalHash: 1848aaa9a}
+- {name: org.jwcarman.pawl.JsonTest$Shape$Circle, hash: 1340104336, hierarchicalHash: edee3ec4}
+- {name: org.jwcarman.pawl.JsonTest$Shape$Group, hash: 2588838166, hierarchicalHash: 1385c694a}
+- {name: org.jwcarman.pawl.JsonTest$Shape$Nothing, hash: 3393201563, hierarchicalHash: 1684e05cf}
+- {name: org.jwcarman.pawl.JsonTest$Shape$Polygon, hash: 3271516986, hierarchicalHash: 1610d436e}
+- {name: org.jwcarman.pawl.JsonTest$Shape$Polygon$Square, hash: 2861465941, hierarchicalHash: 16d8de48f}
+- {name: org.jwcarman.pawl.JsonTest$Vague, hash: 3264553149, hierarchicalHash: 1a911eb23}
+- {name: org.jwcarman.pawl.JsonTest$Vehicle, hash: 1492045184, hierarchicalHash: 13f6b97e6}
+- {name: org.jwcarman.pawl.JsonTest$Vehicle$Car, hash: 1809148422, hierarchicalHash: 11db30506}
 - {name: org.jwcarman.pawl.ManualStateMachine, hash: 2878448765, hierarchicalHash: ab91a47d}
 - {name: org.jwcarman.pawl.Notebook, hash: 315788988, hierarchicalHash: 12d28ebc}
 - {name: org.jwcarman.pawl.Notebook$Job, hash: 3598731365, hierarchicalHash: e952d721}
@@ -92,8 +88,7 @@ classPath:
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 15aa1e58b}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
-- {name: org.jwcarman.pawl.Pawl, hash: 2002029316, hierarchicalHash: 77548b04}
-- {name: org.jwcarman.pawl.Pawl$Declaration, hash: 4143895018, hierarchicalHash: 16e535cee}
+- {name: org.jwcarman.pawl.Pawl, hash: 3923800328, hierarchicalHash: e9e07108}
 - {name: org.jwcarman.pawl.PrivateDataTest, hash: 3542657292, hierarchicalHash: d328a90c}
 - {name: org.jwcarman.pawl.PrivateDataTest$Awkward, hash: 3110567418, hierarchicalHash: 18c902706}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
@@ -104,13 +99,12 @@ classPath:
 - {name: org.jwcarman.pawl.SavedBodiesTest, hash: 1757938650, hierarchicalHash: 68c803da}
 - {name: org.jwcarman.pawl.SavedStateTest, hash: 2767706862, hierarchicalHash: a4f7daee}
 - {name: org.jwcarman.pawl.SavedStateTest$Counters, hash: 1503999488, hierarchicalHash: fe9d10ee}
-- {name: org.jwcarman.pawl.SavedStateTest$Doubling, hash: 2758949553, hierarchicalHash: 226222a37}
+- {name: org.jwcarman.pawl.SavedStateTest$Doubling, hash: 2758949553, hierarchicalHash: 196152a5f}
 - {name: org.jwcarman.pawl.SavedTaskTest, hash: 1860344696, hierarchicalHash: 6ee29b78}
 - {name: org.jwcarman.pawl.SavedTaskTest$Settling, hash: 1332179901, hierarchicalHash: be4a0f35}
 - {name: org.jwcarman.pawl.SavedTaskTest$That_cannot_be_read, hash: 35601245, hierarchicalHash: 7101d6d5}
 - {name: org.jwcarman.pawl.SavedTaskTest$With_two_attempts_running, hash: 2707168040,
   hierarchicalHash: 1103eb6a0}
-- {name: org.jwcarman.pawl.SealedTypes, hash: 1869927266, hierarchicalHash: fb510c88}
 - {name: org.jwcarman.pawl.Shelf, hash: 1558596832, hierarchicalHash: 5ce64ce0}
 - {name: org.jwcarman.pawl.Shelf$Books, hash: 3805769714, hierarchicalHash: 13fbdbcd2}
 - {name: org.jwcarman.pawl.Shelf$Books$Waiting, hash: 1488449154, hierarchicalHash: 13b8f5e74}
@@ -696,305 +690,6 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-- name: DeclaredTypes.java
-  classes:
-  - name: org.jwcarman.pawl.DeclaredTypes
-    mutants:
-    - line: 42
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/lang/Class;)Ljava/util/Set;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [18]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 43
-      method: lambda$unknown$0
-      methodDesc: (Ljava/lang/Class;Ljava/lang/Class;)Ljava/lang/IllegalArgumentException;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [11]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_type_that_is_something_else_is_refused()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.DeclaredTypesTest]
-    - line: 48
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 48
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_type_that_is_something_else_is_refused()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 51
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
-      indexes: [26]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 51
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
-      indexes: [26]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 52
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [34]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 52
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [34]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 56
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [52]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 58
-      method: unknown
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [81]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 61
-      method: lambda$unknown$1
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;Ljava/lang/reflect/Type;)Ljava/util/stream/Stream;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [9]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 67
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 67
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [15]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 70
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
-      indexes: [39]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_type_that_is_something_else_is_refused()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 70
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
-      indexes: [39]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 71
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [49]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 71
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [49]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 75
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [70]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 77
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [76]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.SavedStateTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedStateTest]/[method:a_new_revision_rebuilds_the_state_from_its_events()]
-      killingTestClass: org.jwcarman.pawl.SavedStateTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 77
-      method: fromParent
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;Ljava/lang/Class;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [76]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 83
-      method: leavesOut
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.experimental.SwitchMutator
-      indexes: [15]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_type_that_is_something_else_is_refused()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 83
-      method: leavesOut
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
-      indexes: [116]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.DeclaredTypesTest,
-        org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 86
-      method: leavesOut
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [27]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.DeclaredTypesTest, org.jwcarman.pawl.JsonTest]
-    - line: 86
-      method: leavesOut
-      methodDesc: (Ljava/lang/reflect/Type;Ljava/lang/Class;Ljava/util/Set;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [31]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_followed_to_where_it_ends_up()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.DeclaredTypesTest, org.jwcarman.pawl.JsonTest]
-    - line: 91
-      method: lambda$leavesOut$0
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/reflect/Type;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
-      indexes: [7]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_found_wherever_it_hides()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.DeclaredTypesTest, org.jwcarman.pawl.JsonTest]
-    - line: 97
-      method: lambda$leavesOut$1
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;Ljava/lang/reflect/Type;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
-      indexes: [7]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.DeclaredTypesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.DeclaredTypesTest]/[method:a_variable_is_found_wherever_it_hides()]
-      killingTestClass: org.jwcarman.pawl.DeclaredTypesTest
-      coveringTestClasses: [org.jwcarman.pawl.DeclaredTypesTest]
 - name: Engine.java
   classes:
   - name: org.jwcarman.pawl.Engine
@@ -3238,7 +2933,267 @@ files:
   classes:
   - name: org.jwcarman.pawl.JsonCodec
     mutants:
-    - line: 38
+    - line: 47
+      method: saving
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)Lorg/jwcarman/pawl/JsonCodec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_type_variable_is_found_in_an_array()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 47
+      method: saving
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)Lorg/jwcarman/pawl/JsonCodec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 54
+      method: saving
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)Lorg/jwcarman/pawl/JsonCodec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [20]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_sealed_type_that_does_not_say_which_kind_was_saved_is_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 54
+      method: saving
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)Lorg/jwcarman/pawl/JsonCodec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [20]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[nested-class:A_generic_state_machine]/[method:may_have_a_type_variable_that_is_not_saved()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 55
+      method: saving
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)Lorg/jwcarman/pawl/JsonCodec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [26]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_sealed_type_that_does_not_say_which_kind_was_saved_is_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 57
+      method: saving
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)Lorg/jwcarman/pawl/JsonCodec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:an_instances_id_has_a_longest_length()]
+      killingTestClass: org.jwcarman.pawl.SavedTaskTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 65
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 65
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+      indexes: [46]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 66
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [10]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_type_variable_is_found_in_an_array()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 66
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [14]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest]
+    - line: 67
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+      indexes: [26]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 67
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_IF
+      indexes: [26]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[nested-class:A_generic_state_machine]/[method:is_refused_when_its_states_carry_the_rules()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 68
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[nested-class:A_generic_state_machine]/[method:is_refused_when_a_generic_method_made_it()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 68
+      method: isVague
+      methodDesc: (Ltools/jackson/databind/JavaType;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
+        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
+        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
+        org.jwcarman.pawl.WorkerTest]
+    - line: 74
+      method: requireEachKindToSayWhichItIs
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [15]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_sealed_type_that_does_not_say_which_kind_was_saved_is_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 74
+      method: requireEachKindToSayWhichItIs
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [15]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 83
+      method: requireEachKindToSayWhichItIs
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [34]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 83
+      method: requireEachKindToSayWhichItIs
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [34]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:kinds_may_be_told_apart_by_their_properties()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 86
+      method: requireEachKindToSayWhichItIs
+      methodDesc: (Ljava/lang/String;Ltools/jackson/databind/json/JsonMapper;Ltools/jackson/databind/JavaType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [52]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 89
+      method: lambda$requireEachKindToSayWhichItIs$0
+      methodDesc: (Ltools/jackson/databind/jsontype/TypeSerializer;Ltools/jackson/databind/SerializationContext;Ljava/util/Map;Ljava/lang/Class;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [21]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 89
+      method: lambda$requireEachKindToSayWhichItIs$0
+      methodDesc: (Ltools/jackson/databind/jsontype/TypeSerializer;Ltools/jackson/databind/SerializationContext;Ljava/util/Map;Ljava/lang/Class;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [24]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest]
+    - line: 99
+      method: members
+      methodDesc: (Ljava/lang/Class;)Ljava/util/stream/Stream;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 99
+      method: members
+      methodDesc: (Ljava/lang/Class;)Ljava/util/stream/Stream;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 99
+      method: members
+      methodDesc: (Ljava/lang/Class;)Ljava/util/stream/Stream;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [22]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
+      killingTestClass: org.jwcarman.pawl.JsonTest
+      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
+        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
+    - line: 108
       method: encode
       methodDesc: (Ljava/lang/Object;)[B
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -3250,7 +3205,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 47
+    - line: 117
       method: decode
       methodDesc: ([B)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -3262,7 +3217,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 56
+    - line: 126
       method: problem
       methodDesc: (Ltools/jackson/core/JacksonException;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -3270,7 +3225,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest]
-    - line: 56
+    - line: 126
       method: problem
       methodDesc: (Ltools/jackson/core/JacksonException;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -3280,7 +3235,7 @@ files:
       killingTestClass: org.jwcarman.pawl.PrivateDataTest
       coveringTestClasses: [org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest]
-    - line: 56
+    - line: 126
       method: problem
       methodDesc: (Ltools/jackson/core/JacksonException;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -3461,11 +3416,11 @@ files:
   classes:
   - name: org.jwcarman.pawl.Pawl
     mutants:
-    - line: 62
+    - line: 60
       method: 'on'
       methodDesc: (Lorg/jwcarman/pawl/store/Storage;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [19]
+      indexes: [18]
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:must_look_for_work_at_some_interval()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
@@ -3473,7 +3428,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 66
+    - line: 64
       method: lambda$on$0
       methodDesc: ()J
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
@@ -3481,7 +3436,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest]
-    - line: 72
+    - line: 70
       method: clock
       methodDesc: (Ljava/time/Clock;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -3492,7 +3447,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 77
+    - line: 75
       method: random
       methodDesc: (Ljava/util/random/RandomGenerator;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -3501,16 +3456,16 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:takes_its_jitter_from_where_it_is_told()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 85
+    - line: 84
       method: json
       methodDesc: (Ltools/jackson/databind/json/JsonMapper;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [16]
+      indexes: [22]
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:can_be_told_how_to_write_json()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 93
+    - line: 97
       method: pollEvery
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -3519,7 +3474,7 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:the_smallest_settings_are_allowed()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 93
+    - line: 97
       method: pollEvery
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
@@ -3528,7 +3483,7 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:must_look_for_work_at_some_interval()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 96
+    - line: 100
       method: pollEvery
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/Pawl;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -3537,7 +3492,7 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:starts_work_left_by_a_server_that_stopped()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 107
+    - line: 111
       method: stateMachine
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/SmartState;)Lorg/jwcarman/pawl/StateMachineBuilder;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -3546,7 +3501,7 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:needs_something_to_perform_its_tasks()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 117
+    - line: 121
       method: stateMachine
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Decider;)Lorg/jwcarman/pawl/StateMachineBuilder;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -3558,11 +3513,11 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 124
+    - line: 128
       method: stateMachine
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Decider;)Lorg/jwcarman/pawl/StateMachineBuilder;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [61]
+      indexes: [67]
       status: KILLED
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:needs_something_to_perform_its_tasks()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
@@ -3570,9 +3525,9 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 133
+    - line: 134
       method: declaration
-      methodDesc: (Lorg/jwcarman/pawl/Decider;)Lorg/jwcarman/pawl/Pawl$Declaration;
+      methodDesc: (Lorg/jwcarman/pawl/Decider;)[Ltools/jackson/databind/JavaType;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [5]
       status: KILLED
@@ -3582,9 +3537,9 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 133
+    - line: 134
       method: declaration
-      methodDesc: (Lorg/jwcarman/pawl/Decider;)Lorg/jwcarman/pawl/Pawl$Declaration;
+      methodDesc: (Lorg/jwcarman/pawl/Decider;)[Ltools/jackson/databind/JavaType;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [5]
       status: KILLED
@@ -3594,74 +3549,14 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 133
+    - line: 134
       method: declaration
-      methodDesc: (Lorg/jwcarman/pawl/Decider;)Lorg/jwcarman/pawl/Pawl$Declaration;
+      methodDesc: (Lorg/jwcarman/pawl/Decider;)[Ltools/jackson/databind/JavaType;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [35]
+      indexes: [39]
       status: KILLED
       killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_decider_must_say_what_its_types_are()]
       killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 139
-      method: declaration
-      methodDesc: (Ljava/lang/Class;Ljava/lang/Class;)Lorg/jwcarman/pawl/Pawl$Declaration;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [19]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_decider_must_say_what_its_types_are()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 145
-      method: codec
-      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Pawl$Declaration;I)Lorg/jwcarman/codec/Codec;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [15]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[nested-class:A_generic_state_machine]/[method:may_have_a_type_variable_that_is_not_saved()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 145
-      method: codec
-      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Pawl$Declaration;I)Lorg/jwcarman/codec/Codec;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [18]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[nested-class:A_generic_state_machine]/[method:is_refused_when_what_fills_it_in_could_be_anything()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 152
-      method: codec
-      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Pawl$Declaration;I)Lorg/jwcarman/codec/Codec;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [33]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_state_machine_with_two_events_of_one_name_is_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 153
-      method: codec
-      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Pawl$Declaration;I)Lorg/jwcarman/codec/Codec;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [42]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:an_instances_id_has_a_longest_length()]
-      killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
@@ -4054,342 +3949,6 @@ files:
       killingTest: org.jwcarman.pawl.SavedBodiesTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedBodiesTest]/[test-template:do_not_say_what_is_in_them(java.util.function.Function)]/[test-template-invocation:#3]
       killingTestClass: org.jwcarman.pawl.SavedBodiesTest
       coveringTestClasses: [org.jwcarman.pawl.SavedBodiesTest]
-- name: SealedTypes.java
-  classes:
-  - name: org.jwcarman.pawl.SealedTypes
-    mutants:
-    - line: 44
-      method: taughtTo
-      methodDesc: (Ltools/jackson/databind/json/JsonMapper;)Ltools/jackson/databind/json/JsonMapper;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [27]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:a_decider_must_say_what_its_types_are()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 52
-      method: version
-      methodDesc: ()Ltools/jackson/core/Version;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [4]
-      status: NO_COVERAGE
-      coveringTestClasses: []
-    - line: 57
-      method: findPolymorphicTypeInfo
-      methodDesc: (Ltools/jackson/databind/cfg/MapperConfig;Ltools/jackson/databind/introspect/Annotated;)Lcom/fasterxml/jackson/annotation/JsonTypeInfo$Value;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.SavedStateTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedStateTest]/[method:a_strategy_can_be_changed_at_any_time()]
-      killingTestClass: org.jwcarman.pawl.SavedStateTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 57
-      method: findPolymorphicTypeInfo
-      methodDesc: (Ltools/jackson/databind/cfg/MapperConfig;Ltools/jackson/databind/introspect/Annotated;)Lcom/fasterxml/jackson/annotation/JsonTypeInfo$Value;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [9]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.SavedStateTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedStateTest]/[method:a_strategy_can_be_changed_at_any_time()]
-      killingTestClass: org.jwcarman.pawl.SavedStateTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 65
-      method: findTypeName
-      methodDesc: (Ltools/jackson/databind/cfg/MapperConfig;Ltools/jackson/databind/introspect/AnnotatedClass;)Ljava/lang/String;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [6]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 65
-      method: findTypeName
-      methodDesc: (Ltools/jackson/databind/cfg/MapperConfig;Ltools/jackson/databind/introspect/AnnotatedClass;)Ljava/lang/String;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [6]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 65
-      method: findTypeName
-      methodDesc: (Ltools/jackson/databind/cfg/MapperConfig;Ltools/jackson/databind/introspect/AnnotatedClass;)Ljava/lang/String;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [16]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 71
-      method: isPlainSealed
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [11]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 72
-      method: isPlainSealed
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [18]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 72
-      method: isPlainSealed
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
-      indexes: [34]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[method:a_moment_that_has_gone_means_now()]
-      killingTestClass: org.jwcarman.pawl.AttemptTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 73
-      method: isPlainSealed
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [25]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 73
-      method: lambda$isPlainSealed$0
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
-      indexes: [6]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 73
-      method: lambda$isPlainSealed$0
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
-      indexes: [6]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [5]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [8]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [8]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [13]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [13]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 78
-      method: isSealedByTheApplication
-      methodDesc: (Ljava/lang/Class;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
-      indexes: [21]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[method:a_moment_that_has_gone_means_now()]
-      killingTestClass: org.jwcarman.pawl.AttemptTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 82
-      method: collectSupertypes
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [4]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 82
-      method: collectSupertypes
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [8]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 83
-      method: collectSupertypes
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [14]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 85
-      method: collectSupertypes
-      methodDesc: (Ljava/lang/Class;Ljava/util/Set;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [38]
-      status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 92
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.JsonTest,
-        org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
-        org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 92
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [8]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 93
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [15]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 98
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;Ljava/util/Map;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 98
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;Ljava/util/Map;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [5]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 100
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;Ljava/util/Map;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [29]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 105
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;Ljava/util/Map;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [51]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 105
-      method: requireDistinctNames
-      methodDesc: (Ljava/lang/Class;Ljava/util/Map;)V
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [54]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.JsonTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.JsonTest]/[method:two_kinds_saved_under_one_name_are_refused()]
-      killingTestClass: org.jwcarman.pawl.JsonTest
-      coveringTestClasses: [org.jwcarman.pawl.JsonTest]
 - name: SmartState.java
   classes:
   - name: org.jwcarman.pawl.SmartState

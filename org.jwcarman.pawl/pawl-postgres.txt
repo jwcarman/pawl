@@ -9,17 +9,17 @@ classPath:
 - {name: org.jwcarman.pawl.Backing$1, hash: 2158723178, hierarchicalHash: a7633454}
 - {name: org.jwcarman.pawl.Backing$2, hash: 524645298, hierarchicalHash: 45fd279c}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
-- {name: org.jwcarman.pawl.Counter, hash: 2563087824, hierarchicalHash: 98c59dd0}
-- {name: org.jwcarman.pawl.Counter$Command, hash: 2036429818, hierarchicalHash: 1122711ca}
-- {name: org.jwcarman.pawl.Counter$Command$Add, hash: 3210499718, hierarchicalHash: 138bdca80}
-- {name: org.jwcarman.pawl.Counter$Command$Break, hash: 3241889077, hierarchicalHash: 13a9cc12f}
-- {name: org.jwcarman.pawl.Counter$Command$RecordReport, hash: 3734200091, hierarchicalHash: 157f4d315}
-- {name: org.jwcarman.pawl.Counter$Event, hash: 3609288234, hierarchicalHash: 16fe6fbfa}
-- {name: org.jwcarman.pawl.Counter$Event$Added, hash: 4255929911, hierarchicalHash: 1d4cdb461}
-- {name: org.jwcarman.pawl.Counter$Event$Reported, hash: 2243580006, hierarchicalHash: 15cdbae90}
-- {name: org.jwcarman.pawl.Counter$Reporter, hash: 1094100883, hierarchicalHash: d9fc4563}
-- {name: org.jwcarman.pawl.Counter$Task, hash: 971197182, hierarchicalHash: d2a8e8ce}
-- {name: org.jwcarman.pawl.Counter$Task$Report, hash: 2624411905, hierarchicalHash: d650a3ff}
+- {name: org.jwcarman.pawl.Counter, hash: 942906887, hierarchicalHash: '38339e07'}
+- {name: org.jwcarman.pawl.Counter$Command, hash: 2036429818, hierarchicalHash: b1951201}
+- {name: org.jwcarman.pawl.Counter$Command$Add, hash: 3288553099, hierarchicalHash: 13d64ca85}
+- {name: org.jwcarman.pawl.Counter$Command$Break, hash: 3293859129, hierarchicalHash: 13db5c133}
+- {name: org.jwcarman.pawl.Counter$Command$RecordReport, hash: 3786170143, hierarchicalHash: 15b0dd319}
+- {name: org.jwcarman.pawl.Counter$Event, hash: 2260974122, hierarchicalHash: bef75831}
+- {name: org.jwcarman.pawl.Counter$Event$Added, hash: 118052417, hierarchicalHash: 8dcd106b}
+- {name: org.jwcarman.pawl.Counter$Event$Reported, hash: 2347520110, hierarchicalHash: 112b00a98}
+- {name: org.jwcarman.pawl.Counter$Reporter, hash: 3822823372, hierarchicalHash: 11c0f45d3}
+- {name: org.jwcarman.pawl.Counter$Task, hash: 799319771, hierarchicalHash: 67d844e2}
+- {name: org.jwcarman.pawl.Counter$Task$Report, hash: 2858572048, hierarchicalHash: da06ffeb}
 - {name: org.jwcarman.pawl.CrashTest, hash: 4087634742, hierarchicalHash: f3a45b36}
 - {name: org.jwcarman.pawl.CrashTest$Victim, hash: 1204474849, hierarchicalHash: 13b6f2f17}
 - {name: org.jwcarman.pawl.Decider, hash: 2042605203, hierarchicalHash: 79bfae93}
@@ -29,7 +29,6 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.DeclaredTypes, hash: 1440612138, hierarchicalHash: 55ddff2a}
 - {name: org.jwcarman.pawl.Engine, hash: 3036966803, hierarchicalHash: b5046f93}
 - {name: org.jwcarman.pawl.Engine$Claim, hash: 147116293, hierarchicalHash: bdc94098}
 - {name: org.jwcarman.pawl.Engine$Draft, hash: 1051876068, hierarchicalHash: f3b6ca77}
@@ -38,14 +37,13 @@ classPath:
 - {name: org.jwcarman.pawl.Instances, hash: 1079555381, hierarchicalHash: 4058b535}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: d3a0ef4f}
 - {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 117d701fa}
-- {name: org.jwcarman.pawl.JsonCodec, hash: 1334914976, hierarchicalHash: 4f912fa0}
+- {name: org.jwcarman.pawl.JsonCodec, hash: 339268587, hierarchicalHash: 1438d3eb}
 - {name: org.jwcarman.pawl.ManualStateMachine, hash: 2878448765, hierarchicalHash: ab91a47d}
 - {name: org.jwcarman.pawl.OpenTask, hash: 1985501373, hierarchicalHash: 765858bd}
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 15aa1e58b}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
-- {name: org.jwcarman.pawl.Pawl, hash: 2002029316, hierarchicalHash: 77548b04}
-- {name: org.jwcarman.pawl.Pawl$Declaration, hash: 4143895018, hierarchicalHash: 16e535cee}
+- {name: org.jwcarman.pawl.Pawl, hash: 3923800328, hierarchicalHash: e9e07108}
 - {name: org.jwcarman.pawl.PostgresStoreTest, hash: 273597359, hierarchicalHash: 104ec3af}
 - {name: org.jwcarman.pawl.PostgresStoreTest$Inside_the_callers_transaction, hash: 2970656819,
   hierarchicalHash: c15f63e2}
@@ -57,7 +55,6 @@ classPath:
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
 - {name: org.jwcarman.pawl.ReplayCostTest, hash: 1391479237, hierarchicalHash: 52f049c5}
 - {name: org.jwcarman.pawl.RunningStateMachine, hash: 2750487078, hierarchicalHash: a3f11a26}
-- {name: org.jwcarman.pawl.SealedTypes, hash: 1869927266, hierarchicalHash: fb510c88}
 - {name: org.jwcarman.pawl.SmartState, hash: 3083937894, hierarchicalHash: b7d12866}
 - {name: org.jwcarman.pawl.SmartStateDecider, hash: 1018942991, hierarchicalHash: 3cbbd60f}
 - {name: org.jwcarman.pawl.Snapshot, hash: 18849220, hierarchicalHash: 11f9dc4}
@@ -74,162 +71,162 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 1188432719, hierarchicalHash: 46d60b4f}
 - {name: org.jwcarman.pawl.Worker, hash: 1155313402, hierarchicalHash: 44dcaefa}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine, hash: 1681672254, hierarchicalHash: 643c483e}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Claim, hash: 1553595504, hierarchicalHash: c0d644ae}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command, hash: 2483293768, hierarchicalHash: f8405686}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$Approve, hash: 3432881787,
-  hierarchicalHash: 160a1acc3}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$Deny, hash: 1082501695, hierarchicalHash: d489b887}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$ExpireApproval, hash: 907653052,
-  hierarchicalHash: ca1dbe04}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$RecordNoPayment, hash: 610964853,
-  hierarchicalHash: b86ea3bd}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$RecordPayment, hash: 1738117363,
-  hierarchicalHash: fb9d9f3b}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$Remind, hash: 348954629,
-  hierarchicalHash: a8d0ae4d}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$SubmitClaim, hash: 799402262,
-  hierarchicalHash: c3a9f75e}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event, hash: 2369133908, hierarchicalHash: f1726592}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$ApprovalExpired, hash: 330739013,
-  hierarchicalHash: a0ecca99}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Approved, hash: 756456457,
-  hierarchicalHash: ba4cb95d}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Asked, hash: 3416426538, hierarchicalHash: 158d8a57e}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Denied, hash: 1250208230, hierarchicalHash: d7bac73a}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$PaymentStuck, hash: 88844366,
-  hierarchicalHash: 9281c5a2}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Reimbursed, hash: 2509866222,
-  hierarchicalHash: 122cfa242}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Reminded, hash: 1246400775,
-  hierarchicalHash: d780ae5b}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Submitted, hash: 3182288944,
-  hierarchicalHash: 14ae3fd84}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State, hash: 1246295041, hierarchicalHash: ae853c3f}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Empty, hash: 3532158931, hierarchicalHash: 11cd16bd4}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Paid, hash: 2564870738, hierarchicalHash: e329c653}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Paying, hash: 3618691024, hierarchicalHash: 121f9cbd1}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Rejected, hash: 2862811135,
-  hierarchicalHash: f4ebfc00}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Unanswered, hash: 1581310526,
-  hierarchicalHash: a889d63f}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Unpaid, hash: 3815568531, hierarchicalHash: 12db5e894}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Waiting, hash: 1342848509,
-  hierarchicalHash: 9a5331fe}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task, hash: 2063120195, hierarchicalHash: df34ff81}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$AskApprover, hash: 258539492,
-  hierarchicalHash: 8a61b727}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$PayEmployee, hash: 1687478788,
-  hierarchicalHash: df8d9947}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$RemindLater, hash: 2300421214,
-  hierarchicalHash: 104165ba1}
-- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$SendReminder, hash: 2782790147,
-  hierarchicalHash: 120d6b946}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine, hash: 4275325267, hierarchicalHash: fed44953}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Claim, hash: 1744698488, hierarchicalHash: 166d245cb}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command, hash: 2483293768, hierarchicalHash: 192d8579b}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$Approve, hash: 3588988549,
+  hierarchicalHash: 169efaccd}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$Deny, hash: 1299950155, hierarchicalHash: e17fb893}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$ExpireApproval, hash: 1063759814,
+  hierarchicalHash: d36bbe0e}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$RecordNoPayment, hash: 714904957,
+  hierarchicalHash: bea0a3c5}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$RecordPayment, hash: 1842057467,
+  hierarchicalHash: 101cf9f43}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$Remind, hash: 566403089,
+  hierarchicalHash: b5c6ae59}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Command$SubmitClaim, hash: 960751904,
+  hierarchicalHash: cd47f768}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event, hash: 2779871782, hierarchicalHash: 1a485c379}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$ApprovalExpired, hash: 564899156,
+  hierarchicalHash: c75d277a}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Approved, hash: 990616600,
+  hierarchicalHash: e0bd163e}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Asked, hash: 3650586681, hierarchicalHash: 17f49025f}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Denied, hash: 1576380920, hierarchicalHash: 103a7241e}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$PaymentStuck, hash: 323004509,
+  hierarchicalHash: b8f22283}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Reimbursed, hash: 2665776378,
+  hierarchicalHash: 14495ff20}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Reminded, hash: 1480560918,
+  hierarchicalHash: fdf10b3c}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Event$Submitted, hash: 3424313407,
+  hierarchicalHash: 171cc5a65}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State, hash: 4126363839, hierarchicalHash: 1f4c79a12}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Empty, hash: 3636099035, hierarchicalHash: 1ceadc89a}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Paid, hash: 2726220380, hierarchicalHash: 19872231b}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Paying, hash: 3780040666, hierarchicalHash: 1d7422899}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Rejected, hash: 3159033869,
+  hierarchicalHash: 1b23e58cc}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Unanswered, hash: 1742660168,
+  hierarchicalHash: 15dd23307}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Unpaid, hash: 4039308447, hierarchicalHash: 1e6b6455e}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$State$Waiting, hash: 1808285199,
+  hierarchicalHash: 161bb8ece}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task, hash: 1675039640, hierarchicalHash: 162ab5ceb}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$AskApprover, hash: 705953803,
+  hierarchicalHash: 8deb13a3}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$PayEmployee, hash: 2010178072,
+  hierarchicalHash: dba7f5b0}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$RemindLater, hash: 2735318134,
+  hierarchicalHash: 106e0b80e}
+- {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$SendReminder, hash: 3230269979,
+  hierarchicalHash: 1246115b3}
 - {name: org.jwcarman.pawl.examples.ExpenseTest, hash: 543237555, hierarchicalHash: 206125b3}
 - {name: org.jwcarman.pawl.examples.ExpenseTest$ExpenseTasks, hash: 3498748188, hierarchicalHash: f0ebcecf}
 - {name: org.jwcarman.pawl.examples.GettingStartedTest, hash: 169415815, hierarchicalHash: a191487}
 - {name: org.jwcarman.pawl.examples.GettingStartedTest$Obliging, hash: 3886424828, hierarchicalHash: f1bf3783}
-- {name: org.jwcarman.pawl.examples.ImportMachine, hash: 2040307471, hierarchicalHash: 799c9f0f}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Command, hash: 501464877, hierarchicalHash: 97805e3c}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Command$CancelImport, hash: 3336014541,
-  hierarchicalHash: e4bb49fa}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Command$RecordChunk, hash: 4186154393,
-  hierarchicalHash: 1176764c6}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Command$RecordLostChunk, hash: 3443630766,
-  hierarchicalHash: eb2561db}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Command$StartImport, hash: 795271373,
-  hierarchicalHash: 4d4a9ffa}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event, hash: 2845569666, hierarchicalHash: '123389191'}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event$CancelRequested, hash: 349080880,
-  hierarchicalHash: be6a7fb2}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ChunkHandedOut, hash: 158177903,
-  hierarchicalHash: b3098cf1}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ChunkImported, hash: 193832454,
-  hierarchicalHash: b5299888}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ChunkLost, hash: 523472713,
-  hierarchicalHash: c8cf81cb}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ImportFinished, hash: 2368113472,
-  hierarchicalHash: 136c27dc2}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Event$Started, hash: 2176962946, hierarchicalHash: 12b5dc404}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Job, hash: 566396409, hierarchicalHash: 9b5f2508}
-- {name: org.jwcarman.pawl.examples.ImportMachine$State, hash: 3393032841, hierarchicalHash: 143da3198}
-- {name: org.jwcarman.pawl.examples.ImportMachine$State$Empty, hash: 3055711455, hierarchicalHash: '180600768'}
-- {name: org.jwcarman.pawl.examples.ImportMachine$State$Finished, hash: 2396412631,
-  hierarchicalHash: 15913ed60}
-- {name: org.jwcarman.pawl.examples.ImportMachine$State$Importing, hash: 346949705,
-  hierarchicalHash: deeb9ad2}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Task, hash: 4125064524, hierarchicalHash: 16f7c1c5b}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Task$ImportChunk, hash: 2887822254,
-  hierarchicalHash: 1a20028fa}
-- {name: org.jwcarman.pawl.examples.ImportMachine$Task$SendReport, hash: 338106507,
-  hierarchicalHash: 10a0695d7}
+- {name: org.jwcarman.pawl.examples.ImportMachine, hash: 2123997203, hierarchicalHash: 7e99a013}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Command, hash: 501464877, hierarchicalHash: 9c7d5f40}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Command$CancelImport, hash: 3439954645,
+  hierarchicalHash: eaed4a02}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Command$RecordChunk, hash: 109618597,
+  hierarchicalHash: 246c64d2}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Command$RecordLostChunk, hash: 3599737528,
+  hierarchicalHash: f47361e5}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Command$StartImport, hash: 956621015,
+  hierarchicalHash: 56e8a004}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event, hash: 976637725, hierarchicalHash: b8cfef30}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event$CancelRequested, hash: 504991036,
+  hierarchicalHash: 584fdc59}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ChunkHandedOut, hash: 392338046,
+  hierarchicalHash: 5198e99b}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ChunkImported, hash: 520005144,
+  hierarchicalHash: 5934f535}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ChunkLost, hash: 757632856,
+  hierarchicalHash: 675ede75}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event$ImportFinished, hash: 2524023628,
+  hierarchicalHash: d0a7da69}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Event$Started, hash: 2418987409, hierarchicalHash: ca6520ae}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Job, hash: 707167744, hierarchicalHash: a8c02613}
+- {name: org.jwcarman.pawl.examples.ImportMachine$State, hash: 1617161900, hierarchicalHash: defd8ebf}
+- {name: org.jwcarman.pawl.examples.ImportMachine$State$Empty, hash: 3159651559, hierarchicalHash: 11cb86393}
+- {name: org.jwcarman.pawl.examples.ImportMachine$State$Finished, hash: 2794347239,
+  hierarchicalHash: 106f24993}
+- {name: org.jwcarman.pawl.examples.ImportMachine$State$Importing, hash: 1578764391,
+  hierarchicalHash: be7df713}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Task, hash: 3849509196, hierarchicalHash: 1640c795f}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Task$ImportChunk, hash: 3322719174,
+  hierarchicalHash: 1ab7f8512}
+- {name: org.jwcarman.pawl.examples.ImportMachine$Task$SendReport, hash: 1117198507,
+  hierarchicalHash: 12809f1f7}
 - {name: org.jwcarman.pawl.examples.ImportTest, hash: 1485479000, hierarchicalHash: 588a9c58}
 - {name: org.jwcarman.pawl.examples.ImportTest$ImportTasks, hash: 3179261232, hierarchicalHash: 1160a4988}
-- {name: org.jwcarman.pawl.examples.OrderMachine, hash: 3024708372, hierarchicalHash: b4496314}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command, hash: 2884595025, hierarchicalHash: 16038d065}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$CancelOrder, hash: 3728442945,
-  hierarchicalHash: 18a2af392}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$PlaceOrder, hash: 1660673850,
-  hierarchicalHash: 10eeb4c8b}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordCharge, hash: 1416988873,
-  hierarchicalHash: 10064f61a}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordDecline, hash: 3294865840,
-  hierarchicalHash: '170531701'}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordFailedUndo, hash: 3521309526,
-  hierarchicalHash: 17dd258a7}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordNoStock, hash: 1202228113,
-  hierarchicalHash: f397f8e2}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordReservation, hash: 3155596935,
-  hierarchicalHash: 1680603d8}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordShipment, hash: 817606149,
-  hierarchicalHash: dcab1b56}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordUndo, hash: 4069645706,
-  hierarchicalHash: 19e814adb}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordUnknown, hash: 3918433487,
-  hierarchicalHash: 1957dfa20}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event, hash: 3573769587, hierarchicalHash: 1894cc887}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$CancellationRequested, hash: 2036374286,
-  hierarchicalHash: '14e640081'}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$CardCharged, hash: 2688057568,
-  hierarchicalHash: 1753be653}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$CardDeclined, hash: 1527816670,
-  hierarchicalHash: '130140751'}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$OrderPlaced, hash: 3336035538,
-  hierarchicalHash: 19bdb4245}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$OrderShipped, hash: 2609292287,
-  hierarchicalHash: 1708a0972}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$OutcomeUnknown, hash: 827229926,
-  hierarchicalHash: 10651ec59}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$StepUndone, hash: 1838797860,
-  hierarchicalHash: 1429d3997}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$StockReserved, hash: 2628552580,
-  hierarchicalHash: 171afecf7}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$StockUnavailable, hash: 1309576822,
-  hierarchicalHash: 12311f3e9}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Event$UndoFailed, hash: 1562039090,
-  hierarchicalHash: 1321e38a5}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Order, hash: 3193539110, hierarchicalHash: 172a2ed3a}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State, hash: 3816532314, hierarchicalHash: 197c50c6e}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Cancelled, hash: 824832903, hierarchicalHash: 114a59ce1}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Charging, hash: 2493499036, hierarchicalHash: 1781b6ff6}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Empty, hash: 2334994464, hierarchicalHash: 16ea8d97a}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$NeedsAttention, hash: 77988240,
-  hierarchicalHash: e821aaea}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Reserving, hash: 2203837171,
-  hierarchicalHash: 166d78c4d}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Shipped, hash: 1497559285, hierarchicalHash: 13cbe9a4f}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Shipping, hash: 2153012885, hierarchicalHash: 163d007ef}
-- {name: org.jwcarman.pawl.examples.OrderMachine$State$Undoing, hash: 2911850777, hierarchicalHash: 1910afa73}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Task, hash: 3152267463, hierarchicalHash: 1702d2bdb}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ChargeCard, hash: 1765331507,
-  hierarchicalHash: 1251c9afa}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Task$RefundCard, hash: 2890978024,
-  hierarchicalHash: 168349baf}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ReleaseStock, hash: 3105937517,
-  hierarchicalHash: 17504a134}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ReserveStock, hash: 3596802269,
-  hierarchicalHash: 19246a1a4}
-- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ShipOrder, hash: 1087230207, hierarchicalHash: fcb199c6}
+- {name: org.jwcarman.pawl.examples.OrderMachine, hash: 3052561173, hierarchicalHash: b5f26315}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command, hash: 2884595025, hierarchicalHash: 161e1d066}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$CancelOrder, hash: 3832383049,
+  hierarchicalHash: 1905cf39a}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$PlaceOrder, hash: 1822023492,
+  hierarchicalHash: 118894c95}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordCharge, hash: 1520928977,
+  hierarchicalHash: 10696f622}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordDecline, hash: 3450972602,
+  hierarchicalHash: 179a1170b}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordFailedUndo, hash: 3682659168,
+  hierarchicalHash: 1877058b1}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordNoStock, hash: 1306168217,
+  hierarchicalHash: f9c9f8ea}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordReservation, hash: 3259537039,
+  hierarchicalHash: 16e3803e0}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordShipment, hash: 973712911,
+  hierarchicalHash: e5f91b60}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordUndo, hash: 4230995348,
+  hierarchicalHash: 1a81f4ae5}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Command$RecordUnknown, hash: 4022373591,
+  hierarchicalHash: 19baffa28}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event, hash: 3689661067, hierarchicalHash: 191de25a0}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$CancellationRequested, hash: 2192284442,
+  hierarchicalHash: 15e975da5}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$CardCharged, hash: 2843967724,
+  hierarchicalHash: 1856f4377}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$CardDeclined, hash: 1761976813,
+  hierarchicalHash: 144f16478}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$OrderPlaced, hash: 3578060001,
+  hierarchicalHash: 1b1309f6c}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$OrderShipped, hash: 116104979,
+  hierarchicalHash: e2d7619e}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$OutcomeUnknown, hash: 983140082,
+  hierarchicalHash: 11685497d}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$StepUndone, hash: 2080822323,
+  hierarchicalHash: 157f296be}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$StockReserved, hash: 2784462736,
+  hierarchicalHash: 181e34a1b}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$StockUnavailable, hash: 1465486978,
+  hierarchicalHash: 13345510d}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Event$UndoFailed, hash: 1804063553,
+  hierarchicalHash: 1477395cc}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Order, hash: 3334310445, hierarchicalHash: 17cafed42}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State, hash: 3746499063, hierarchicalHash: 195416d0c}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Cancelled, hash: 1048572819,
+  hierarchicalHash: 11dcefd8a}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Charging, hash: 1826670292, hierarchicalHash: 14c2fd0cb}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Empty, hash: 3514773568, hierarchicalHash: 1b0ce3a37}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$NeedsAttention, hash: 301728156,
+  hierarchicalHash: f14b0b93}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Reserving, hash: 909828903, hierarchicalHash: 11589ed1e}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Shipped, hash: 1721299201, hierarchicalHash: 145e7faf8}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Shipping, hash: 3907411643, hierarchicalHash: 1c83568b2}
+- {name: org.jwcarman.pawl.examples.OrderMachine$State$Undoing, hash: 2488029523, hierarchicalHash: 1739b5b4a}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Task, hash: 3457688895, hierarchicalHash: 1840a8854}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ChargeCard, hash: 2088030791,
+  hierarchicalHash: 14a8cf786}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Task$RefundCard, hash: 3213677308,
+  hierarchicalHash: 18da4f83b}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ReleaseStock, hash: 3428636801,
+  hierarchicalHash: 19a74fdc0}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ReserveStock, hash: 3919501553,
+  hierarchicalHash: 1b7b6fe30}
+- {name: org.jwcarman.pawl.examples.OrderMachine$Task$ShipOrder, hash: 1409929491, hierarchicalHash: 12221f652}
 - {name: org.jwcarman.pawl.examples.OrderMachineTest, hash: 2697846567, hierarchicalHash: a0cddf27}
 - {name: org.jwcarman.pawl.examples.OrderMachineTest$Life, hash: 1054741079, hierarchicalHash: dfabf17e}
 - {name: org.jwcarman.pawl.examples.OrderTest, hash: 2248820206, hierarchicalHash: 860a45ee}
