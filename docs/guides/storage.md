@@ -75,8 +75,8 @@ fast a state machine is, and never what it does.
 
 ## Compressing and encrypting
 
-Saved as JSON, states, events and tasks are text that anyone with access to the database can read. `transform`
-adds something else to do to the bytes, in the order you add them. It takes a `Codec<byte[]>` from
+Saved as JSON, states, events and tasks are text that anyone with access to the database can read. Add
+compression and encryption to the `CodecFactory` you give `Pawl`. They come from
 [Codec](https://jwcarman.org/codec/), which has several to choose from. These two are in `codec-transforms`
 and `codec-crypto`:
 
@@ -85,12 +85,13 @@ var keys = new JceDataKeyProvider("2026", Map.of("2026", key));
 var encryption = EnvelopeCodec.builder(keys).build();
 
 var pawl =
-    Pawl.on(storage, codecs)
-        .transform(new GzipCodec())
-        .transform(encryption);
+    Pawl.on(
+        storage,
+        codecs.andThen(new GzipCodec()).andThen(encryption));
 ```
 
-Add compression first and encryption last. Encrypted bytes do not get any smaller.
+Add compression first and encryption last. Encrypted bytes do not get any smaller. With Spring Boot, do this
+with [a customizer](spring-boot.md#compressing-and-encrypting).
 
 Everything else stays readable, because work is found by it: the names of state machines, instance and task
 ids, times, attempts and retry policies. So keep private data out of instance ids.
@@ -143,7 +144,7 @@ var pawl = Pawl.on(storage, fory);
     and what is already saved is read back as the wrong class, without an error. `ForyCodecFactory.of`
     numbers them this way.
 
-`transform` applies to these just as it does to JSON. As with a transform, choose before anything is saved.
+Compression and encryption are added to these just as to JSON. As with those, choose before anything is saved.
 
 Pawl cannot tell whether a format can read back what it writes, so [test that it can](testing.md#what-is-saved),
 with the same factory you use in production.

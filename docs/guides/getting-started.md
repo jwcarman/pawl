@@ -21,7 +21,7 @@ Pawl needs Java 25. It is not on Maven Central yet, so build it from source firs
 <dependency>
   <groupId>org.jwcarman.codec</groupId>
   <artifactId>codec-jackson</artifactId>
-  <version>0.11.0</version>
+  <version>0.12.0</version>
 </dependency>
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>

@@ -21,8 +21,7 @@ Nothing has been released yet. This is what the first release would hold.
 - **Replies that arrive later**, by instance id and task id. The first answer wins.
 - **`pawl-postgres`** keeps state machines beside the application's own tables and joins its
   transactions. It is made of three tables, created by a Liquibase changelog in the jar.
-- **Compression and encryption** of saved states, events and tasks, by giving `Pawl.transform` a
-  `Codec<byte[]>` from [Codec](https://github.com/jwcarman/codec).
+- **Compression and encryption** of saved states, events and tasks, by adding them to the `CodecFactory`.
 - **Any format**: states, events and tasks are saved with the `CodecFactory` you give `Pawl`.
 - **`PawlFixture`**, in `pawl-test`: given, when, then for state machines, with no database and no waiting. It
   also checks that every event, state and task can be read back, and that replay leads to the same state.

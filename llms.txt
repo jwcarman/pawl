@@ -16,7 +16,8 @@ The API and the tables will change without notice; check the
 - Commands are imperative (`Approve`), events are past tense (`PurchaseApproved`). Write each as a
   sealed interface of records.
 - `Pawl.on(storage, codecs)` takes a `CodecFactory`, usually `new JacksonCodecFactory(jsonMapper)` from
-  `org.jwcarman.codec:codec-jackson`. With the Spring starter it is the `CodecFactory` bean.
+  `org.jwcarman.codec:codec-jackson`. With the Spring starter it is the `CodecFactory` bean. To compress or
+  encrypt, use `codecs.andThen(…)`, or in Spring a `CodecFactoryCustomizer` bean.
 - Put Jackson's `@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)` on every sealed type that is saved:
   states, events, tasks, and any used in their fields. Without it a value is saved with nothing to say
   which kind it is. A class can then be moved but not renamed; a renamed one keeps its old name with

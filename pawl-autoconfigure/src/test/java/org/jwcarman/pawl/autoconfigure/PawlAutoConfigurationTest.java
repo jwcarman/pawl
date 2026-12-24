@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.autoconfigure;
 
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Clock;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.CodecFactory;
+import org.jwcarman.codec.autoconfigure.CodecFactoryCustomizer;
 import org.jwcarman.codec.autoconfigure.JacksonCodecAutoConfiguration;
 import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
@@ -205,6 +207,40 @@ class PawlAutoConfigurationTest {
         .run(context -> {
           context.getBean(Pawl.class).stateMachine("diaries", new Diary());
           assertThat(asked).hasSize(3);
+        });
+  }
+
+  @Test
+  void what_customizes_the_codec_factory_applies_to_what_is_saved() {
+    var storage = new MemoryStorage();
+    Codec<byte[]> backwards =
+        new Codec<>() {
+          @Override
+          public byte[] encode(byte[] value) {
+            return new StringBuilder(new String(value, UTF_8)).reverse().toString().getBytes(UTF_8);
+          }
+
+          @Override
+          public byte[] decode(byte[] bytes) {
+            return encode(bytes);
+          }
+        };
+    withDatabase
+        .withBean(Storage.class, () -> storage)
+        .withBean(CodecFactoryCustomizer.class, () -> codecs -> codecs.andThen(backwards))
+        .run(context -> {
+          var diaries =
+              context
+                  .getBean(Pawl.class)
+                  .testable()
+                  .stateMachine("diaries", new Diary())
+                  .taskHandler(new Nothing())
+                  .start();
+          diaries.tell("a", "hello");
+          assertThat(diaries.state("a")).isEqualTo("hello");
+          assertThat(storage.open("diaries").events("a", 0))
+              .extracting(event -> new String(event.body(), UTF_8))
+              .containsExactly("\"olleh\"");
         });
   }
 

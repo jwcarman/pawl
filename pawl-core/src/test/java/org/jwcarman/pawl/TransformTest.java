@@ -17,7 +17,6 @@ package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
@@ -75,7 +74,7 @@ class TransformTest {
   }
 
   private TestableStateMachine<Notebook, String, String, Job> notebooks(Codec<byte[]> transform) {
-    return notebooks(Pawl.on(shelf, Shelf.JSON).transform(transform));
+    return notebooks(Pawl.on(shelf, Shelf.JSON.andThen(transform)));
   }
 
   /** The state, the events and the tasks of one instance, as they were given to the storage. */
@@ -124,7 +123,7 @@ class TransformTest {
     void does_one_after_another_in_the_order_they_were_added() {
       var gzip = new GzipCodec();
       var encryption = encryption();
-      var pawl = Pawl.on(shelf, Shelf.JSON).transform(gzip).transform(encryption);
+      var pawl = Pawl.on(shelf, Shelf.JSON.andThen(gzip).andThen(encryption));
       notebooks(pawl).tell("a", "do ship");
       assertThat(saved("a"))
           .allSatisfy(
@@ -136,19 +135,12 @@ class TransformTest {
     void is_not_undone_by_the_settings_after_it() {
       var gzip = new GzipCodec();
       var pawl =
-          Pawl.on(shelf, Shelf.JSON)
-              .transform(gzip)
+          Pawl.on(shelf, Shelf.JSON.andThen(gzip))
               .random(RandomGenerator.getDefault())
               .pollEvery(Duration.ofSeconds(2));
       notebooks(pawl).tell("a", "do ship");
       assertThat(saved("a"))
           .allSatisfy(body -> assertThat(text(gzip.decode(body))).contains("ship"));
-    }
-
-    @Test
-    void needs_a_transform() {
-      Pawl pawl = Pawl.on(shelf, Shelf.JSON);
-      assertThatNullPointerException().isThrownBy(() -> pawl.transform(null));
     }
   }
 
@@ -261,8 +253,7 @@ class TransformTest {
                 return TaskOutcome.tell("done " + job.name());
               });
       var notebooks =
-          Pawl.on(shelf, Shelf.JSON)
-              .transform(keptElsewhere)
+          Pawl.on(shelf, Shelf.JSON.andThen(keptElsewhere))
               .clock(time)
               .stateMachine("test", new Notebook())
               .taskHandler(interrupted)

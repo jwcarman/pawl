@@ -72,18 +72,28 @@ Everything is saved with your application's `CodecFactory` bean. The starter bri
     that bean for the whole application, and a setting changed for a web API changes its `JsonMapper`. To keep
     Pawl out of that, declare your own `Pawl` with a factory of its own.
 
-For [compressing or encrypting](storage.md#compressing-and-encrypting) what is saved, declare your own `Pawl` too. Take the
-starter's `Storage`, so that your `Pawl` still keeps everything in your database:
+### Compressing and encrypting
+
+Codec's `CodecFactoryCustomizer` adjusts the `CodecFactory` that Codec provides:
+
+```java
+@Bean
+CodecFactoryCustomizer compressedAndEncrypted(EnvelopeCodec encryption) {
+  return codecs ->
+      codecs.andThen(new GzipCodec()).andThen(encryption);
+}
+```
+
+That applies to everything using the bean, caches included. To encrypt only what Pawl saves, declare your
+own `Pawl`. Take the starter's `Storage`, so that it still keeps everything in your database:
 
 ```java
 @Bean
 Pawl pawl(
     Storage storage, CodecFactory codecs, EnvelopeCodec encryption) {
-  return Pawl.on(storage, codecs)
-      .transform(new GzipCodec())
-      .transform(encryption);
+  return Pawl.on(storage, codecs.andThen(encryption));
 }
 ```
 
 A `Pawl` of your own does not read `pawl.poll-interval` or your `Clock` bean. Give it `pollEvery` and
-`clock` if you need them.
+`clock` if you need them. [Storage](storage.md#compressing-and-encrypting) has more on what is and is not encrypted.

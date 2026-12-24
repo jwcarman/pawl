@@ -123,7 +123,7 @@ class OwnCodecsTest {
   @Test
   void is_transformed_as_json_would_be() {
     var gzip = new GzipCodec();
-    doors(pawl.transform(gzip)).tell("a", "mo");
+    doors(Pawl.on(shelf, FORY.andThen(gzip))).tell("a", "mo");
     List<SavedEvent> events = shelf.open("doors").events("a", 0);
     assertThat(FORY.create(Moved.class).decode(gzip.decode(events.getFirst().body())))
         .isEqualTo(new Moved.Opened("mo"));

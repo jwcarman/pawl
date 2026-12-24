@@ -41,7 +41,6 @@ public final class Pawl {
 
   private final Storage storage;
   private final CodecFactory codecs;
-  private final Optional<Codec<byte[]>> transform;
   private final Clock clock;
   private final RandomGenerator random;
   private final Duration pollInterval;
@@ -50,14 +49,12 @@ public final class Pawl {
   private Pawl(
       Storage storage,
       CodecFactory codecs,
-      Optional<Codec<byte[]>> transform,
       Clock clock,
       RandomGenerator random,
       Duration pollInterval,
       boolean testable) {
     this.storage = Objects.requireNonNull(storage, "storage must not be null");
     this.codecs = Objects.requireNonNull(codecs, "codecs must not be null");
-    this.transform = transform;
     this.clock = Objects.requireNonNull(clock, "clock must not be null");
     this.random = Objects.requireNonNull(random, "random must not be null");
     this.pollInterval = pollInterval;
@@ -73,13 +70,14 @@ public final class Pawl {
    * @param codecs how to save states, events and tasks, such as {@code JacksonCodecFactory} from
    *     {@code codec-jackson}. What was saved with one may not be readable with another, so settle
    *     this first, and test with the same one. Its codecs must be safe to share between threads,
-   *     and the messages of their exceptions may be logged, so should not quote the data.
+   *     and the messages of their exceptions may be logged, so should not quote the data. To
+   *     compress or encrypt everything, add that with {@link CodecFactory#andThen}. Ids, names,
+   *     versions, times and policies are saved as they are, because work is found by them.
    */
   public static Pawl on(Storage storage, CodecFactory codecs) {
     return new Pawl(
         storage,
         codecs,
-        Optional.empty(),
         Clock.systemUTC(),
         () -> ThreadLocalRandom.current().nextLong(),
         USUAL_POLL_INTERVAL,
@@ -88,37 +86,12 @@ public final class Pawl {
 
   /** What time it is. The clocks of servers sharing a database should agree. */
   public Pawl clock(Clock time) {
-    return new Pawl(storage, codecs, transform, time, random, pollInterval, testable);
+    return new Pawl(storage, codecs, time, random, pollInterval, testable);
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
   public Pawl random(RandomGenerator source) {
-    return new Pawl(storage, codecs, transform, clock, source, pollInterval, testable);
-  }
-
-  /**
-   * Adds something to do to the bytes of states, events and tasks before they are saved, and to
-   * undo when they are read. Compression and encryption are what it is for. The first one added is
-   * given what they were written as, and each one after it what the one before made, so add
-   * encryption last. Ids, names, versions, times and policies are saved as they are, because work
-   * is found by them.
-   *
-   * <p>Nothing says which transforms a value was saved with, so settle them before saving anything:
-   * what was written with some cannot be read with others. Codec's {@code VersionedCodec} does say,
-   * so start with that if they may ever change.
-   *
-   * @param next must be safe to share between threads
-   */
-  public Pawl transform(Codec<byte[]> next) {
-    Objects.requireNonNull(next, "next must not be null");
-    return new Pawl(
-        storage,
-        codecs,
-        Optional.of(transform.map(before -> before.andThen(next)).orElse(next)),
-        clock,
-        random,
-        pollInterval,
-        testable);
+    return new Pawl(storage, codecs, clock, source, pollInterval, testable);
   }
 
   /**
@@ -129,7 +102,7 @@ public final class Pawl {
     if (interval.toMillis() < 1) {
       throw new IllegalArgumentException("the interval must be at least a millisecond");
     }
-    return new Pawl(storage, codecs, transform, clock, random, interval, testable);
+    return new Pawl(storage, codecs, clock, random, interval, testable);
   }
 
   /**
@@ -138,7 +111,7 @@ public final class Pawl {
    * saves cannot be read back.
    */
   public Pawl testable() {
-    return new Pawl(storage, codecs, transform, clock, random, pollInterval, true);
+    return new Pawl(storage, codecs, clock, random, pollInterval, true);
   }
 
   /**
@@ -193,9 +166,8 @@ public final class Pawl {
                         + ": name it where the class is declared, or fill it in with a subclass, as in"
                         + " new Rules<Order>() {}"))
             .coerced();
-    Codec<X> written = codecs.create(type);
-    Codec<X> transformed = transform.map(written::andThen).orElse(written);
-    return testable ? new CheckedCodec<>(what, transformed) : transformed;
+    Codec<X> codec = codecs.create(type);
+    return testable ? new CheckedCodec<>(what, codec) : codec;
   }
 
   /** Whether any part of it could be anything at all, so nobody could say how to read it back. */
