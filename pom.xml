@@ -48,6 +48,8 @@
         <module>pawl-core</module>
         <module>pawl-test</module>
         <module>pawl-postgres</module>
+        <module>pawl-autoconfigure</module>
+        <module>pawl-spring-boot-starter</module>
     </modules>
 
     <properties>
@@ -96,6 +98,18 @@
                 <groupId>org.jwcarman.mimeo</groupId>
                 <artifactId>mimeo</artifactId>
                 <version>${mimeo.version}</version>
+            </dependency>
+            <!-- Liquibase asks for these at one version, and opencsv, which it also uses, at an older
+                 one. Pinned to Liquibase's own. -->
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-collections4</artifactId>
+                <version>4.6.0</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.commons</groupId>
+                <artifactId>commons-text</artifactId>
+                <version>1.15.0</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

@@ -61,6 +61,7 @@ a failure, or after somebody has taken a week to answer.
 |---|---|
 | `pawl-core` | writing and running state machines |
 | `pawl-postgres` | keeping them in Postgres |
+| `pawl-spring-boot-starter` | All of that, set up in a Spring Boot application |
 | `pawl-test` | testing them without a database, and testing new stores |
 
 Start with [Getting Started](guides/getting-started.md).

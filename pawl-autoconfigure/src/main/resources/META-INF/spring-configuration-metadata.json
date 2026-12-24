@@ -1,0 +1,18 @@
+{
+  "groups": [
+    {
+      "name": "pawl",
+      "type": "org.jwcarman.pawl.autoconfigure.PawlProperties",
+      "sourceType": "org.jwcarman.pawl.autoconfigure.PawlProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "pawl.poll-interval",
+      "type": "java.time.Duration",
+      "description": "How late a timer, a retry, or a task left by another server may be noticed.",
+      "sourceType": "org.jwcarman.pawl.autoconfigure.PawlProperties",
+      "defaultValue": "1s"
+    }
+  ]
+}

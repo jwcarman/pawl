@@ -1,0 +1,188 @@
+/*
+ * Copyright © 2026 James Carman
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.jwcarman.pawl.autoconfigure;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.DisplayNameGeneration;
+import org.junit.jupiter.api.DisplayNameGenerator;
+import org.junit.jupiter.api.Test;
+import org.jwcarman.pawl.AbandonedTask;
+import org.jwcarman.pawl.Decider;
+import org.jwcarman.pawl.Decision;
+import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.TaskContext;
+import org.jwcarman.pawl.TaskHandler;
+import org.jwcarman.pawl.TaskOutcome;
+import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.postgres.PostgresStorage;
+import org.jwcarman.pawl.store.Storage;
+import org.jwcarman.pawl.test.MemoryStorage;
+import org.jwcarman.pawl.test.VirtualTime;
+import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.test.context.FilteredClassLoader;
+import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import tools.jackson.databind.json.JsonMapper;
+
+@DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
+class PawlAutoConfigurationTest {
+
+  private static final Instant NOON = Instant.parse("2026-01-01T12:00:00Z");
+
+  private final ApplicationContextRunner application =
+      new ApplicationContextRunner()
+          .withConfiguration(AutoConfigurations.of(PawlAutoConfiguration.class));
+
+  // Never connected to: nothing here asks it for anything.
+  private final DataSource database = new DriverManagerDataSource("jdbc:postgresql://nowhere/db");
+
+  private final ApplicationContextRunner withDatabase =
+      application
+          .withBean(DataSource.class, () -> database)
+          .withBean(PlatformTransactionManager.class, () -> new JdbcTransactionManager(database));
+
+  /** Records what it is told, and has nothing to perform. */
+  private static final class Diary implements Decider<String, String, String, String> {
+    @Override
+    public String initial() {
+      return "";
+    }
+
+    @Override
+    public Decision<String, String> decide(String state, String command, Instant now) {
+      return happened(command);
+    }
+
+    @Override
+    public String apply(String state, String event) {
+      return event;
+    }
+  }
+
+  private static final class Nothing implements TaskHandler<String, String> {
+    @Override
+    public TaskPolicy policyFor(String task) {
+      return TaskPolicy.once();
+    }
+
+    @Override
+    public TaskOutcome<String> perform(String task, TaskContext context) {
+      return TaskOutcome.done();
+    }
+
+    @Override
+    public Optional<String> onAbandoned(AbandonedTask<String> abandoned) {
+      return Optional.empty();
+    }
+  }
+
+  @Test
+  void an_application_with_a_database_has_a_pawl_on_it() {
+    withDatabase.run(context ->
+        assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(PostgresStorage.class));
+  }
+
+  @Test
+  void one_with_nowhere_to_keep_anything_has_none() {
+    application.run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(Pawl.class));
+  }
+
+  @Test
+  void one_without_the_postgres_module_has_none() {
+    withDatabase
+        .withClassLoader(new FilteredClassLoader(PostgresStorage.class))
+        .run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(Pawl.class));
+  }
+
+  @Test
+  void a_storage_of_its_own_is_used_instead() {
+    withDatabase
+        .withBean(Storage.class, MemoryStorage::new)
+        .run(context ->
+            assertThat(context)
+                .hasSingleBean(Pawl.class)
+                .hasSingleBean(Storage.class)
+                .doesNotHaveBean(PostgresStorage.class));
+  }
+
+  @Test
+  void a_pawl_of_its_own_is_used_instead() {
+    Pawl own = Pawl.on(new MemoryStorage());
+    withDatabase
+        .withBean(Pawl.class, () -> own)
+        .run(context -> assertThat(context.getBean(Pawl.class)).isSameAs(own));
+  }
+
+  @Test
+  void a_clock_of_its_own_is_what_tells_the_time() {
+    application
+        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(Clock.class, () -> new VirtualTime(NOON))
+        .run(context -> {
+          var diaries =
+              context
+                  .getBean(Pawl.class)
+                  .stateMachine("diaries", new Diary())
+                  .performing(new Nothing())
+                  .manual();
+          diaries.tell("a", "hello");
+          assertThat(diaries.history("a")).extracting(Recorded::at).containsExactly(NOON);
+        });
+  }
+
+  @Test
+  void looks_for_work_every_second_unless_told_otherwise() {
+    withDatabase.run(context ->
+        assertThat(context.getBean(PawlProperties.class).pollInterval())
+            .isEqualTo(Duration.ofSeconds(1)));
+    withDatabase
+        .withPropertyValues("pawl.poll-interval=250ms")
+        .run(context ->
+            assertThat(context.getBean(PawlProperties.class).pollInterval())
+                .isEqualTo(Duration.ofMillis(250)));
+  }
+
+  @Test
+  void an_interval_that_makes_no_sense_stops_the_application() {
+    withDatabase
+        .withPropertyValues("pawl.poll-interval=0s")
+        .run(context ->
+            assertThat(context)
+                .getFailure()
+                .rootCause()
+                .hasMessage("the interval must be at least a millisecond"));
+  }
+
+  @Test
+  void an_editor_can_complete_its_settings() throws Exception {
+    try (var metadata =
+        getClass().getResourceAsStream("/META-INF/spring-configuration-metadata.json")) {
+      var described = JsonMapper.shared().readTree(metadata).get("properties");
+      assertThat(described).hasSize(1);
+      assertThat(described.get(0).get("name").asString()).isEqualTo("pawl.poll-interval");
+      assertThat(described.get(0).get("defaultValue").asString()).isEqualTo("1s");
+    }
+  }
+}

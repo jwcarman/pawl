@@ -27,7 +27,7 @@ Pass the transaction manager your application already uses for that `DataSource`
 
 They are created by a Liquibase changelog in the jar. There are two ways to run it:
 
-- With [Migratory](https://jwcarman.org/migratory/) in your application, it runs at startup. There is
+- With the [Spring Boot starter](spring-boot.md), or [Migratory](https://jwcarman.org/migratory/) in your application, it runs at startup. There is
   nothing to configure.
 - Otherwise, include it in your own changelog:
 

@@ -26,6 +26,8 @@ Pawl needs Java 25. It is not on Maven Central yet, so build it from source firs
 </dependency>
 ```
 
+With Spring Boot, use [the starter](spring-boot.md) in place of `pawl-postgres`.
+
 Pawl has three tables of its own. [Storage](storage.md#the-tables) says how to create them.
 
 ## Say what can happen
