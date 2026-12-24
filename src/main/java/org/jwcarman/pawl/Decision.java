@@ -21,15 +21,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What a command came to: facts to record, work to owe, and owed work to withdraw. All of it
- * commits together or not at all.
+ * What a command came to: events to record, tasks to perform, and tasks to call off. All of it is
+ * saved together or not at all.
  */
-public record Decision<E, F>(List<E> events, List<Owed<F>> owed, List<F> withdrawn) {
+public record Decision<E, T>(List<E> events, List<Planned<T>> tasks, List<T> cancelled) {
 
-  /** Work to do, and the soonest it may be done. */
-  public record Owed<F>(F effect, When when) {}
+  /** A task, and the soonest it may be performed. */
+  public record Planned<T>(T task, When when) {}
 
   public sealed interface When {
+    record Immediate() implements When {}
+
     record After(Duration delay) implements When {}
 
     /** Straight away, if that moment has gone. */
@@ -38,53 +40,65 @@ public record Decision<E, F>(List<E> events, List<Owed<F>> owed, List<F> withdra
 
   public Decision {
     events = List.copyOf(events);
-    owed = List.copyOf(owed);
-    withdrawn = List.copyOf(withdrawn);
-    if (events.isEmpty() && !(owed.isEmpty() && withdrawn.isEmpty())) {
-      throw new IllegalArgumentException("work must be explained by an event");
+    tasks = List.copyOf(tasks);
+    cancelled = List.copyOf(cancelled);
+    if (events.isEmpty() && !(tasks.isEmpty() && cancelled.isEmpty())) {
+      throw new IllegalArgumentException("a task must be explained by an event");
     }
+  }
+
+  static <E, T> Decision<E, T> of(E event) {
+    return new Decision<>(List.of(event), List.of(), List.of());
+  }
+
+  static <E, T> Decision<E, T> nothing() {
+    return new Decision<>(List.of(), List.of(), List.of());
   }
 
   public boolean ignored() {
     return events.isEmpty();
   }
 
-  public Decision<E, F> and(E event) {
-    return new Decision<>(plus(events, event), owed, withdrawn);
+  public Decision<E, T> and(E event) {
+    return new Decision<>(plus(events, event), tasks, cancelled);
   }
 
-  public Decision<E, F> perform(F effect) {
-    return performAfter(Duration.ZERO, effect);
+  public Decision<E, T> perform(T task) {
+    return plan(task, new When.Immediate());
   }
 
-  public Decision<E, F> performAll(List<? extends F> effects) {
-    Decision<E, F> decision = this;
-    for (F effect : effects) {
-      decision = decision.perform(effect);
+  public Decision<E, T> performAll(List<? extends T> several) {
+    Decision<E, T> decision = this;
+    for (T task : several) {
+      decision = decision.perform(task);
     }
     return decision;
   }
 
-  /** A durable timer is just work that is not due yet. */
-  public Decision<E, F> performAfter(Duration delay, F effect) {
-    return new Decision<>(events, plus(owed, new Owed<>(effect, new When.After(delay))), withdrawn);
+  /** A durable timer is just a task that is not due yet. */
+  public Decision<E, T> performAfter(Duration delay, T task) {
+    return plan(task, delay.isPositive() ? new When.After(delay) : new When.Immediate());
   }
 
   /** The same, for a moment rather than a delay. One that has gone means straight away. */
-  public Decision<E, F> performAt(Instant moment, F effect) {
-    return new Decision<>(events, plus(owed, new Owed<>(effect, new When.At(moment))), withdrawn);
+  public Decision<E, T> performAt(Instant moment, T task) {
+    return plan(task, new When.At(moment));
   }
 
   /**
-   * Takes back an equal effect that is not running: one not yet started, or one parked on an
-   * answer. Best effort. Work already running cannot be recalled, so its answer may still arrive.
+   * Calls off an equal task that is not running: one not yet started, or one waiting for a reply.
+   * Best effort. A task already running cannot be recalled, so its answer may still arrive.
    */
-  public Decision<E, F> withdraw(F effect) {
-    return new Decision<>(events, owed, plus(withdrawn, effect));
+  public Decision<E, T> cancel(T task) {
+    return new Decision<>(events, tasks, plus(cancelled, task));
   }
 
-  private static <T> List<T> plus(List<T> list, T item) {
-    List<T> longer = new ArrayList<>(list);
+  private Decision<E, T> plan(T task, When when) {
+    return new Decision<>(events, plus(tasks, new Planned<>(task, when)), cancelled);
+  }
+
+  private static <X> List<X> plus(List<X> list, X item) {
+    List<X> longer = new ArrayList<>(list);
     longer.add(item);
     return longer;
   }

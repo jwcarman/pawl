@@ -16,11 +16,10 @@
 package org.jwcarman.pawl.examples;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.jwcarman.pawl.Outcome.done;
-import static org.jwcarman.pawl.Outcome.parked;
-import static org.jwcarman.pawl.Outcome.tell;
+import static org.jwcarman.pawl.TaskOutcome.awaitReply;
+import static org.jwcarman.pawl.TaskOutcome.done;
+import static org.jwcarman.pawl.TaskOutcome.tell;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -28,24 +27,27 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
-import org.jwcarman.pawl.EffectExecution;
-import org.jwcarman.pawl.EffectExecutor;
-import org.jwcarman.pawl.EffectPolicy;
-import org.jwcarman.pawl.Engine;
-import org.jwcarman.pawl.GaveUp;
-import org.jwcarman.pawl.Outcome;
-import org.jwcarman.pawl.Store;
+import org.jwcarman.pawl.ManualStateMachine;
+import org.jwcarman.pawl.Receipt;
+import org.jwcarman.pawl.StateMachineBuilder;
+import org.jwcarman.pawl.TaskContext;
+import org.jwcarman.pawl.TaskHandler;
+import org.jwcarman.pawl.TaskOutcome;
+import org.jwcarman.pawl.TaskPolicy;
 import org.jwcarman.pawl.VirtualTime;
 import org.jwcarman.pawl.examples.ExpenseMachine.Claim;
 import org.jwcarman.pawl.examples.ExpenseMachine.Command;
-import org.jwcarman.pawl.examples.ExpenseMachine.Effect;
 import org.jwcarman.pawl.examples.ExpenseMachine.Event;
 import org.jwcarman.pawl.examples.ExpenseMachine.State;
+import org.jwcarman.pawl.examples.ExpenseMachine.Task;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class ExpenseTest {
@@ -55,66 +57,71 @@ class ExpenseTest {
 
   private final VirtualTime time = new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
 
-  /** The link in each approver's email: who was asked, and the key that answers. */
+  /** The link in each approver's email: who was asked, and the task that is waiting. */
   private final Map<String, String> links = new HashMap<>();
 
   private final List<String> reminded = new ArrayList<>();
   private final List<String> paid = new ArrayList<>();
 
-  private Engine<State, Command, Event, Effect> engine(Backing backing) {
-    return engine(backing.store(State.class, Event.class, Effect.class));
+  private Supplier<StateMachineBuilder<State, Command, Event, Task>> servers(Backing backing) {
+    return backing.servers(time, new ExpenseMachine());
   }
 
-  private Engine<State, Command, Event, Effect> engine(Store<State, Event, Effect> store) {
-    return Engine.of(new ExpenseMachine(), new Effects(), store, time).build();
+  private ManualStateMachine<State, Command, Event, Task> expenses(Backing backing) {
+    return restarted(servers(backing));
   }
 
-  private final class Effects implements EffectExecutor<Effect, Command> {
+  private ManualStateMachine<State, Command, Event, Task> restarted(
+      Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
+    return servers.get().performing(new ExpenseTasks()).manual();
+  }
 
-    private static final EffectPolicy QUICK = EffectPolicy.once(Duration.ofMinutes(1));
-
-    // Harmless to repeat, and a lost timer would mean nobody is ever reminded.
-    private static final EffectPolicy TIMER =
-        EffectPolicy.retrying(5, Duration.ofMinutes(1), Duration.ofMinutes(1), Duration.ofDays(1));
+  private final class ExpenseTasks implements TaskHandler<Task, Command> {
 
     @Override
-    public EffectExecution<Command> prepare(Effect effect) {
-      return switch (effect) {
-        case Effect.AskApprover(String approver, _) ->
-            execution(
-                EffectPolicy.waitingUpTo(Duration.ofDays(90)),
-                context -> {
-                  links.put(approver, context.key());
-                  return parked();
-                });
-        case Effect.RemindLater(int level, int reminder) ->
-            execution(TIMER, context -> tell(new Command.ReminderDue(level, reminder)));
-        case Effect.SendReminder(String approver, _) ->
-            execution(
-                QUICK,
-                context -> {
-                  reminded.add(approver);
-                  return done();
-                });
-        case Effect.PayEmployee(var claim) ->
-            execution(
-                QUICK,
-                context -> {
-                  paid.add(claim.what());
-                  return tell(new Command.PaymentSent());
-                });
+    public TaskPolicy policyFor(Task task) {
+      return switch (task) {
+        case Task.AskApprover _ -> TaskPolicy.ONCE.within(Duration.ofDays(90));
+        // Harmless to repeat, and a lost timer would mean nobody is ever reminded.
+        case Task.RemindLater _ -> TaskPolicy.retrying(5);
+        case Task.SendReminder _, Task.PayEmployee _ -> TaskPolicy.ONCE;
       };
     }
 
     @Override
-    public Outcome<Command> gaveUp(Effect effect, GaveUp why) {
-      return switch (effect) {
-        case Effect.AskApprover(String approver, _) ->
-            tell(new Command.Reject(approver, "never answered"));
-        case Effect.RemindLater(int level, int reminder) ->
-            tell(new Command.ReminderDue(level, reminder));
-        case Effect.SendReminder _ -> done();
-        case Effect.PayEmployee _ -> tell(new Command.PaymentFailed());
+    public TaskOutcome<Command> perform(Task task, TaskContext context) {
+      return switch (task) {
+        case Task.AskApprover(String approver, _) -> {
+          links.put(approver, context.taskId());
+          yield awaitReply();
+        }
+        case Task.RemindLater(int level, int reminder) -> tell(new Command.Remind(level, reminder));
+        case Task.SendReminder(String approver, _) -> {
+          reminded.add(approver);
+          yield done();
+        }
+        case Task.PayEmployee(var claim) -> {
+          paid.add(claim.what());
+          yield tell(new Command.RecordPayment());
+        }
+      };
+    }
+
+    @Override
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+      return switch (abandoned) {
+        case AbandonedTask.Known<Task> known ->
+            switch (known.task()) {
+              case Task.AskApprover(String approver, _) ->
+                  Optional.of(new Command.ExpireApproval(approver));
+              case Task.RemindLater(int level, int reminder) ->
+                  Optional.of(new Command.Remind(level, reminder));
+              // Nobody is waiting to hear that a reminder was sent.
+              case Task.SendReminder _ -> Optional.empty();
+              case Task.PayEmployee _ -> Optional.of(new Command.RecordNoPayment());
+            };
+        // Only means something to a claim being paid, and any other state ignores it.
+        case AbandonedTask.Unreadable<Task> _ -> Optional.of(new Command.RecordNoPayment());
       };
     }
   }
@@ -122,8 +129,8 @@ class ExpenseTest {
   @ParameterizedTest
   @EnumSource(Backing.class)
   void small_claims_need_nobody(Backing backing) {
-    var expenses = engine(backing);
-    expenses.tell("e-1", new Command.Submit(LUNCH));
+    var expenses = expenses(backing);
+    expenses.tell("e-1", new Command.SubmitClaim(LUNCH));
     expenses.runDue();
     assertEquals(new State.Paid(LUNCH), expenses.state("e-1"));
     assertTrue(links.isEmpty());
@@ -132,43 +139,50 @@ class ExpenseTest {
   @ParameterizedTest
   @EnumSource(Backing.class)
   void an_approval_after_a_restart_pays_and_stops_the_reminders(Backing backing) {
-    Store<State, Event, Effect> store = backing.store(State.class, Event.class, Effect.class);
-    engine(store).tell("e-1", new Command.Submit(FLIGHT));
-    engine(store).runDue();
+    var servers = servers(backing);
+    restarted(servers).tell("e-1", new Command.SubmitClaim(FLIGHT));
+    restarted(servers).runDue();
 
-    var restarted = engine(store);
+    var restarted = restarted(servers);
     time.elapse(Duration.ofDays(3), restarted);
     assertEquals(List.of("mo"), reminded);
-    assertTrue(restarted.reply(links.get("mo"), new Command.Approve("mo")));
-    assertFalse(restarted.reply(links.get("mo"), new Command.Approve("mo")), "clicked twice");
+    assertEquals(
+        Receipt.ACCEPTED, restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")));
+    assertEquals(
+        Receipt.IGNORED,
+        restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")),
+        "clicked twice");
     time.elapse(Duration.ofDays(30), restarted);
     assertEquals(new State.Paid(FLIGHT), restarted.state("e-1"));
     assertEquals(List.of("flight"), paid);
     assertEquals(List.of("mo"), reminded, "nobody is chased about a settled claim");
-    assertEquals(List.of(), restarted.owed("e-1"));
+    assertEquals(List.of(), restarted.openTasks("e-1"));
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void silence_escalates_and_the_old_link_stops_working(Backing backing) {
-    var expenses = engine(backing);
-    expenses.tell("e-1", new Command.Submit(FLIGHT));
+    var expenses = expenses(backing);
+    expenses.tell("e-1", new Command.SubmitClaim(FLIGHT));
     time.elapse(Duration.ofDays(6), expenses);
     assertEquals(List.of("mo", "mo"), reminded);
     assertEquals(new State.Waiting(FLIGHT, 1, 0), expenses.state("e-1"));
-    assertFalse(expenses.reply(links.get("mo"), new Command.Approve("mo")));
-    assertTrue(expenses.reply(links.get("di"), new Command.Reject("di", "take the train")));
+    assertEquals(
+        Receipt.IGNORED, expenses.reply("e-1", links.get("mo"), new Command.Approve("mo")));
+    assertEquals(
+        Receipt.ACCEPTED,
+        expenses.reply("e-1", links.get("di"), new Command.Deny("di", "take the train")));
     assertEquals(new State.Rejected(FLIGHT, "di", "take the train"), expenses.state("e-1"));
-    assertEquals(List.of(), expenses.owed("e-1"));
+    assertEquals(List.of(), expenses.openTasks("e-1"));
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void a_claim_nobody_ever_answers_ends(Backing backing) {
-    var expenses = engine(backing);
-    expenses.tell("e-1", new Command.Submit(FLIGHT));
+    var expenses = expenses(backing);
+    expenses.tell("e-1", new Command.SubmitClaim(FLIGHT));
     time.elapse(Duration.ofDays(100), expenses);
-    assertEquals(new State.Rejected(FLIGHT, "di", "never answered"), expenses.state("e-1"));
-    assertEquals(List.of(), expenses.owed("e-1"));
+    assertEquals(new State.Unanswered(FLIGHT), expenses.state("e-1"));
+    assertEquals(List.of(), expenses.openTasks("e-1"));
   }
 }

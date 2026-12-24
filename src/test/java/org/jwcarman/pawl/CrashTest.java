@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.file.Path;
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -40,17 +39,15 @@ class CrashTest {
 
     public static void main(String[] args) {
       Backing.connectTo(args[0], args[1], args[2]);
-      Counter.engine(
-              Counter.store(args[3]), Clock.systemUTC(), context -> Runtime.getRuntime().halt(42))
-          .runDue();
+      Counter.builder(args[3], context -> Runtime.getRuntime().halt(42)).manual().runDue();
     }
   }
 
   @Test
   void another_process_picks_up_what_a_killed_one_was_doing() throws Exception {
     String type = "crash-" + UUID.randomUUID();
-    List<EffectExecution.Context> attempts = new ArrayList<>();
-    var survivor = Counter.engine(Counter.store(type), Clock.systemUTC(), attempts::add);
+    List<TaskContext> attempts = new ArrayList<>();
+    var survivor = Counter.builder(type, attempts::add).manual();
     survivor.tell("a", new Command.Add(1));
 
     HikariDataSource database = (HikariDataSource) Backing.dataSource();
@@ -72,10 +69,10 @@ class CrashTest {
 
     survivor.runDue();
     assertThat(attempts).as("not presumed dead yet").isEmpty();
-    while (!survivor.owed("a").isEmpty()) {
+    while (!survivor.openTasks("a").isEmpty()) {
       Thread.sleep(100);
       survivor.runDue();
     }
-    assertThat(attempts).singleElement().extracting(EffectExecution.Context::attempt).isEqualTo(2);
+    assertThat(attempts).singleElement().extracting(TaskContext::attempt).isEqualTo(2);
   }
 }

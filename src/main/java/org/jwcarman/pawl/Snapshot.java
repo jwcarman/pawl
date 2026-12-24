@@ -19,32 +19,33 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
- * A machine as it stands: the last state saved, and what it still owes. Its events are read
+ * An instance as it stands: the last state saved, and its open tasks. Its events are read
  * separately, because a step only needs those since that state was saved.
  *
  * @param version goes up by one with every change
  * @param events how many events it has
- * @param saved empty when there is none that this revision of the machine can use
+ * @param saved empty when there is none that this revision can use
  */
-public record Snapshot<S, F>(
-    String machineId,
+record Snapshot<S, T>(
+    String instanceId,
     long version,
     int events,
     Optional<Saved<S>> saved,
-    Map<String, Row<F>> rows) {
+    Map<UUID, OpenTask<T>> tasks) {
 
   /**
    * @param events how many events led to this state
    */
-  public record Saved<S>(S state, int events) {}
+  record Saved<S>(S state, int events) {}
 
-  public Snapshot {
-    rows = Collections.unmodifiableMap(new LinkedHashMap<>(rows));
+  Snapshot {
+    tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
   }
 
-  public static <S, F> Snapshot<S, F> empty(String machineId) {
-    return new Snapshot<>(machineId, 0, 0, Optional.empty(), Map.of());
+  static <S, T> Snapshot<S, T> empty(String instanceId) {
+    return new Snapshot<>(instanceId, 0, 0, Optional.empty(), Map.of());
   }
 }

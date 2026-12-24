@@ -16,11 +16,9 @@
 package org.jwcarman.pawl.examples;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.jwcarman.pawl.Outcome.tell;
+import static org.jwcarman.pawl.TaskOutcome.tell;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -28,24 +26,29 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
-import org.jwcarman.pawl.EffectExecution;
-import org.jwcarman.pawl.EffectExecutor;
-import org.jwcarman.pawl.EffectPolicy;
-import org.jwcarman.pawl.Engine;
-import org.jwcarman.pawl.GaveUp;
-import org.jwcarman.pawl.Outcome;
-import org.jwcarman.pawl.Store;
+import org.jwcarman.pawl.Backoff;
+import org.jwcarman.pawl.ManualStateMachine;
+import org.jwcarman.pawl.Receipt;
+import org.jwcarman.pawl.StateMachineBuilder;
+import org.jwcarman.pawl.TaskContext;
+import org.jwcarman.pawl.TaskHandler;
+import org.jwcarman.pawl.TaskOutcome;
+import org.jwcarman.pawl.TaskPolicy;
 import org.jwcarman.pawl.VirtualTime;
 import org.jwcarman.pawl.examples.OrderMachine.Command;
-import org.jwcarman.pawl.examples.OrderMachine.Effect;
+import org.jwcarman.pawl.examples.OrderMachine.Event;
 import org.jwcarman.pawl.examples.OrderMachine.Order;
 import org.jwcarman.pawl.examples.OrderMachine.State;
+import org.jwcarman.pawl.examples.OrderMachine.Task;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class OrderTest {
@@ -70,47 +73,67 @@ class OrderTest {
   private final VirtualTime time = new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
   private final World world = new World();
 
-  static Store<State, State, Effect> store(Backing backing) {
-    return backing.store(State.class, State.class, Effect.class);
+  private Supplier<StateMachineBuilder<State, Command, Event, Task>> servers(Backing backing) {
+    return backing.servers(time, new State.Empty());
   }
 
-  private Engine<State, Command, State, Effect> engine(Store<State, State, Effect> store) {
-    return Engine.of(OrderMachine.create(), new Effects(), store, time).build();
+  private ManualStateMachine<State, Command, Event, Task> orders(Backing backing) {
+    return restarted(servers(backing));
   }
 
-  private final class Effects implements EffectExecutor<Effect, Command> {
+  private ManualStateMachine<State, Command, Event, Task> restarted(
+      Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
+    return servers.get().performing(new OrderTasks()).manual();
+  }
 
-    private static final EffectPolicy SAFE_TO_REPEAT =
-        EffectPolicy.retrying(
-            3, Duration.ofSeconds(30), Duration.ofSeconds(5), Duration.ofMinutes(10));
+  private final class OrderTasks implements TaskHandler<Task, Command> {
+
+    private static final TaskPolicy SAFE_TO_REPEAT =
+        TaskPolicy.retrying(3)
+            .attemptTimeout(Duration.ofSeconds(30))
+            .backoff(Backoff.fixed(Duration.ofSeconds(5)))
+            .within(Duration.ofMinutes(10));
 
     @Override
-    public EffectExecution<Command> prepare(Effect effect) {
-      return switch (effect) {
-        case Effect.ReserveStock _ ->
-            execution(SAFE_TO_REPEAT, context -> did("reserve", new Command.StockReserved()));
-        case Effect.ChargeCard _ -> execution(SAFE_TO_REPEAT, context -> charge(context.key()));
-        case Effect.Ship _ ->
-            execution(EffectPolicy.once(Duration.ofMinutes(1)), context -> ship());
-        case Effect.RefundCard refund -> execution(SAFE_TO_REPEAT, context -> refund(refund));
-        case Effect.ReleaseStock release ->
-            execution(SAFE_TO_REPEAT, context -> did("release", new Command.Undone(release)));
+    public TaskPolicy policyFor(Task task) {
+      return switch (task) {
+        case Task.ReserveStock _, Task.ChargeCard _, Task.RefundCard _, Task.ReleaseStock _ ->
+            SAFE_TO_REPEAT;
+        // The carrier cannot tell a repeat, and would send two.
+        case Task.ShipOrder _ -> TaskPolicy.ONCE;
       };
     }
 
     @Override
-    public Outcome<Command> gaveUp(Effect effect, GaveUp why) {
-      return switch (effect) {
-        case Effect.RefundCard _, Effect.ReleaseStock _ -> tell(new Command.UndoFailed(effect));
-        case Effect.ReserveStock _, Effect.ChargeCard _, Effect.Ship _ ->
-            tell(new Command.Unknown(effect));
+    public TaskOutcome<Command> perform(Task task, TaskContext context) throws IOException {
+      return switch (task) {
+        case Task.ReserveStock _ -> did("reserve", new Command.RecordReservation());
+        case Task.ChargeCard _ -> charge(context.taskId());
+        case Task.ShipOrder _ -> ship();
+        case Task.RefundCard refund -> refund(refund);
+        case Task.ReleaseStock release -> did("release", new Command.RecordUndo(release));
       };
+    }
+
+    @Override
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+      return Optional.of(
+          switch (abandoned) {
+            case AbandonedTask.Known<Task> known ->
+                switch (known.task()) {
+                  case Task.RefundCard _, Task.ReleaseStock _ ->
+                      new Command.RecordFailedUndo(known.task());
+                  case Task.ReserveStock _, Task.ChargeCard _, Task.ShipOrder _ ->
+                      new Command.RecordUnknown();
+                };
+            case AbandonedTask.Unreadable<Task> _ -> new Command.RecordUnknown();
+          });
     }
   }
 
-  private Outcome<Command> charge(String key) throws IOException {
+  private TaskOutcome<Command> charge(String key) throws IOException {
     if (world.declines) {
-      return tell(new Command.Declined("card expired"));
+      return tell(new Command.RecordDecline("card expired"));
     }
     if (world.charges.add(key)) {
       world.did.add("charge");
@@ -122,24 +145,24 @@ class OrderTest {
     if (world.chargeTimeouts-- > 0) {
       throw new IOException("gateway timed out");
     }
-    return tell(new Command.Charged());
+    return tell(new Command.RecordCharge());
   }
 
-  private Outcome<Command> ship() throws IOException {
+  private TaskOutcome<Command> ship() throws IOException {
     if (world.shippingDown) {
       throw new IOException("carrier hung up");
     }
-    return did("ship", new Command.Dispatched("TRACK-1"));
+    return did("ship", new Command.RecordShipment("TRACK-1"));
   }
 
-  private Outcome<Command> refund(Effect effect) throws IOException {
+  private TaskOutcome<Command> refund(Task task) throws IOException {
     if (world.refundsDown) {
       throw new IOException("gateway down");
     }
-    return did("refund", new Command.Undone(effect));
+    return did("refund", new Command.RecordUndo(task));
   }
 
-  private Outcome<Command> did(String what, Command news) {
+  private TaskOutcome<Command> did(String what, Command news) {
     world.did.add(what);
     return tell(news);
   }
@@ -147,22 +170,22 @@ class OrderTest {
   @ParameterizedTest
   @EnumSource(Backing.class)
   void ships(Backing backing) {
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
     assertEquals(new State.Shipped(ORDER, "TRACK-1"), orders.state("o-1"));
     assertEquals(List.of("reserve", "charge", "ship"), world.did);
-    assertEquals(List.of(), orders.owed("o-1"));
+    assertEquals(List.of(), orders.openTasks("o-1"));
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void a_finished_order_ignores_everything(Backing backing) {
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
-    assertFalse(orders.tell("o-1", new Command.Cancel()));
-    assertFalse(orders.tell("o-1", new Command.Place(ORDER)));
+    assertEquals(Receipt.IGNORED, orders.tell("o-1", new Command.CancelOrder()));
+    assertEquals(Receipt.IGNORED, orders.tell("o-1", new Command.PlaceOrder(ORDER)));
     assertEquals(new State.Shipped(ORDER, "TRACK-1"), orders.state("o-1"));
   }
 
@@ -170,8 +193,8 @@ class OrderTest {
   @EnumSource(Backing.class)
   void a_declined_card_releases_the_stock_and_refunds_nothing(Backing backing) {
     world.declines = true;
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
     assertEquals(new State.Cancelled(ORDER, "declined: card expired"), orders.state("o-1"));
     assertEquals(List.of("reserve", "release"), world.did);
@@ -180,13 +203,13 @@ class OrderTest {
   @ParameterizedTest
   @EnumSource(Backing.class)
   void a_power_cut_mid_charge_does_not_charge_twice(Backing backing) {
-    var store = store(backing);
-    var orders = engine(store);
+    var servers = servers(backing);
+    var orders = restarted(servers);
     world.cutPowerAfterCharging = true;
-    orders.tell("o-1", new Command.Place(ORDER));
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     assertThrows(PowerCut.class, orders::runDue);
 
-    var restarted = engine(store);
+    var restarted = restarted(servers);
     restarted.runDue();
     assertInstanceOf(State.Charging.class, restarted.state("o-1"), "not presumed dead yet");
     time.elapse(Duration.ofSeconds(30), restarted);
@@ -198,8 +221,8 @@ class OrderTest {
   @EnumSource(Backing.class)
   void a_charge_nobody_can_confirm_is_refunded(Backing backing) {
     world.chargeTimeouts = 3;
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     time.elapse(Duration.ofMinutes(1), orders);
     assertEquals(new State.Cancelled(ORDER, "payment unconfirmed"), orders.state("o-1"));
     assertEquals(List.of("reserve", "charge", "refund", "release"), world.did);
@@ -209,11 +232,14 @@ class OrderTest {
   @EnumSource(Backing.class)
   void cancelling_waits_for_whatever_is_in_flight(Backing backing) {
     world.chargeTimeouts = 1;
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue(); // charged, but the answer was lost; a retry is pending
-    assertTrue(orders.tell("o-1", new Command.Cancel()));
-    assertFalse(orders.tell("o-1", new Command.Cancel()), "asking twice changes nothing");
+    assertEquals(Receipt.ACCEPTED, orders.tell("o-1", new Command.CancelOrder()));
+    assertEquals(
+        Receipt.IGNORED,
+        orders.tell("o-1", new Command.CancelOrder()),
+        "asking twice changes nothing");
     time.elapse(Duration.ofMinutes(1), orders);
     assertEquals(new State.Cancelled(ORDER, "cancelled"), orders.state("o-1"));
     assertEquals(List.of("reserve", "charge", "refund", "release"), world.did);
@@ -223,8 +249,8 @@ class OrderTest {
   @EnumSource(Backing.class)
   void a_shipment_nobody_can_confirm_is_left_to_a_person(Backing backing) {
     world.shippingDown = true;
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
     assertEquals(new State.NeedsAttention(ORDER, "shipment unconfirmed"), orders.state("o-1"));
   }
@@ -234,8 +260,8 @@ class OrderTest {
   void a_refund_that_never_works_is_left_to_a_person(Backing backing) {
     world.chargeTimeouts = 3;
     world.refundsDown = true;
-    var orders = engine(store(backing));
-    orders.tell("o-1", new Command.Place(ORDER));
+    var orders = orders(backing);
+    orders.tell("o-1", new Command.PlaceOrder(ORDER));
     time.elapse(Duration.ofMinutes(5), orders);
     assertEquals(
         new State.NeedsAttention(ORDER, "could not undo: RefundCard"), orders.state("o-1"));

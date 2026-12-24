@@ -20,21 +20,21 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
-import org.jwcarman.pawl.Machine;
 import org.jwcarman.pawl.examples.ImportMachine.Command;
-import org.jwcarman.pawl.examples.ImportMachine.Effect;
 import org.jwcarman.pawl.examples.ImportMachine.Event;
 import org.jwcarman.pawl.examples.ImportMachine.State;
+import org.jwcarman.pawl.examples.ImportMachine.Task;
 
 /**
  * Fan-out and fan-in: split a file into chunks, import a few at a time, and report at the end.
  *
  * <p>The limit on how many run at once is part of the state, so it holds across restarts. A bad
  * chunk costs that chunk and not the job. Cancelling stops new chunks and waits for the ones
- * already owed, so the final count is true.
+ * already handed out, so the final count is true.
  */
-public final class ImportMachine implements Machine<State, Command, Event, Effect> {
+public final class ImportMachine implements Decider<State, Command, Event, Task> {
 
   public record Job(String file, int chunks, int atOnce) {}
 
@@ -59,13 +59,13 @@ public final class ImportMachine implements Machine<State, Command, Event, Effec
   }
 
   public sealed interface Command {
-    record Start(Job job) implements Command {}
+    record StartImport(Job job) implements Command {}
 
-    record Cancel() implements Command {}
+    record CancelImport() implements Command {}
 
-    record ChunkDone(int chunk, int rows) implements Command {}
+    record RecordChunk(int chunk, int rows) implements Command {}
 
-    record ChunkFailed(int chunk) implements Command {}
+    record RecordLostChunk(int chunk) implements Command {}
   }
 
   public sealed interface Event {
@@ -82,11 +82,11 @@ public final class ImportMachine implements Machine<State, Command, Event, Effec
     record ImportFinished() implements Event {}
   }
 
-  public sealed interface Effect {
-    record ImportChunk(String file, int chunk) implements Effect {}
+  public sealed interface Task {
+    record ImportChunk(String file, int chunk) implements Task {}
 
     record SendReport(String file, int rows, List<Integer> failed, boolean cancelled)
-        implements Effect {}
+        implements Task {}
   }
 
   @Override
@@ -95,19 +95,20 @@ public final class ImportMachine implements Machine<State, Command, Event, Effec
   }
 
   @Override
-  public Decision<Event, Effect> decide(State state, Command command, Instant now) {
+  public Decision<Event, Task> decide(State state, Command command, Instant now) {
     return switch (state) {
       case State.Empty() ->
-          command instanceof Command.Start(Job job)
+          command instanceof Command.StartImport(Job job)
               ? carryOn(state, new Event.Started(job))
               : ignore();
       case State.Importing importing ->
           switch (command) {
-            case Command.ChunkDone(int chunk, int rows) when importing.running().contains(chunk) ->
+            case Command.RecordChunk(int chunk, int rows)
+                when importing.running().contains(chunk) ->
                 carryOn(state, new Event.ChunkImported(chunk, rows));
-            case Command.ChunkFailed(int chunk) when importing.running().contains(chunk) ->
+            case Command.RecordLostChunk(int chunk) when importing.running().contains(chunk) ->
                 carryOn(state, new Event.ChunkLost(chunk));
-            case Command.Cancel() when !importing.cancelling() ->
+            case Command.CancelImport() when !importing.cancelling() ->
                 carryOn(state, new Event.CancelRequested());
             default -> ignore();
           };
@@ -116,15 +117,15 @@ public final class ImportMachine implements Machine<State, Command, Event, Effec
   }
 
   /** Records what happened, then either tops up the running chunks or finishes. */
-  private Decision<Event, Effect> carryOn(State before, Event event) {
-    Decision<Event, Effect> decision = happened(event);
+  private Decision<Event, Task> carryOn(State before, Event event) {
+    Decision<Event, Task> decision = happened(event);
     State.Importing now = (State.Importing) apply(before, event);
     while (!now.cancelling()
         && now.next() < now.job().chunks()
         && now.running().size() < now.job().atOnce()) {
       Event handedOut = new Event.ChunkHandedOut(now.next());
       decision =
-          decision.and(handedOut).perform(new Effect.ImportChunk(now.job().file(), now.next()));
+          decision.and(handedOut).perform(new Task.ImportChunk(now.job().file(), now.next()));
       now = (State.Importing) apply(now, handedOut);
     }
     if (now.running().isEmpty()) {
@@ -132,7 +133,7 @@ public final class ImportMachine implements Machine<State, Command, Event, Effec
           decision
               .and(new Event.ImportFinished())
               .perform(
-                  new Effect.SendReport(
+                  new Task.SendReport(
                       now.job().file(), now.rows(), now.failed(), now.cancelling()));
     }
     return decision;

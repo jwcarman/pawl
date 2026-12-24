@@ -17,5 +17,17 @@ package org.jwcarman.pawl;
 
 import java.time.Instant;
 
-/** An event and when it was written. */
-public record Written<E>(Instant at, E event) {}
+/** Leaves every question to the state itself. */
+record SmartStateDecider<S extends SmartState<S, C, E, T>, C, E, T>(S initial)
+    implements Decider<S, C, E, T> {
+
+  @Override
+  public Decision<E, T> decide(S state, C command, Instant now) {
+    return state.decide(command, now);
+  }
+
+  @Override
+  public S apply(S state, E event) {
+    return state.apply(event);
+  }
+}

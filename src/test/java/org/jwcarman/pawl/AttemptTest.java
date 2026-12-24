@@ -16,17 +16,18 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.jwcarman.pawl.Outcome.parked;
-import static org.jwcarman.pawl.Outcome.retry;
-import static org.jwcarman.pawl.Outcome.tell;
+import static org.jwcarman.pawl.TaskOutcome.failed;
+import static org.jwcarman.pawl.TaskOutcome.tell;
+import static org.jwcarman.pawl.TaskOutcome.tellAndAwaitReply;
 
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,24 +42,30 @@ class AttemptTest {
   /** Writes down whatever it is told, and when. */
   record Diary(List<String> heard, Instant last) {}
 
-  /** One kind of effect, and no sealed interface to wrap it in. */
+  /** One kind of task, and no sealed interface to wrap it in. */
   record Errand(String name) {}
 
-  private static final class Listening implements Flow<Diary, String, Errand> {
+  private static final class Listening implements Decider<Diary, String, Diary, Errand> {
     @Override
     public Diary initial() {
       return new Diary(List.of(), Instant.EPOCH);
+    }
+
+    /** The diary is its own event, as anything may be. */
+    @Override
+    public Diary apply(Diary diary, Diary next) {
+      return next;
     }
 
     @Override
     public Decision<Diary, Errand> decide(Diary diary, String command, Instant now) {
       List<String> heard = new ArrayList<>(diary.heard());
       heard.add(command);
-      var written = become(new Diary(heard, now));
+      var written = happened(new Diary(heard, now));
       return switch (command) {
         case "go" -> written.perform(new Errand("run"));
         case "both" -> written.perform(new Errand("short")).perform(new Errand("long"));
-        case "stop" -> written.withdraw(new Errand("run"));
+        case "stop" -> written.cancel(new Errand("run"));
         case "tomorrow" -> written.performAt(now.plus(Duration.ofDays(1)), new Errand("run"));
         case "yesterday" -> written.performAt(now.minus(Duration.ofDays(1)), new Errand("run"));
         default -> written;
@@ -67,61 +74,70 @@ class AttemptTest {
   }
 
   private final VirtualTime time = new VirtualTime(START);
-  private final List<EffectExecution.Context> attempts = new ArrayList<>();
-  private Function<Errand, EffectPolicy> policy =
-      errand ->
-          EffectPolicy.retrying(3, Duration.ofMinutes(1), Duration.ZERO, Duration.ofMinutes(10));
-  private EffectExecution.Work<String> work = context -> tell("ok");
-  private Outcome<String> givingUp = tell("gave up");
 
-  private Engine<Diary, String, Diary, Errand> engine(Backing backing) {
-    EffectExecutor<Errand, String> executor =
-        new EffectExecutor<>() {
-          @Override
-          public EffectExecution<String> prepare(Errand errand) {
-            return execution(
-                policy.apply(errand),
-                context -> {
-                  attempts.add(context);
-                  return work.attempt(context);
-                });
-          }
+  @FunctionalInterface
+  private interface Work {
+    TaskOutcome<String> perform(TaskContext context) throws Exception;
+  }
 
-          @Override
-          public Outcome<String> gaveUp(Errand errand, GaveUp why) {
-            return givingUp;
-          }
-        };
-    return Engine.of(
-            new Listening(), executor, backing.store(Diary.class, Diary.class, Errand.class), time)
-        .build();
+  private final List<TaskContext> attempts = new ArrayList<>();
+  private Function<Errand, TaskPolicy> policy =
+      errand -> TaskPolicy.retrying(3).backoff(Backoff.fixed(Duration.ofSeconds(1)));
+  private Work work = context -> tell("ok");
+
+  private ManualStateMachine<Diary, String, Diary, Errand> diaries(Backing backing) {
+    return diaries(backing.servers(time, new Listening()));
+  }
+
+  private ManualStateMachine<Diary, String, Diary, Errand> diaries(
+      Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers) {
+    return servers.get().performing(new Errands()).manual();
+  }
+
+  private final class Errands implements TaskHandler<Errand, String> {
+    @Override
+    public TaskPolicy policyFor(Errand errand) {
+      return policy.apply(errand);
+    }
+
+    @Override
+    public TaskOutcome<String> perform(Errand errand, TaskContext context) throws Exception {
+      attempts.add(context);
+      return work.perform(context);
+    }
+
+    @Override
+    public Optional<String> onAbandoned(AbandonedTask<Errand> abandoned) {
+      return Optional.of("abandoned: " + abandoned.getClass().getSimpleName().toLowerCase());
+    }
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
-  void each_effect_may_have_limits_of_its_own(Backing backing) {
-    policy = errand -> EffectPolicy.once(Duration.ofMinutes(errand.name().equals("long") ? 60 : 1));
-    var engine = engine(backing);
-    engine.tell("a", "both");
-    engine.runDue();
+  void each_task_may_have_limits_of_its_own(Backing backing) {
+    policy =
+        errand -> TaskPolicy.ONCE.within(Duration.ofMinutes(errand.name().equals("long") ? 60 : 1));
+    var diaries = diaries(backing);
+    diaries.tell("a", "both");
+    diaries.runDue();
     assertThat(attempts)
-        .extracting(EffectExecution.Context::deadline)
+        .extracting(TaskContext::deadline)
         .containsExactly(START.plus(Duration.ofMinutes(1)), START.plus(Duration.ofMinutes(60)));
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void once_means_once(Backing backing) {
-    policy = errand -> EffectPolicy.ONCE;
+    policy = errand -> TaskPolicy.ONCE;
     work =
         context -> {
           throw new IOException("down");
         };
-    var engine = engine(backing);
-    engine.tell("a", "go");
-    time.elapse(Duration.ofDays(1), engine);
+    var diaries = diaries(backing);
+    diaries.tell("a", "go");
+    time.elapse(Duration.ofDays(1), diaries);
     assertThat(attempts).hasSize(1);
-    assertThat(engine.state("a").heard()).containsExactly("go", "gave up");
+    assertThat(diaries.state("a").heard()).containsExactly("go", "abandoned: failed");
   }
 
   @ParameterizedTest
@@ -130,88 +146,75 @@ class AttemptTest {
     work =
         context ->
             context.attempt() < 3
-                ? retry("busy " + context.attempt(), new IOException("busy"))
+                ? failed("busy " + context.attempt(), new IOException("busy"))
                 : tell("ok");
-    var engine = engine(backing);
-    engine.tell("a", "go");
-    engine.runDue();
-    assertThat(engine.state("a").heard()).containsExactly("go", "busy 1", "busy 2", "ok");
-    assertThat(engine.owed("a")).isEmpty();
+    var diaries = diaries(backing);
+    diaries.tell("a", "go");
+    time.elapse(Duration.ofMinutes(1), diaries);
+    assertThat(diaries.state("a").heard()).containsExactly("go", "busy 1", "busy 2", "ok");
+    assertThat(diaries.openTasks("a")).isEmpty();
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
-  void the_last_failed_attempt_is_heard_before_giving_up(Backing backing) {
-    work = context -> retry("busy " + context.attempt(), new IOException("busy"));
-    var engine = engine(backing);
-    engine.tell("a", "go");
-    engine.runDue();
-    assertThat(engine.state("a").heard())
-        .containsExactly("go", "busy 1", "busy 2", "busy 3", "gave up");
-    assertThat(engine.owed("a")).isEmpty();
+  void the_last_failed_attempt_is_heard_before_it_is_abandoned(Backing backing) {
+    work = context -> failed("busy " + context.attempt(), new IOException("busy"));
+    var diaries = diaries(backing);
+    diaries.tell("a", "go");
+    time.elapse(Duration.ofMinutes(1), diaries);
+    assertThat(diaries.state("a").heard())
+        .containsExactly("go", "busy 1", "busy 2", "busy 3", "abandoned: failed");
+    assertThat(diaries.openTasks("a")).isEmpty();
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void a_machine_can_call_off_the_next_attempt(Backing backing) {
-    work = context -> retry("stop", new IOException("busy"));
-    var engine = engine(backing);
-    engine.tell("a", "go");
-    engine.runDue();
-    assertThat(engine.state("a").heard()).containsExactly("go", "stop");
+    work = context -> failed("stop", new IOException("busy"));
+    var diaries = diaries(backing);
+    diaries.tell("a", "go");
+    time.elapse(Duration.ofMinutes(1), diaries);
+    assertThat(diaries.state("a").heard()).containsExactly("go", "stop");
     assertThat(attempts).hasSize(1);
-    assertThat(engine.owed("a")).isEmpty();
+    assertThat(diaries.openTasks("a")).isEmpty();
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
-  void a_parked_effect_can_say_something_meanwhile(Backing backing) {
-    work = context -> parked("asked dana");
-    var engine = engine(backing);
-    engine.tell("a", "go");
-    engine.runDue();
-    assertThat(engine.state("a").heard()).containsExactly("go", "asked dana");
-    assertThat(engine.owed("a")).hasSize(1);
-    assertThat(engine.reply(attempts.getFirst().key(), "yes")).isTrue();
-    assertThat(engine.state("a").heard()).containsExactly("go", "asked dana", "yes");
-    assertThat(engine.owed("a")).isEmpty();
-  }
-
-  @ParameterizedTest
-  @EnumSource(Backing.class)
-  void giving_up_is_the_end(Backing backing) {
-    policy = errand -> EffectPolicy.once(Duration.ofMinutes(1));
-    work =
-        context -> {
-          throw new IOException("down");
-        };
-    givingUp = parked();
-    var engine = engine(backing);
-    engine.tell("a", "go");
-    assertThatThrownBy(engine::runDue).isInstanceOf(IllegalStateException.class);
+  void a_waiting_task_can_say_something_meanwhile(Backing backing) {
+    work = context -> tellAndAwaitReply("asked dana");
+    var diaries = diaries(backing);
+    diaries.tell("a", "go");
+    diaries.runDue();
+    assertThat(diaries.state("a").heard()).containsExactly("go", "asked dana");
+    assertThat(diaries.openTasks("a")).hasSize(1);
+    assertThat(diaries.reply("a", attempts.getFirst().taskId(), "yes")).isEqualTo(Receipt.ACCEPTED);
+    assertThat(diaries.state("a").heard()).containsExactly("go", "asked dana", "yes");
+    assertThat(diaries.openTasks("a")).isEmpty();
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void work_can_wait_for_a_moment(Backing backing) {
-    var engine = engine(backing);
-    engine.tell("a", "tomorrow");
-    time.elapse(Duration.ofHours(23), engine);
+    var diaries = diaries(backing);
+    diaries.tell("a", "tomorrow");
+    time.elapse(Duration.ofHours(23), diaries);
     assertThat(attempts).isEmpty();
-    time.elapse(Duration.ofHours(1), engine);
+    time.elapse(Duration.ofHours(1), diaries);
     assertThat(attempts)
         .singleElement()
-        .extracting(EffectExecution.Context::now)
-        .isEqualTo(START.plus(Duration.ofDays(1)));
-    assertThat(engine.state("a").last()).isEqualTo(START.plus(Duration.ofDays(1)));
+        .extracting(TaskContext::deadline)
+        .as("counted from when it was due, not from when it was saved")
+        .isEqualTo(START.plus(Duration.ofDays(1)).plus(Duration.ofHours(1)));
+    assertThat(diaries.state("a").last()).isEqualTo(START.plus(Duration.ofDays(1)));
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void a_moment_that_has_gone_means_now(Backing backing) {
-    var engine = engine(backing);
-    engine.tell("a", "yesterday");
-    engine.runDue();
-    assertThat(engine.state("a").heard()).containsExactly("yesterday", "ok");
+    var diaries = diaries(backing);
+    diaries.tell("a", "yesterday");
+    diaries.runDue();
+    assertThat(diaries.state("a").heard()).containsExactly("yesterday", "ok");
   }
 }

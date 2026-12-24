@@ -29,29 +29,29 @@ import java.util.stream.Stream;
  * Keeps live objects in a map. Outlives an engine, not a process, and knows nothing of anybody's
  * transaction. Compares and sets, so a change may run more than once.
  */
-public final class MemoryStore<S, E, F> implements Store<S, E, F> {
+final class MemoryStore<S, E, T> implements Store<S, E, T> {
 
-  private record Kept<S, E, F>(int revision, Snapshot<S, F> snapshot, List<Written<E>> history) {}
+  private record Kept<S, E, T>(int revision, Snapshot<S, T> snapshot, List<Recorded<E>> history) {}
 
-  private final Map<String, Kept<S, E, F>> machines = new ConcurrentHashMap<>();
+  private final Map<String, Kept<S, E, T>> instances = new ConcurrentHashMap<>();
 
   @Override
-  public Snapshot<S, F> load(String machineId, int revision) {
-    return usable(kept(machineId), revision);
+  public Snapshot<S, T> load(String instanceId, int revision) {
+    return usable(kept(instanceId), revision);
   }
 
   @Override
-  public List<Written<E>> history(String machineId, int skip) {
-    return kept(machineId).history().stream().skip(skip).toList();
+  public List<Recorded<E>> history(String instanceId, int skip) {
+    return kept(instanceId).history().stream().skip(skip).toList();
   }
 
   @Override
-  public <T> T update(
-      String machineId, int revision, Function<Snapshot<S, F>, Change<S, E, F, T>> change) {
+  public <R> R update(
+      String instanceId, int revision, Function<Snapshot<S, T>, Change<S, E, T, R>> change) {
     while (true) {
-      Kept<S, E, F> latest = kept(machineId);
-      Snapshot<S, F> before = usable(latest, revision);
-      Change<S, E, F, T> made = change.apply(before);
+      Kept<S, E, T> latest = kept(instanceId);
+      Snapshot<S, T> before = usable(latest, revision);
+      Change<S, E, T, R> made = change.apply(before);
       if (made.after() == before || replaced(latest, before, revision, made)) {
         return made.result();
       }
@@ -59,44 +59,44 @@ public final class MemoryStore<S, E, F> implements Store<S, E, F> {
   }
 
   @Override
-  public <T> Optional<T> tryUpdate(
-      String machineId, int revision, Function<Snapshot<S, F>, Change<S, E, F, T>> change) {
-    return Optional.of(update(machineId, revision, change));
+  public <R> Optional<R> tryUpdate(
+      String instanceId, int revision, Function<Snapshot<S, T>, Change<S, E, T, R>> change) {
+    return Optional.of(update(instanceId, revision, change));
   }
 
-  private Kept<S, E, F> kept(String machineId) {
-    return machines.getOrDefault(machineId, new Kept<>(0, Snapshot.empty(machineId), List.of()));
+  private Kept<S, E, T> kept(String instanceId) {
+    return instances.getOrDefault(instanceId, new Kept<>(0, Snapshot.empty(instanceId), List.of()));
   }
 
-  private Snapshot<S, F> usable(Kept<S, E, F> kept, int revision) {
-    Snapshot<S, F> saved = kept.snapshot();
+  private Snapshot<S, T> usable(Kept<S, E, T> kept, int revision) {
+    Snapshot<S, T> saved = kept.snapshot();
     return kept.revision() == revision || saved.saved().isEmpty()
         ? saved
         : new Snapshot<>(
-            saved.machineId(), saved.version(), saved.events(), Optional.empty(), saved.rows());
+            saved.instanceId(), saved.version(), saved.events(), Optional.empty(), saved.tasks());
   }
 
   private boolean replaced(
-      Kept<S, E, F> latest, Snapshot<S, F> before, int revision, Change<S, E, F, ?> made) {
-    List<Written<E>> history = new ArrayList<>(latest.history());
+      Kept<S, E, T> latest, Snapshot<S, T> before, int revision, Change<S, E, T, ?> made) {
+    List<Recorded<E>> history = new ArrayList<>(latest.history());
     history.addAll(made.happened());
-    Snapshot<S, F> after = made.after();
+    Snapshot<S, T> after = made.after();
     // A state left out because of its revision is kept, as a database would keep it.
-    Kept<S, E, F> next =
+    Kept<S, E, T> next =
         after.saved().equals(before.saved())
             ? new Kept<>(
                 latest.revision(),
                 new Snapshot<>(
-                    after.machineId(),
+                    after.instanceId(),
                     after.version(),
                     after.events(),
                     latest.snapshot().saved(),
-                    after.rows()),
+                    after.tasks()),
                 List.copyOf(history))
             : new Kept<>(revision, after, List.copyOf(history));
-    Kept<S, E, F> stored =
-        machines.compute(
-            made.after().machineId(),
+    Kept<S, E, T> stored =
+        instances.compute(
+            made.after().instanceId(),
             (id, now) ->
                 (now == null ? 0 : now.snapshot().version()) == latest.snapshot().version()
                     ? next
@@ -106,17 +106,17 @@ public final class MemoryStore<S, E, F> implements Store<S, E, F> {
 
   @Override
   public List<Due> due(Instant now, int skip, int limit) {
-    return rows()
-        .filter(row -> !row.actionableAt().isAfter(now))
+    return tasks()
+        .filter(task -> !task.actionableAt().isAfter(now))
         .skip(skip)
         .limit(limit)
-        .map(row -> new Due(row.machineId(), row.key()))
+        .map(task -> new Due(task.instanceId(), task.id()))
         .toList();
   }
 
   @Override
   public Optional<Instant> nextDue(Instant now) {
-    return rows().map(Row::actionableAt).filter(at -> at.isAfter(now)).findFirst();
+    return tasks().map(OpenTask::actionableAt).filter(at -> at.isAfter(now)).findFirst();
   }
 
   @Override
@@ -124,9 +124,9 @@ public final class MemoryStore<S, E, F> implements Store<S, E, F> {
     action.run();
   }
 
-  private Stream<Row<F>> rows() {
-    return machines.values().stream()
-        .flatMap(kept -> kept.snapshot().rows().values().stream())
-        .sorted(Comparator.comparing(Row::actionableAt));
+  private Stream<OpenTask<T>> tasks() {
+    return instances.values().stream()
+        .flatMap(kept -> kept.snapshot().tasks().values().stream())
+        .sorted(Comparator.comparing(OpenTask::actionableAt));
   }
 }

@@ -25,12 +25,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Performs what an engine's machines owe, in the background, several at a time.
+ * Performs an engine's tasks in the background, several at a time.
  *
- * <p>Work this process commits is started at once. Polling finds the rest: timers and retries
- * coming due, and work left by other processes. Any number of processes may each run a worker.
+ * <p>Tasks this process commits are started at once. Polling finds the rest: timers and retries
+ * coming due, and tasks left by other processes. Any number of processes may each run a worker.
  */
-public final class Worker implements AutoCloseable {
+final class Worker implements AutoCloseable {
 
   private static final Logger LOG = LoggerFactory.getLogger(Worker.class);
 
@@ -43,7 +43,7 @@ public final class Worker implements AutoCloseable {
   private final Thread loop;
   private volatile boolean closing;
 
-  private <F> Worker(Engine<?, ?, ?, F> engine, Duration pollInterval, int atOnce) {
+  private <T> Worker(Engine<?, ?, ?, T> engine, Duration pollInterval, int atOnce) {
     this.pollInterval = pollInterval;
     this.slots = new Semaphore(atOnce);
     this.pass = () -> startDue(engine);
@@ -54,14 +54,10 @@ public final class Worker implements AutoCloseable {
   }
 
   /**
-   * @param pollInterval how late a timer, a retry or another process's work may be noticed
-   * @param atOnce the most effects to perform at the same time
+   * @param pollInterval how late a timer, a retry or another process's task may be noticed
+   * @param atOnce the most tasks to perform at the same time
    */
-  public static Worker start(Engine<?, ?, ?, ?> engine, Duration pollInterval, int atOnce) {
-    if (atOnce < 1 || !pollInterval.isPositive()) {
-      throw new IllegalArgumentException(
-          "a worker needs a positive interval and at least one slot");
-    }
+  static Worker start(Engine<?, ?, ?, ?> engine, Duration pollInterval, int atOnce) {
     Worker worker = new Worker(engine, pollInterval, atOnce);
     worker.loop.start();
     return worker;
@@ -85,13 +81,13 @@ public final class Worker implements AutoCloseable {
     }
   }
 
-  private <F> void startDue(Engine<?, ?, ?, F> engine) {
+  private <T> void startDue(Engine<?, ?, ?, T> engine) {
     int skip = 0;
     while (!closing) {
       List<Store.Due> page = engine.due(skip);
       boolean progress = false;
       for (Store.Due due : page) {
-        // Finishing an effect frees a slot and wakes the loop, so nothing is lost by stopping.
+        // Finishing a task frees a slot and wakes the loop, so nothing is lost by stopping.
         if (closing || !slots.tryAcquire()) {
           return;
         }
@@ -108,17 +104,18 @@ public final class Worker implements AutoCloseable {
   }
 
   /** Holds one slot on entry, and gives it back unless there is something to perform. */
-  private <F> boolean start(Engine<?, ?, ?, F> engine, Store.Due due) {
+  private <T> boolean start(Engine<?, ?, ?, T> engine, Store.Due due) {
     boolean performing = false;
     try {
-      Engine.Claim<F> claim = engine.claim(due);
-      if (claim.row() != null) {
-        performers.execute(() -> perform(engine, claim.row()));
+      Engine.Claim<T> claim = engine.claim(due);
+      if (claim.task().isPresent()) {
+        OpenTask<T> open = claim.task().get();
+        performers.execute(() -> perform(engine, open));
         performing = true;
       }
       return claim.changed();
     } catch (RuntimeException e) {
-      LOG.error("could not start {}; it will be tried again", due.key(), e);
+      LOG.error("could not start task {}; it will be tried again", due.taskId(), e);
       return false;
     } finally {
       if (!performing) {
@@ -127,11 +124,11 @@ public final class Worker implements AutoCloseable {
     }
   }
 
-  private <F> void perform(Engine<?, ?, ?, F> engine, Row<F> row) {
+  private <T> void perform(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
     try {
-      engine.perform(row);
+      engine.perform(open);
     } catch (RuntimeException e) {
-      LOG.error("could not record how {} went; it will be presumed lost", row.key(), e);
+      LOG.error("could not record how task {} went; it will be presumed lost", open.id(), e);
     } finally {
       slots.release();
       wake.release();

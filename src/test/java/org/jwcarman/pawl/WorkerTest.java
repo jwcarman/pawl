@@ -28,6 +28,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -36,8 +37,8 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.Counter.Command;
-import org.jwcarman.pawl.Counter.Effect;
 import org.jwcarman.pawl.Counter.Event;
+import org.jwcarman.pawl.Counter.Task;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -49,16 +50,18 @@ class WorkerTest {
   private static final Duration NEVER = Duration.ofHours(1);
 
   private final List<String> reported = Collections.synchronizedList(new ArrayList<>());
-  private final Consumer<EffectExecution.Context> report =
-      context -> reported.add(context.machineId());
+  private final Consumer<TaskContext> report = context -> reported.add(context.instanceId());
 
-  private static Engine<Integer, Command, Event, Effect> engine(
-      Store<Integer, Event, Effect> store, Consumer<EffectExecution.Context> reporter) {
-    return Counter.engine(store, Clock.systemUTC(), reporter);
+  /** Counters on several servers that share what is saved. */
+  private static Supplier<StateMachineBuilder<Integer, Command, Event, Task>> servers(
+      Backing backing) {
+    return backing.servers(Clock.systemUTC(), new Counter());
   }
 
-  private static Store<Integer, Event, Effect> store(Backing backing) {
-    return backing.store(Integer.class, Event.class, Effect.class);
+  private static Engine<Integer, Command, Event, Task> counters(
+      Supplier<StateMachineBuilder<Integer, Command, Event, Task>> servers,
+      Consumer<TaskContext> reporter) {
+    return servers.get().performing(new Counter.Reporter(reporter)).engine();
   }
 
   private static void until(BooleanSupplier condition) throws InterruptedException {
@@ -78,16 +81,16 @@ class WorkerTest {
   @ParameterizedTest
   @EnumSource(Backing.class)
   void performs_what_is_told_without_waiting_for_a_poll(Backing backing) throws Exception {
-    var counters = engine(store(backing), report);
+    var counters = counters(servers(backing), report);
     try (Worker _ = Worker.start(counters, NEVER, 4)) {
       for (int i = 0; i < 50; i++) {
         counters.tell("m" + i % 5, new Command.Add(1));
       }
-      until(() -> IntStream.range(0, 5).allMatch(i -> counters.owed("m" + i).isEmpty()));
+      until(() -> IntStream.range(0, 5).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
     }
     assertThat(reported).hasSize(50);
     for (int i = 0; i < 5; i++) {
-      assertThat(counters.owed("m" + i)).isEmpty();
+      assertThat(counters.openTasks("m" + i)).isEmpty();
       assertThat(counters.state("m" + i)).isEqualTo(10);
     }
   }
@@ -99,8 +102,8 @@ class WorkerTest {
     AtomicInteger most = new AtomicInteger();
     CountDownLatch full = new CountDownLatch(3);
     var counters =
-        engine(
-            store(backing),
+        counters(
+            servers(backing),
             context -> {
               most.accumulateAndGet(running.incrementAndGet(), Math::max);
               full.countDown();
@@ -111,7 +114,7 @@ class WorkerTest {
       counters.tell("m" + i, new Command.Add(1));
     }
     try (Worker _ = Worker.start(counters, NEVER, 3)) {
-      until(() -> IntStream.range(0, 12).allMatch(i -> counters.owed("m" + i).isEmpty()));
+      until(() -> IntStream.range(0, 12).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
     }
     assertThat(most.get()).isEqualTo(3);
   }
@@ -119,9 +122,9 @@ class WorkerTest {
   @ParameterizedTest
   @EnumSource(Backing.class)
   void polls_for_work_left_by_somebody_else(Backing backing) throws Exception {
-    var store = store(backing);
-    try (Worker _ = Worker.start(engine(store, report), Duration.ofMillis(50), 1)) {
-      engine(store, report).tell("a", new Command.Add(1));
+    var servers = servers(backing);
+    try (Worker _ = Worker.start(counters(servers, report), Duration.ofMillis(50), 1)) {
+      counters(servers, report).tell("a", new Command.Add(1));
       until(() -> !reported.isEmpty());
     }
   }
@@ -132,8 +135,8 @@ class WorkerTest {
     CountDownLatch started = new CountDownLatch(1);
     CountDownLatch finish = new CountDownLatch(1);
     var counters =
-        engine(
-            store(backing),
+        counters(
+            servers(backing),
             context -> {
               started.countDown();
               await(finish);
@@ -148,25 +151,25 @@ class WorkerTest {
     finish.countDown();
     closer.join();
     assertThat(reported).hasSize(1);
-    assertThat(counters.owed(reported.getFirst())).isEmpty();
+    assertThat(counters.openTasks(reported.getFirst())).isEmpty();
   }
 
   @ParameterizedTest
   @EnumSource(Backing.class)
   void a_broken_machine_does_not_stop_it(Backing backing) throws Exception {
-    var counters = engine(store(backing), report);
+    var counters = counters(servers(backing), report);
     try (Worker _ = Worker.start(counters, NEVER, 1)) {
       counters.tell("bad", new Command.Add(-1));
       until(() -> reported.contains("bad"));
       counters.tell("good", new Command.Add(1));
       until(() -> reported.contains("good"));
     }
-    assertThat(counters.owed("good")).isEmpty();
+    assertThat(counters.openTasks("good")).isEmpty();
   }
 
   @Test
   void a_caller_who_has_not_committed_does_not_wake_it() throws Exception {
-    var counters = engine(store(Backing.POSTGRES), report);
+    var counters = counters(servers(Backing.POSTGRES), report);
     TransactionTemplate caller =
         new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
     try (Worker _ = Worker.start(counters, NEVER, 1)) {
@@ -186,9 +189,9 @@ class WorkerTest {
 
   @Test
   void two_workers_share_the_work_without_repeating_it() throws Exception {
-    var store = store(Backing.POSTGRES);
-    var here = engine(store, report);
-    var there = engine(store, report);
+    var servers = servers(Backing.POSTGRES);
+    var here = counters(servers, report);
+    var there = counters(servers, report);
     try (Worker _ = Worker.start(here, Duration.ofMillis(20), 4);
         Worker _ = Worker.start(there, Duration.ofMillis(20), 4)) {
       for (int i = 0; i < 100; i++) {
@@ -201,9 +204,8 @@ class WorkerTest {
 
   @Test
   void needs_somewhere_to_put_work() {
-    var counters = engine(store(Backing.MEMORY), report);
-    assertThatThrownBy(() -> Worker.start(counters, NEVER, 0))
-        .isInstanceOf(IllegalArgumentException.class);
+    var counters = servers(Backing.MEMORY).get();
+    assertThatThrownBy(() -> counters.tasksAtOnce(0)).isInstanceOf(IllegalArgumentException.class);
   }
 
   private static void pause() {

@@ -18,23 +18,32 @@ package org.jwcarman.pawl.examples;
 import java.time.Instant;
 import java.util.List;
 import org.jwcarman.pawl.Decision;
-import org.jwcarman.pawl.Flow;
-import org.jwcarman.pawl.FlowState;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Cancel;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Charged;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Declined;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Dispatched;
-import org.jwcarman.pawl.examples.OrderMachine.Command.OutOfStock;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Place;
-import org.jwcarman.pawl.examples.OrderMachine.Command.StockReserved;
-import org.jwcarman.pawl.examples.OrderMachine.Command.UndoFailed;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Undone;
-import org.jwcarman.pawl.examples.OrderMachine.Command.Unknown;
-import org.jwcarman.pawl.examples.OrderMachine.Effect.ChargeCard;
-import org.jwcarman.pawl.examples.OrderMachine.Effect.RefundCard;
-import org.jwcarman.pawl.examples.OrderMachine.Effect.ReleaseStock;
-import org.jwcarman.pawl.examples.OrderMachine.Effect.ReserveStock;
-import org.jwcarman.pawl.examples.OrderMachine.Effect.Ship;
+import org.jwcarman.pawl.SmartState;
+import org.jwcarman.pawl.examples.OrderMachine.Command.CancelOrder;
+import org.jwcarman.pawl.examples.OrderMachine.Command.PlaceOrder;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordCharge;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordDecline;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordFailedUndo;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordNoStock;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordReservation;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordShipment;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordUndo;
+import org.jwcarman.pawl.examples.OrderMachine.Command.RecordUnknown;
+import org.jwcarman.pawl.examples.OrderMachine.Event.CancellationRequested;
+import org.jwcarman.pawl.examples.OrderMachine.Event.CardCharged;
+import org.jwcarman.pawl.examples.OrderMachine.Event.CardDeclined;
+import org.jwcarman.pawl.examples.OrderMachine.Event.OrderPlaced;
+import org.jwcarman.pawl.examples.OrderMachine.Event.OrderShipped;
+import org.jwcarman.pawl.examples.OrderMachine.Event.OutcomeUnknown;
+import org.jwcarman.pawl.examples.OrderMachine.Event.StepUndone;
+import org.jwcarman.pawl.examples.OrderMachine.Event.StockReserved;
+import org.jwcarman.pawl.examples.OrderMachine.Event.StockUnavailable;
+import org.jwcarman.pawl.examples.OrderMachine.Event.UndoFailed;
+import org.jwcarman.pawl.examples.OrderMachine.Task.ChargeCard;
+import org.jwcarman.pawl.examples.OrderMachine.Task.RefundCard;
+import org.jwcarman.pawl.examples.OrderMachine.Task.ReleaseStock;
+import org.jwcarman.pawl.examples.OrderMachine.Task.ReserveStock;
+import org.jwcarman.pawl.examples.OrderMachine.Task.ShipOrder;
 
 /**
  * A saga: reserve, charge, ship, and undo what was done when a later step fails.
@@ -47,86 +56,133 @@ public final class OrderMachine {
 
   private OrderMachine() {}
 
-  public static Flow<State, Command, Effect> create() {
-    return Flow.startingAt(new State.Empty());
-  }
-
   public record Order(String id, String sku, int cents) {}
 
-  public sealed interface State extends FlowState<State, Command, Effect> {
+  public sealed interface State extends SmartState<State, Command, Event, Task> {
 
     record Empty() implements State {
       @Override
-      public Decision<State, Effect> decide(Command command, Instant now) {
-        return command instanceof Place(Order order)
-            ? become(new Reserving(order, false)).perform(new ReserveStock(order))
+      public Decision<Event, Task> decide(Command command, Instant now) {
+        return command instanceof PlaceOrder(Order order)
+            ? happened(new OrderPlaced(order)).perform(new ReserveStock(order))
             : ignore();
+      }
+
+      @Override
+      public State apply(Event event) {
+        return event instanceof OrderPlaced(Order order)
+            ? new Reserving(order, false)
+            : unexpected(event);
       }
     }
 
     /** A reservation is in flight. Its answer decides what there is to undo. */
     record Reserving(Order order, boolean cancelling) implements State {
       @Override
-      public Decision<State, Effect> decide(Command command, Instant now) {
+      public Decision<Event, Task> decide(Command command, Instant now) {
         return switch (command) {
-          case Cancel() when !cancelling -> become(new Reserving(order, true));
-          case StockReserved() when cancelling -> undo(order, "cancelled", new ReleaseStock(order));
-          case StockReserved() -> become(new Charging(order, false)).perform(new ChargeCard(order));
-          case OutOfStock() -> become(new Cancelled(order, "out of stock"));
-          case Unknown _ -> undo(order, "stock system unavailable", new ReleaseStock(order));
+          case CancelOrder() when !cancelling -> happened(new CancellationRequested());
+          case RecordReservation() when cancelling -> undoAfter(new StockReserved());
+          case RecordReservation() -> happened(new StockReserved()).perform(new ChargeCard(order));
+          case RecordNoStock() -> happened(new StockUnavailable());
+          case RecordUnknown() -> undoAfter(new OutcomeUnknown());
           default -> ignore();
+        };
+      }
+
+      @Override
+      public State apply(Event event) {
+        return switch (event) {
+          case CancellationRequested() -> new Reserving(order, true);
+          case StockReserved() when cancelling ->
+              new Undoing(order, "cancelled", List.of(new ReleaseStock(order)));
+          case StockReserved() -> new Charging(order, false);
+          case StockUnavailable() -> new Cancelled(order, "out of stock");
+          case OutcomeUnknown() ->
+              new Undoing(order, "stock system unavailable", List.of(new ReleaseStock(order)));
+          default -> unexpected(event);
         };
       }
     }
 
     record Charging(Order order, boolean cancelling) implements State {
       @Override
-      public Decision<State, Effect> decide(Command command, Instant now) {
+      public Decision<Event, Task> decide(Command command, Instant now) {
         return switch (command) {
-          case Cancel() when !cancelling -> become(new Charging(order, true));
-          case Charged() when cancelling ->
-              undo(order, "cancelled", new RefundCard(order), new ReleaseStock(order));
-          case Charged() -> become(new Shipping(order)).perform(new Ship(order));
-          case Declined(String reason) ->
-              undo(order, "declined: " + reason, new ReleaseStock(order));
-          // It may have gone through, so undo it as though it had.
-          case Unknown _ ->
-              undo(order, "payment unconfirmed", new RefundCard(order), new ReleaseStock(order));
+          case CancelOrder() when !cancelling -> happened(new CancellationRequested());
+          case RecordCharge() when cancelling -> undoAfter(new CardCharged());
+          case RecordCharge() -> happened(new CardCharged()).perform(new ShipOrder(order));
+          case RecordDecline(String reason) -> undoAfter(new CardDeclined(reason));
+          case RecordUnknown() -> undoAfter(new OutcomeUnknown());
           default -> ignore();
         };
+      }
+
+      @Override
+      public State apply(Event event) {
+        return switch (event) {
+          case CancellationRequested() -> new Charging(order, true);
+          case CardCharged() when cancelling -> undoingEverything("cancelled");
+          case CardCharged() -> new Shipping(order);
+          case CardDeclined(String reason) ->
+              new Undoing(order, "declined: " + reason, List.of(new ReleaseStock(order)));
+          // It may have gone through, so undo it as though it had.
+          case OutcomeUnknown() -> undoingEverything("payment unconfirmed");
+          default -> unexpected(event);
+        };
+      }
+
+      private State undoingEverything(String reason) {
+        return new Undoing(order, reason, List.of(new RefundCard(order), new ReleaseStock(order)));
       }
     }
 
     record Shipping(Order order) implements State {
       @Override
-      public Decision<State, Effect> decide(Command command, Instant now) {
+      public Decision<Event, Task> decide(Command command, Instant now) {
         return switch (command) {
-          case Dispatched(String tracking) -> become(new Shipped(order, tracking));
-          // Refunding might give away a parcel; shipping again might send two.
-          case Unknown _ -> become(new NeedsAttention(order, "shipment unconfirmed"));
+          case RecordShipment(String tracking) -> happened(new OrderShipped(tracking));
+          case RecordUnknown() -> happened(new OutcomeUnknown());
           default -> ignore();
+        };
+      }
+
+      @Override
+      public State apply(Event event) {
+        return switch (event) {
+          case OrderShipped(String tracking) -> new Shipped(order, tracking);
+          // Refunding might give away a parcel; shipping again might send two.
+          case OutcomeUnknown() -> new NeedsAttention(order, "shipment unconfirmed");
+          default -> unexpected(event);
         };
       }
     }
 
     /** Undoing, with the steps still to come back. */
-    record Undoing(Order order, String reason, List<Effect> remaining) implements State {
+    record Undoing(Order order, String reason, List<Task> remaining) implements State {
       @Override
-      public Decision<State, Effect> decide(Command command, Instant now) {
+      public Decision<Event, Task> decide(Command command, Instant now) {
         return switch (command) {
-          case Undone(Effect step) when remaining.equals(List.of(step)) ->
-              become(new Cancelled(order, reason));
-          case Undone(Effect step) when remaining.contains(step) ->
-              become(new Undoing(order, reason, without(step)));
-          case UndoFailed(Effect step) when remaining.contains(step) ->
-              become(
-                  new NeedsAttention(order, "could not undo: " + step.getClass().getSimpleName()));
+          case RecordUndo(Task step) when remaining.contains(step) ->
+              happened(new StepUndone(step));
+          case RecordFailedUndo(Task step) when remaining.contains(step) ->
+              happened(new UndoFailed(step));
           default -> ignore();
         };
       }
 
-      private List<Effect> without(Effect step) {
-        return remaining.stream().filter(left -> !left.equals(step)).toList();
+      @Override
+      public State apply(Event event) {
+        return switch (event) {
+          case StepUndone(Task step) when remaining.equals(List.of(step)) ->
+              new Cancelled(order, reason);
+          case StepUndone(Task step) ->
+              new Undoing(
+                  order, reason, remaining.stream().filter(left -> !left.equals(step)).toList());
+          case UndoFailed(Task step) ->
+              new NeedsAttention(order, "could not undo: " + step.getClass().getSimpleName());
+          default -> unexpected(event);
+        };
       }
     }
 
@@ -136,45 +192,85 @@ public final class OrderMachine {
 
     record NeedsAttention(Order order, String problem) implements State {}
 
-    default Decision<State, Effect> undo(Order order, String reason, Effect... steps) {
-      return become(new Undoing(order, reason, List.of(steps))).performAll(List.of(steps));
+    /** What a finished order does. */
+    @Override
+    default Decision<Event, Task> decide(Command command, Instant now) {
+      return ignore();
+    }
+
+    @Override
+    default State apply(Event event) {
+      return unexpected(event);
+    }
+
+    /** Records an event that leads to undoing, and performs the steps that state waits for. */
+    default Decision<Event, Task> undoAfter(Event event) {
+      return apply(event) instanceof Undoing undoing
+          ? happened(event).performAll(undoing.remaining())
+          : happened(event);
+    }
+
+    default State unexpected(Event event) {
+      throw new IllegalStateException(event + " cannot happen in " + this);
     }
   }
 
   public sealed interface Command {
-    record Place(Order order) implements Command {}
+    record PlaceOrder(Order order) implements Command {}
 
-    record Cancel() implements Command {}
+    record CancelOrder() implements Command {}
 
-    record StockReserved() implements Command {}
+    record RecordReservation() implements Command {}
 
-    record OutOfStock() implements Command {}
+    record RecordNoStock() implements Command {}
 
-    record Charged() implements Command {}
+    record RecordCharge() implements Command {}
 
-    record Declined(String reason) implements Command {}
+    record RecordDecline(String reason) implements Command {}
 
-    record Dispatched(String tracking) implements Command {}
+    record RecordShipment(String tracking) implements Command {}
 
-    /** Nobody knows whether this happened. */
-    record Unknown(Effect effect) implements Command {}
+    /** Nobody knows whether the step in hand worked. */
+    record RecordUnknown() implements Command {}
 
-    record Undone(Effect effect) implements Command {}
+    record RecordUndo(Task step) implements Command {}
 
-    record UndoFailed(Effect effect) implements Command {}
+    record RecordFailedUndo(Task step) implements Command {}
   }
 
-  public sealed interface Effect {
-    record ReserveStock(Order order) implements Effect {}
+  public sealed interface Event {
+    record OrderPlaced(Order order) implements Event {}
 
-    record ChargeCard(Order order) implements Effect {}
+    record CancellationRequested() implements Event {}
 
-    record Ship(Order order) implements Effect {}
+    record StockReserved() implements Event {}
+
+    record StockUnavailable() implements Event {}
+
+    record CardCharged() implements Event {}
+
+    record CardDeclined(String reason) implements Event {}
+
+    record OrderShipped(String tracking) implements Event {}
+
+    record OutcomeUnknown() implements Event {}
+
+    record StepUndone(Task step) implements Event {}
+
+    record UndoFailed(Task step) implements Event {}
+  }
+
+  public sealed interface Task {
+    record ReserveStock(Order order) implements Task {}
+
+    record ChargeCard(Order order) implements Task {}
+
+    record ShipOrder(Order order) implements Task {}
 
     /** Refunds the charge if there was one, and does nothing if there was not. */
-    record RefundCard(Order order) implements Effect {}
+    record RefundCard(Order order) implements Task {}
 
     /** Releases the hold if there was one, and does nothing if there was not. */
-    record ReleaseStock(Order order) implements Effect {}
+    record ReleaseStock(Order order) implements Task {}
   }
 }

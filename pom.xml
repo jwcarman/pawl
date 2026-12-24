@@ -33,7 +33,7 @@
     <artifactId>pawl</artifactId>
     <version>0.1.0-SNAPSHOT</version>
     <name>Pawl</name>
-    <description>Durable state machines on the database an application already has</description>
+    <description>Durable state machines in the Postgres an application already has</description>
     <url>https://github.com/jwcarman/pawl</url>
 
     <properties>
@@ -80,16 +80,16 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-jdbc</artifactId>
         </dependency>
-        <!-- Runs the changelog META-INF/migratory.properties declares, before the application's own. -->
+        <dependency>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+        </dependency>
+        <!-- Makes the tables, from the changelog META-INF/migratory.properties declares. An application
+             adds this itself, or runs that changelog its own way. -->
         <dependency>
             <groupId>org.jwcarman.migratory</groupId>
             <artifactId>migratory-spring-boot-starter</artifactId>
             <version>${migratory.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jwcarman.codec</groupId>
-            <artifactId>codec-jackson</artifactId>
-            <version>${codec.version}</version>
             <scope>test</scope>
         </dependency>
         <dependency>

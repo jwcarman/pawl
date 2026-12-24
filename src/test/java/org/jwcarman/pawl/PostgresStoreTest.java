@@ -18,7 +18,6 @@ package org.jwcarman.pawl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,8 +37,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.jwcarman.pawl.Counter.Command;
-import org.jwcarman.pawl.Counter.Effect;
 import org.jwcarman.pawl.Counter.Event;
+import org.jwcarman.pawl.Counter.Task;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -53,9 +52,8 @@ class PostgresStoreTest {
 
   private final String type = "counter-" + UUID.randomUUID();
   private final List<String> reported = Collections.synchronizedList(new ArrayList<>());
-  private final Engine<Integer, Command, Event, Effect> counters =
-      Counter.engine(
-          Counter.store(type), Clock.systemUTC(), context -> reported.add(context.machineId()));
+  private final ManualStateMachine<Integer, Command, Event, Task> counters =
+      Counter.builder(type, context -> reported.add(context.instanceId())).manual();
   private final JdbcClient app = JdbcClient.create(Backing.dataSource());
   private final TransactionTemplate caller =
       new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
@@ -147,17 +145,17 @@ class PostgresStoreTest {
       CountDownLatch commit = new CountDownLatch(1);
       Future<?> slow = slowCaller(told, commit);
       told.await();
-      Future<Boolean> rival = threads.submit(() -> counters.tell("a", new Command.Add(10)));
+      Future<Receipt> rival = threads.submit(() -> counters.tell("a", new Command.Add(10)));
       Thread.sleep(200);
       assertThat(rival.isDone()).isFalse();
       commit.countDown();
       slow.get();
-      assertThat(rival.get()).isTrue();
+      assertThat(rival.get()).isEqualTo(Receipt.ACCEPTED);
       assertThat(counters.state("a")).isEqualTo(11);
     }
 
     @Test
-    void a_slow_caller_does_not_hold_up_other_machines() throws Exception {
+    void a_slow_caller_does_not_hold_up_other_instances() throws Exception {
       counters.tell("a", new Command.Add(1));
       counters.tell("b", new Command.Add(1));
       CountDownLatch told = new CountDownLatch(1);
@@ -188,7 +186,7 @@ class PostgresStoreTest {
     }
 
     @Test
-    void two_callers_crossing_over_two_machines_cannot_hang() throws Exception {
+    void two_callers_crossing_over_two_instances_cannot_hang() throws Exception {
       CyclicBarrier bothHoldOne = new CyclicBarrier(2);
       Future<Boolean> one = threads.submit(() -> crossing("a", "b", bothHoldOne));
       Future<Boolean> two = threads.submit(() -> crossing("b", "a", bothHoldOne));
@@ -248,10 +246,10 @@ class PostgresStoreTest {
   class When_many_compete {
 
     @Test
-    void no_step_is_lost_even_on_a_machines_first() throws Exception {
-      Callable<Boolean> add = () -> counters.tell("a", new Command.Add(1));
-      for (Future<Boolean> added : threads.invokeAll(Collections.nCopies(200, add))) {
-        assertThat(added.get()).isTrue();
+    void no_step_is_lost_even_on_an_instances_first() throws Exception {
+      Callable<Receipt> add = () -> counters.tell("a", new Command.Add(1));
+      for (Future<Receipt> added : threads.invokeAll(Collections.nCopies(200, add))) {
+        assertThat(added.get()).isEqualTo(Receipt.ACCEPTED);
       }
       assertThat(counters.state("a")).isEqualTo(200);
       Callable<Void> work =
@@ -264,12 +262,12 @@ class PostgresStoreTest {
       }
       counters.runDue();
       assertThat(reported).hasSize(200);
-      assertThat(counters.owed("a")).isEmpty();
+      assertThat(counters.openTasks("a")).isEmpty();
     }
   }
 
   @Nested
-  class When_one_machine_is_broken {
+  class When_one_instance_is_broken {
 
     @Test
     void the_others_still_run_and_the_failure_is_heard() {
@@ -277,8 +275,8 @@ class PostgresStoreTest {
       counters.tell("good", new Command.Add(1));
       assertThatThrownBy(counters::runDue).hasMessage("broken machine");
       assertThat(reported).contains("good");
-      assertThat(counters.owed("good")).isEmpty();
-      assertThat(counters.owed("bad")).hasSize(1);
+      assertThat(counters.openTasks("good")).isEmpty();
+      assertThat(counters.openTasks("bad")).hasSize(1);
     }
   }
 }

@@ -15,15 +15,22 @@
  */
 package org.jwcarman.pawl;
 
-/** Why an effect will not be tried again. */
-public sealed interface GaveUp {
+/** What may name an instance or a state machine. */
+final class Ids {
 
-  /** The last attempt threw. The work may still have happened. */
-  record Failed(Exception cause) implements GaveUp {}
+  private static final int LONGEST = 200;
 
-  /** The last attempt never reported back. The work may have happened. */
-  record Lost() implements GaveUp {}
+  private Ids() {}
 
-  /** The deadline passed while the work was queued, being retried or waiting for a reply. */
-  record Expired() implements GaveUp {}
+  static void requireValid(String what, String id) {
+    if (!isValid(id)) {
+      throw new IllegalArgumentException(
+          what + " must be 1 to " + LONGEST + " characters, not blank, and with no null character");
+    }
+  }
+
+  static boolean isValid(String id) {
+    // Postgres cannot store a null character.
+    return id != null && !id.isBlank() && id.length() <= LONGEST && id.indexOf('\0') < 0;
+  }
 }

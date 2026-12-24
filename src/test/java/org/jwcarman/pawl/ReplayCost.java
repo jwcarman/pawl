@@ -15,13 +15,12 @@
  */
 package org.jwcarman.pawl;
 
-import java.time.Clock;
 import java.util.UUID;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.jwcarman.pawl.Counter.Command;
 
-/** What a step costs as a machine's history grows. A measurement, so it asserts nothing. */
+/** What a step costs as an instance's history grows. A measurement, so it asserts nothing. */
 @Tag("cost")
 class ReplayCost {
 
@@ -29,14 +28,12 @@ class ReplayCost {
 
   @Test
   void measure() {
-    var counters =
-        Counter.engine(
-            Counter.store("cost-" + UUID.randomUUID()), Clock.systemUTC(), context -> {});
+    var counters = Counter.builder("cost-" + UUID.randomUUID(), context -> {}).manual();
     steps(counters, "warm-up", 2_000);
     int events = 0;
     for (int target : new int[] {10, 100, 1_000, 5_000, 10_000}) {
       while (events < target) {
-        counters.tell("a", new Command.Reported());
+        counters.tell("a", new Command.RecordReport());
         events++;
       }
       double millis = steps(counters, "a", STEPS);
@@ -45,10 +42,10 @@ class ReplayCost {
     }
   }
 
-  private static double steps(Engine<Integer, Command, ?, ?> counters, String id, int count) {
+  private static double steps(StateMachine<Integer, Command, ?> counters, String id, int count) {
     long start = System.nanoTime();
     for (int i = 0; i < count; i++) {
-      counters.tell(id, new Command.Reported());
+      counters.tell(id, new Command.RecordReport());
     }
     return (System.nanoTime() - start) / 1e6 / count;
   }

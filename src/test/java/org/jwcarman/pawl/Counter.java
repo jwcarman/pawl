@@ -15,23 +15,22 @@
  */
 package org.jwcarman.pawl;
 
-import static org.jwcarman.pawl.Outcome.tell;
-
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.function.Consumer;
 import org.jwcarman.pawl.Counter.Command;
-import org.jwcarman.pawl.Counter.Effect;
 import org.jwcarman.pawl.Counter.Event;
+import org.jwcarman.pawl.Counter.Task;
 
-/** The least machine there is: each Add owes one Report, and a negative one breaks it. */
-class Counter implements Machine<Integer, Command, Event, Effect> {
+/** The least state machine there is: each Add asks for one Report, and a negative one breaks it. */
+class Counter implements Decider<Integer, Command, Event, Task> {
 
   sealed interface Command {
     record Add(int n) implements Command {}
 
-    record Reported() implements Command {}
+    record RecordReport() implements Command {}
 
     record Break() implements Command {}
   }
@@ -39,11 +38,11 @@ class Counter implements Machine<Integer, Command, Event, Effect> {
   sealed interface Event {
     record Added(int n) implements Event {}
 
-    record WasReported() implements Event {}
+    record Reported() implements Event {}
   }
 
-  sealed interface Effect {
-    record Report(int total) implements Effect {}
+  sealed interface Task {
+    record Report(int total) implements Task {}
   }
 
   @Override
@@ -55,69 +54,50 @@ class Counter implements Machine<Integer, Command, Event, Effect> {
   public Integer apply(Integer total, Event event) {
     return switch (event) {
       case Event.Added(int n) -> total + n;
-      case Event.WasReported() -> total;
+      case Event.Reported() -> total;
     };
   }
 
   @Override
-  public Decision<Event, Effect> decide(Integer total, Command command, Instant now) {
+  public Decision<Event, Task> decide(Integer total, Command command, Instant now) {
     return switch (command) {
-      case Command.Add(int n) -> happened(new Event.Added(n)).perform(new Effect.Report(total + n));
-      case Command.Reported() -> happened(new Event.WasReported());
+      case Command.Add(int n) -> happened(new Event.Added(n)).perform(new Task.Report(total + n));
+      case Command.RecordReport() -> happened(new Event.Reported());
       case Command.Break() -> throw new IllegalStateException("broken machine");
     };
   }
 
-  static Store<Integer, Event, Effect> store(String type) {
-    return Backing.postgres(type, Integer.class, Event.class, Effect.class);
+  /** Counters in Postgres. */
+  static StateMachineBuilder<Integer, Command, Event, Task> builder(
+      String name, Consumer<TaskContext> reporter) {
+    return Backing.pawl()
+        .clock(Clock.systemUTC())
+        .stateMachine(name, new Counter())
+        .performing(new Reporter(reporter));
   }
 
-  static Engine<Integer, Command, Event, Effect> engine(
-      Store<Integer, Event, Effect> store,
-      Clock clock,
-      Consumer<EffectExecution.Context> reporter) {
-    return engine(new Counter(), store, clock, reporter);
-  }
-
-  static Engine<Integer, Command, Event, Effect> engine(
-      Counter machine,
-      Store<Integer, Event, Effect> store,
-      Clock clock,
-      Consumer<EffectExecution.Context> reporter) {
-    return builder(machine, store, clock, reporter).build();
-  }
-
-  static Engine.Builder<Integer, Command, Event, Effect> builder(
-      Counter machine,
-      Store<Integer, Event, Effect> store,
-      Clock clock,
-      Consumer<EffectExecution.Context> reporter) {
-    return Engine.of(machine, new Reporter(reporter), store, clock);
-  }
-
-  private record Reporter(Consumer<EffectExecution.Context> reporter)
-      implements EffectExecutor<Effect, Command> {
-
-    private static final EffectPolicy POLICY =
-        EffectPolicy.retrying(
-            3, Duration.ofSeconds(2), Duration.ofMillis(10), Duration.ofMinutes(1));
+  record Reporter(Consumer<TaskContext> reporter) implements TaskHandler<Task, Command> {
 
     @Override
-    public EffectExecution<Command> prepare(Effect effect) {
-      return switch (effect) {
-        case Effect.Report(int total) ->
-            execution(
-                POLICY,
-                context -> {
-                  reporter.accept(context);
-                  return tell(total < 0 ? new Command.Break() : new Command.Reported());
-                });
+    public TaskPolicy policyFor(Task task) {
+      return TaskPolicy.retrying(3)
+          .attemptTimeout(Duration.ofSeconds(2))
+          .backoff(Backoff.fixed(Duration.ofMillis(10)))
+          .within(Duration.ofMinutes(1));
+    }
+
+    @Override
+    public TaskOutcome<Command> perform(Task task, TaskContext context) {
+      reporter.accept(context);
+      return switch (task) {
+        case Task.Report(int total) ->
+            TaskOutcome.tell(total < 0 ? new Command.Break() : new Command.RecordReport());
       };
     }
 
     @Override
-    public Outcome<Command> gaveUp(Effect effect, GaveUp why) {
-      return Outcome.done();
+    public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+      return Optional.empty();
     }
   }
 }

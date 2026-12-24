@@ -31,15 +31,20 @@ public final class VirtualTime extends Clock {
     this.now = start;
   }
 
+  /** Lets time pass with every server down. */
+  public void advance(Duration duration) {
+    now = now.plus(duration);
+  }
+
   /** Lets time pass, stopping at each moment something comes due to run it then. */
-  public void elapse(Duration duration, Engine<?, ?, ?, ?> engine) {
+  public void elapse(Duration duration, ManualStateMachine<?, ?, ?, ?> machine) {
     Instant end = now.plus(duration);
-    engine.runDue();
-    for (Optional<Instant> next = engine.nextDue();
+    machine.runDue();
+    for (Optional<Instant> next = machine.nextDue();
         next.isPresent() && !next.get().isAfter(end);
-        next = engine.nextDue()) {
+        next = machine.nextDue()) {
       now = next.get();
-      engine.runDue();
+      machine.runDue();
     }
     now = end;
   }
