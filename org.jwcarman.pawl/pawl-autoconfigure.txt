@@ -26,7 +26,7 @@ classPath:
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 15aa1e58b}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
-- {name: org.jwcarman.pawl.Pawl, hash: 3166952229, hierarchicalHash: bcc3db25}
+- {name: org.jwcarman.pawl.Pawl, hash: 1095717143, hierarchicalHash: 414f5117}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
 - {name: org.jwcarman.pawl.RunningStateMachine, hash: 2750487078, hierarchicalHash: a3f11a26}
@@ -53,16 +53,18 @@ classPath:
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration, hash: 3919881423, hierarchicalHash: e9a4a4cf}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration$PostgresConfiguration,
   hash: 1518337725, hierarchicalHash: 14424a38c}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest, hash: 2269393840,
-  hierarchicalHash: 874433b0}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$1, hash: 1808303893,
-  hierarchicalHash: f30cbac5}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Diary, hash: 2400238980,
-  hierarchicalHash: 11654f134}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Nothing, hash: 1320769610,
-  hierarchicalHash: d5fd8bfa}
-- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$OwnPawl, hash: 798888348,
-  hierarchicalHash: b6e2454c}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest, hash: 3271745248,
+  hierarchicalHash: c302dee0}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$1, hash: 1859684123,
+  hierarchicalHash: 131db65fb}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$2, hash: 1502327303,
+  hierarchicalHash: 11c8e90e7}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Diary, hash: 2683223442,
+  hierarchicalHash: 162f19c72}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$Nothing, hash: 1555912790,
+  hierarchicalHash: 11fc03736}
+- {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$OwnPawl, hash: 833753504,
+  hierarchicalHash: f4b4f080}
 - {name: org.jwcarman.pawl.autoconfigure.PawlProperties, hash: 1069596637, hierarchicalHash: 3fc0bfdd}
 - {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 3104407294, hierarchicalHash: b9097efe}
 - {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 2782896787, hierarchicalHash: a5dfa293}
