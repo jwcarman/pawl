@@ -1,0 +1,54 @@
+/*
+ * Copyright © 2026 James Carman
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.jwcarman.pawl.store;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.UUID;
+import org.jwcarman.pawl.Backoff;
+
+/**
+ * A task that is not over. Only its progress ever changes.
+ *
+ * @param id different for every task, in any instance
+ * @param position its place among the tasks created by the same step
+ */
+public record SavedTask(
+    UUID id,
+    int position,
+    byte[] body,
+    Limits limits,
+    Instant createdAt,
+    Instant deadline,
+    Progress progress) {
+
+  /** How hard to try, as it was settled when the task was created. */
+  public record Limits(int maxAttempts, Duration attemptTimeout, Backoff backoff) {}
+
+  /**
+   * How far a task has got.
+   *
+   * @param actionableAt when to look at it again: to start it, to presume an attempt lost, or to
+   *     abandon it
+   */
+  public record Progress(Status status, int attemptsMade, Instant actionableAt) {}
+
+  public enum Status {
+    PENDING,
+    RUNNING,
+    AWAITING_REPLY
+  }
+}

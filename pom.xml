@@ -28,13 +28,27 @@
         <relativePath/>
     </parent>
 
-    <!-- An exploration: one module, and the name is a working title. -->
+    <!-- An exploration, and the name is a working title. -->
     <groupId>org.jwcarman.pawl</groupId>
-    <artifactId>pawl</artifactId>
+    <artifactId>pawl-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>Pawl</name>
-    <description>Durable state machines in the Postgres an application already has</description>
+    <packaging>pom</packaging>
+
+    <name>Pawl - Parent</name>
+    <description>Durable state machines in the database an application already has</description>
     <url>https://github.com/jwcarman/pawl</url>
+
+    <scm>
+        <url>https://github.com/jwcarman/pawl</url>
+        <connection>scm:git:git@github.com:jwcarman/pawl.git</connection>
+        <developerConnection>scm:git:git@github.com:jwcarman/pawl.git</developerConnection>
+    </scm>
+
+    <modules>
+        <module>pawl-core</module>
+        <module>pawl-test</module>
+        <module>pawl-postgres</module>
+    </modules>
 
     <properties>
         <java.release>25</java.release>
@@ -45,6 +59,11 @@
         <testcontainers.version>2.0.5</testcontainers.version>
         <!-- Measurements, not checks. Run them with -Dpawl.excludedGroups= -Dtest=ReplayCost -->
         <pawl.excludedGroups>cost</pawl.excludedGroups>
+
+        <!-- SonarQube Cloud -->
+        <sonar.organization>jwcarman</sonar.organization>
+        <sonar.host.url>https://sonarcloud.io</sonar.host.url>
+        <sonar.projectKey>jwcarman_pawl</sonar.projectKey>
     </properties>
 
     <dependencyManagement>
@@ -63,62 +82,23 @@
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-core</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.migratory</groupId>
+                <artifactId>migratory-spring-boot-starter</artifactId>
+                <version>${migratory.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.mimeo</groupId>
+                <artifactId>mimeo</artifactId>
+                <version>${mimeo.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <dependencies>
-        <dependency>
-            <groupId>org.jwcarman.codec</groupId>
-            <artifactId>codec-core</artifactId>
-            <version>${codec.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-jdbc</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>tools.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
-        <!-- Makes the tables, from the changelog META-INF/migratory.properties declares. An application
-             adds this itself, or runs that changelog its own way. -->
-        <dependency>
-            <groupId>org.jwcarman.migratory</groupId>
-            <artifactId>migratory-spring-boot-starter</artifactId>
-            <version>${migratory.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.assertj</groupId>
-            <artifactId>assertj-core</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.jwcarman.mimeo</groupId>
-            <artifactId>mimeo</artifactId>
-            <version>${mimeo.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.zaxxer</groupId>
-            <artifactId>HikariCP</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
 
     <build>
         <plugins>
