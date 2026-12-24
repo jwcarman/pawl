@@ -4,7 +4,7 @@ classPath:
 - {name: org.jwcarman.pawl.AbandonedTask$Failed, hash: 733208732, hierarchicalHash: 73457db6}
 - {name: org.jwcarman.pawl.AbandonedTask$Known, hash: 3869810515, hierarchicalHash: 12e3a3c6d}
 - {name: org.jwcarman.pawl.AbandonedTask$Lost, hash: 4289703372, hierarchicalHash: 147414ae6}
-- {name: org.jwcarman.pawl.AbandonedTask$Unreadable, hash: 2705289206, hierarchicalHash: e8d10d10}
+- {name: org.jwcarman.pawl.AbandonedTask$Unreadable, hash: 3855562566, hierarchicalHash: 12d60d460}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
 - {name: org.jwcarman.pawl.Decider, hash: 2042605203, hierarchicalHash: 79bfae93}
 - {name: org.jwcarman.pawl.Decision, hash: 3637697910, hierarchicalHash: d8d2dd76}
@@ -13,21 +13,21 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 2225880373, hierarchicalHash: 84ac3d35}
-- {name: org.jwcarman.pawl.Engine$Claim, hash: 3926788510, hierarchicalHash: 16eba46d3}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 2816888573, hierarchicalHash: 12c928c32}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 1089566500, hierarchicalHash: c59db459}
+- {name: org.jwcarman.pawl.Engine, hash: 2516408821, hierarchicalHash: 95fd59f5}
+- {name: org.jwcarman.pawl.Engine$Claim, hash: 3926788510, hierarchicalHash: 1800b6393}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 3087297311, hierarchicalHash: 14e01c514}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 1089566500, hierarchicalHash: d6eed119}
 - {name: org.jwcarman.pawl.Ids, hash: 3847440819, hierarchicalHash: e55349b3}
-- {name: org.jwcarman.pawl.Instances, hash: 1066472930, hierarchicalHash: 3f9115e2}
-- {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: d2d94ffc}
-- {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 1170f62a7}
-- {name: org.jwcarman.pawl.JsonCodec, hash: 475935202, hierarchicalHash: 1c5e31e2}
+- {name: org.jwcarman.pawl.Instances, hash: 3678083547, hierarchicalHash: db3b19db}
+- {name: org.jwcarman.pawl.Instances$Codecs, hash: 3354852466, hierarchicalHash: 1a332164d}
+- {name: org.jwcarman.pawl.Instances$Made, hash: 1726303513, hierarchicalHash: 1422066f4}
+- {name: org.jwcarman.pawl.JsonCodec, hash: 1305957005, hierarchicalHash: 4dd7528d}
 - {name: org.jwcarman.pawl.ManualStateMachine, hash: 2878448765, hierarchicalHash: ab91a47d}
 - {name: org.jwcarman.pawl.OpenTask, hash: 1985501373, hierarchicalHash: 765858bd}
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 15aa1e58b}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
-- {name: org.jwcarman.pawl.Pawl, hash: 3923800328, hierarchicalHash: e9e07108}
+- {name: org.jwcarman.pawl.Pawl, hash: 1173375713, hierarchicalHash: 45f04ae1}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
 - {name: org.jwcarman.pawl.RunningStateMachine, hash: 2750487078, hierarchicalHash: a3f11a26}
@@ -38,18 +38,18 @@ classPath:
 - {name: org.jwcarman.pawl.Snapshots, hash: 40761004, hierarchicalHash: 26df6ac}
 - {name: org.jwcarman.pawl.Snapshots$Rule, hash: 3797641360, hierarchicalHash: e4c95f3c}
 - {name: org.jwcarman.pawl.StateMachine, hash: 2385902886, hierarchicalHash: 8e35fd26}
-- {name: org.jwcarman.pawl.StateMachineBuilder, hash: 1629019260, hierarchicalHash: 6118dc7c}
+- {name: org.jwcarman.pawl.StateMachineBuilder, hash: 2552774544, hierarchicalHash: 98283f90}
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
-- {name: org.jwcarman.pawl.TaskHandler, hash: 1955845167, hierarchicalHash: 7493d42f}
+- {name: org.jwcarman.pawl.TaskHandler, hash: 2826300451, hierarchicalHash: a875ec23}
 - {name: org.jwcarman.pawl.TaskOutcome, hash: 3509228793, hierarchicalHash: d12a94f9}
 - {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2164642036, hierarchicalHash: 1523065ed}
 - {name: org.jwcarman.pawl.TaskOutcome$Failed, hash: 1037109770, hierarchicalHash: 10efb9f03}
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
-- {name: org.jwcarman.pawl.TaskPolicy, hash: 1188432719, hierarchicalHash: 46d60b4f}
+- {name: org.jwcarman.pawl.TaskPolicy, hash: 2602306630, hierarchicalHash: 9b1c0c46}
 - {name: org.jwcarman.pawl.Trouble, hash: 2644848906, hierarchicalHash: 9da5310a}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3228138005, hierarchicalHash: 15e0eab1f}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 483644860, hierarchicalHash: ba7906c6}
-- {name: org.jwcarman.pawl.Worker, hash: 2279765317, hierarchicalHash: '87e27545'}
+- {name: org.jwcarman.pawl.Worker, hash: 4076849170, hierarchicalHash: f2ffc812}
 - {name: org.jwcarman.pawl.store.Change, hash: 2620255129, hierarchicalHash: 9c2deb99}
 - {name: org.jwcarman.pawl.store.Change$Write, hash: 3037819243, hierarchicalHash: 1513f5d04}
 - {name: org.jwcarman.pawl.store.SavedEvent, hash: 84793499, hierarchicalHash: 50dd89b}
@@ -68,11 +68,20 @@ classPath:
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Placed, hash: 1416896657,
   hierarchicalHash: b84ef986}
 - {name: org.jwcarman.pawl.test.MemoryStorageTest, hash: 3976693296, hierarchicalHash: 182d6befd}
+- {name: org.jwcarman.pawl.test.RoundTrip, hash: 686760664, hierarchicalHash: 28ef22d8}
+- {name: org.jwcarman.pawl.test.RoundTripTest, hash: 1483497175, hierarchicalHash: 586c5ed7}
+- {name: org.jwcarman.pawl.test.RoundTripTest$1, hash: 3275778974, hierarchicalHash: 11bacca75}
+- {name: org.jwcarman.pawl.test.RoundTripTest$2, hash: 3586340842, hierarchicalHash: 12e2f96c1}
+- {name: org.jwcarman.pawl.test.RoundTripTest$Shape, hash: 184775187, hierarchicalHash: 636fd0ea}
+- {name: org.jwcarman.pawl.test.RoundTripTest$Shape$Circle, hash: 1302232027, hierarchicalHash: 58a1edee}
+- {name: org.jwcarman.pawl.test.RoundTripTest$Shape$Polygon, hash: 962360676, hierarchicalHash: 445fe777}
+- {name: org.jwcarman.pawl.test.RoundTripTest$Shape$Polygon$Square, hash: 392077971,
+  hierarchicalHash: 50bb17f7}
 - {name: org.jwcarman.pawl.test.StoreContract, hash: 2513385677, hierarchicalHash: 95cf38cd}
 - {name: org.jwcarman.pawl.test.VirtualTime, hash: 992408536, hierarchicalHash: 3b26f3d8}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest, hash: 699927108, hierarchicalHash: 29b80a44}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest$Alarm, hash: 3877455968, hierarchicalHash: 110d552a4}
-- {name: org.jwcarman.pawl.test.VirtualTimeTest$Bell, hash: 3148943879, hierarchicalHash: e5691c4b}
+- {name: org.jwcarman.pawl.test.VirtualTimeTest$Bell, hash: 3385993916, hierarchicalHash: f38a3500}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest$Ring, hash: 2659733140, hierarchicalHash: c84058d8}
 files:
 - name: MemoryStorage.java
@@ -490,6 +499,143 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:the_next_moment_is_after_now()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.VirtualTimeTest]
+- name: RoundTrip.java
+  classes:
+  - name: org.jwcarman.pawl.test.RoundTrip
+    mutants:
+    - line: 41
+      method: check
+      methodDesc: (Ljava/lang/Class;Lorg/jwcarman/codec/Codec;Ljava/util/List;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:needs_something_to_try()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 41
+      method: check
+      methodDesc: (Ljava/lang/Class;Lorg/jwcarman/codec/Codec;Ljava/util/List;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_could_not_be_read()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 46
+      method: lambda$check$0
+      methodDesc: (Ljava/lang/Class;Ljava/util/List;Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_which_kind_has_no_example()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 46
+      method: lambda$check$0
+      methodDesc: (Ljava/lang/Class;Ljava/util/List;Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 46
+      method: lambda$check$0
+      methodDesc: (Ljava/lang/Class;Ljava/util/List;Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [14]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_which_kind_has_no_example()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 46
+      method: lambda$check$0
+      methodDesc: (Ljava/lang/Class;Ljava/util/List;Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [14]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_which_kind_has_no_example()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 46
+      method: lambda$check$0
+      methodDesc: (Ljava/lang/Class;Ljava/util/List;Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+      indexes: [22]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_could_not_be_read()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 49
+      method: check
+      methodDesc: (Ljava/lang/Class;Lorg/jwcarman/codec/Codec;Ljava/util/List;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [40]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_which_kind_has_no_example()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 49
+      method: check
+      methodDesc: (Ljava/lang/Class;Lorg/jwcarman/codec/Codec;Ljava/util/List;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [40]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_could_not_be_read()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 54
+      method: check
+      methodDesc: (Ljava/lang/Class;Lorg/jwcarman/codec/Codec;Ljava/util/List;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [76]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_came_back_different()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 54
+      method: check
+      methodDesc: (Ljava/lang/Class;Lorg/jwcarman/codec/Codec;Ljava/util/List;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [76]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_could_not_be_read()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 62
+      method: tried
+      methodDesc: (Lorg/jwcarman/codec/Codec;Ljava/lang/Object;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [9]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_could_not_be_read()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 69
+      method: kinds
+      methodDesc: (Ljava/lang/Class;)Ljava/util/stream/Stream;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_which_kind_has_no_example()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 69
+      method: kinds
+      methodDesc: (Ljava/lang/Class;)Ljava/util/stream/Stream;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_what_could_not_be_read()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
+    - line: 69
+      method: kinds
+      methodDesc: (Ljava/lang/Class;)Ljava/util/stream/Stream;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [22]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.test.RoundTripTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.RoundTripTest]/[method:says_which_kind_has_no_example()]
+      killingTestClass: org.jwcarman.pawl.test.RoundTripTest
+      coveringTestClasses: [org.jwcarman.pawl.test.RoundTripTest]
 - name: StoreContract.java
   classes:
   - name: org.jwcarman.pawl.test.StoreContract
