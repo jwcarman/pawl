@@ -15,13 +15,19 @@
  */
 package org.jwcarman.pawl;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Stream;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.InvalidValueException;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.TokenStreamLocation;
 import tools.jackson.databind.JavaType;
+import tools.jackson.databind.SerializationContext;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.TypeSerializer;
 
 /**
  * JSON for a type that is only known once the application is running.
@@ -30,6 +36,70 @@ import tools.jackson.databind.json.JsonMapper;
  * says only what went wrong and where, and Jackson's own exception is the cause.
  */
 record JsonCodec<X>(JsonMapper mapper, JavaType type) implements Codec<X> {
+
+  /**
+   * A codec for something an application will want back, so a type that Jackson would write but
+   * could not read again is refused now.
+   *
+   * @param what its values are, for the message
+   */
+  static <X> JsonCodec<X> saving(String what, JsonMapper mapper, JavaType type) {
+    if (isVague(type)) {
+      throw new IllegalArgumentException(
+          "cannot tell the type of the "
+              + what
+              + ": name it where the class is declared, or fill it in with a subclass, as in"
+              + " new Rules<Order>() {}");
+    }
+    if (type.getRawClass().isSealed()) {
+      requireEachKindToSayWhichItIs(what, mapper, type);
+    }
+    return new JsonCodec<>(mapper, type);
+  }
+
+  /**
+   * {@code Object} is what a type variable comes to when nothing says what it stands for, unless it
+   * is missing altogether.
+   */
+  private static boolean isVague(JavaType type) {
+    return type.isJavaLangObject()
+        || type.isArrayType() && isVague(type.getContentType())
+        || type.getBindings().size() < type.getRawClass().getTypeParameters().length
+        || type.getBindings().getTypeParameters().stream().anyMatch(JsonCodec::isVague);
+  }
+
+  private static void requireEachKindToSayWhichItIs(String what, JsonMapper mapper, JavaType type) {
+    SerializationContext context = mapper._serializationContext();
+    TypeSerializer kinds = context.findTypeSerializer(type);
+    if (kinds == null) {
+      throw new IllegalArgumentException(
+          "nothing would say which kind of "
+              + type.getRawClass().getName()
+              + " each of the "
+              + what
+              + " is: annotate it with @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)");
+    }
+    // Jackson can also tell kinds apart by their properties, and then there are no names to clash.
+    if (kinds.getTypeIdResolver() != null) {
+      Map<String, Class<?>> names = new HashMap<>();
+      members(type.getRawClass())
+          .forEach(member -> {
+            String name = kinds.getTypeIdResolver().idFromValueAndType(context, null, member);
+            Class<?> other = names.putIfAbsent(name, member);
+            if (other != null && other != member) {
+              throw new IllegalArgumentException(
+                  "%s and %s would both be saved as %s: rename one, or give it a @JsonTypeName"
+                      .formatted(other.getName(), member.getName(), name));
+            }
+          });
+    }
+  }
+
+  private static Stream<Class<?>> members(Class<?> type) {
+    return type.isSealed()
+        ? Arrays.stream(type.getPermittedSubclasses()).flatMap(JsonCodec::members)
+        : Stream.of(type);
+  }
 
   @Override
   public byte[] encode(X value) {

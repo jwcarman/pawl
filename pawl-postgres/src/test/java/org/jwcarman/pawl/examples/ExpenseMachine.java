@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.examples;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -39,6 +40,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
 
   public record Claim(String employee, int cents, String what, List<String> approvers) {}
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface State {
     record Empty() implements State {}
 
@@ -84,6 +86,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
     record RecordNoPayment() implements Command {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface Event {
     record Submitted(Claim claim) implements Event {}
 
@@ -102,6 +105,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
     record PaymentStuck(String problem) implements Event {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface Task {
     /** Waits until this person answers. */
     record AskApprover(String approver, Claim claim) implements Task {}

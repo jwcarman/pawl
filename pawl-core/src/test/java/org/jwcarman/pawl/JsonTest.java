@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonTypeName;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.List;
@@ -31,11 +32,13 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JavaType;
 import tools.jackson.databind.json.JsonMapper;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class JsonTest {
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   sealed interface Shape {
     record Circle(double radius) implements Shape {}
 
@@ -57,6 +60,7 @@ class JsonTest {
     record Cat(String name) implements Animal {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   sealed interface Clash {
     sealed interface One extends Clash {
       record Same() implements One {}
@@ -67,14 +71,14 @@ class JsonTest {
     }
   }
 
-  private static final JsonMapper MAPPER = SealedTypes.taughtTo(JsonMapper.builder().build());
+  private static final JsonMapper MAPPER = JsonMapper.builder().build();
 
   private static <X> JsonCodec<X> codec(Class<? super X> type) {
     return new JsonCodec<>(MAPPER, MAPPER.constructType(type));
   }
 
   @Test
-  void sealed_types_need_no_annotations() {
+  void each_kind_is_saved_under_its_simple_name() {
     JsonCodec<Shape> shapes = codec(Shape.class);
     Shape circle = new Shape.Circle(1.5);
     Shape square = new Shape.Polygon.Square(2);
@@ -99,6 +103,7 @@ class JsonTest {
     assertThat(shapes.decode(square)).isEqualTo(new Shape.Polygon.Square(2));
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   abstract static sealed class Vehicle {
     static final class Car extends Vehicle {
       public int getDoors() {
@@ -129,11 +134,74 @@ class JsonTest {
     assertThat(new String(strings.encode("a"), StandardCharsets.UTF_8)).isEqualTo("\"a\"");
   }
 
+  private static void save(Class<?> type) {
+    JsonCodec.saving("events", MAPPER, MAPPER.constructType(type));
+  }
+
+  sealed interface Forgotten {
+    record Kind() implements Forgotten {}
+  }
+
+  @Test
+  void a_sealed_type_that_does_not_say_which_kind_was_saved_is_refused() {
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> save(Forgotten.class))
+        .withMessageContaining("Forgotten")
+        .withMessageContaining("events")
+        .withMessageContaining("@JsonTypeInfo");
+  }
+
+  @Test
+  void how_to_say_it_is_up_to_the_mapper() {
+    JsonMapper mapper = JsonMapper.builder().addMixIn(Forgotten.class, Animal.class).build();
+    JavaType type = mapper.constructType(Forgotten.class);
+    assertThatNoException().isThrownBy(() -> JsonCodec.saving("events", mapper, type));
+  }
+
   @Test
   void two_kinds_saved_under_one_name_are_refused() {
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> SealedTypes.requireDistinctNames(Clash.class))
-        .withMessageContaining("Same");
+        .isThrownBy(() -> save(Clash.class))
+        .withMessageContaining("would both be saved as Same");
+  }
+
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
+  sealed interface Renamed {
+    @JsonTypeName("Circle")
+    record Round(double radius) implements Renamed {}
+
+    sealed interface Other extends Renamed {
+      record Round() implements Other {}
+    }
+  }
+
+  @Test
+  void a_kind_can_be_renamed_if_it_keeps_the_name_it_was_saved_under() {
+    assertThatNoException().isThrownBy(() -> save(Renamed.class));
+    JsonCodec<Shape> before = codec(Shape.class);
+    JsonCodec<Renamed> after = codec(Renamed.class);
+    assertThat(after.decode(before.encode(new Shape.Circle(1.5))))
+        .isEqualTo(new Renamed.Round(1.5));
+  }
+
+  @JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION)
+  sealed interface Deduced {
+    record Cat(String purr) implements Deduced {}
+
+    record Dog(String bark) implements Deduced {}
+  }
+
+  @Test
+  void kinds_may_be_told_apart_by_their_properties() {
+    assertThatNoException().isThrownBy(() -> save(Deduced.class));
+  }
+
+  @Test
+  void a_type_variable_is_found_in_an_array() {
+    var type = MAPPER.getTypeFactory().constructArrayType(Object.class);
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> JsonCodec.saving("events", MAPPER, type))
+        .withMessageContaining("cannot tell the type of the events");
   }
 
   @Test

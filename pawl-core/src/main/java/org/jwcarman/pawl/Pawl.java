@@ -18,10 +18,8 @@ package org.jwcarman.pawl;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
-import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.store.Storage;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.json.JsonMapper;
@@ -61,7 +59,7 @@ public final class Pawl {
   public static Pawl on(Storage storage) {
     return new Pawl(
         storage,
-        SealedTypes.taughtTo(JsonMapper.builder().build()),
+        JsonMapper.builder().build(),
         Clock.systemUTC(),
         () -> ThreadLocalRandom.current().nextLong(),
         USUAL_POLL_INTERVAL);
@@ -78,11 +76,17 @@ public final class Pawl {
   }
 
   /**
-   * How states, events and tasks are written. Sealed types need no annotations: each is saved with
-   * its simple class name, so such a class can be moved but not renamed.
+   * How states, events and tasks are written. A sealed type needs Jackson's {@code JsonTypeInfo},
+   * or nothing would say which of its kinds was saved. {@code JsonTypeInfo.Id.SIMPLE_NAME} is a
+   * good choice: a class saved under its simple name can be moved, though not renamed.
    */
   public Pawl json(JsonMapper mapper) {
-    return new Pawl(storage, SealedTypes.taughtTo(mapper), clock, random, pollInterval);
+    return new Pawl(
+        storage,
+        Objects.requireNonNull(mapper, "mapper must not be null"),
+        clock,
+        random,
+        pollInterval);
   }
 
   /**
@@ -115,41 +119,20 @@ public final class Pawl {
   public <S, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
       String name, Decider<S, C, E, T> decider) {
     Ids.requireValid("a state machine's name", name);
-    Declaration declared = declaration(decider);
+    JavaType[] declared = declaration(decider);
     Instances.Codecs<S, E, T> codecs =
         new Instances.Codecs<>(
-            codec("states", declared, 0),
-            codec("events", declared, 2),
-            codec("tasks", declared, 3));
+            JsonCodec.saving("states", json, declared[0]),
+            JsonCodec.saving("events", json, declared[2]),
+            JsonCodec.saving("tasks", json, declared[3]));
     return new StateMachineBuilder<>(
         name, decider, storage.open(name), codecs, clock, random, pollInterval);
   }
 
-  /** The types a decider works in, and which of them, by position, are not fully known. */
-  private record Declaration(JavaType[] types, Set<Integer> unknown) {}
-
-  /** What a decider works in, from where the application wrote it down. */
-  private Declaration declaration(Decider<?, ?, ?, ?> decider) {
+  /** The types a decider works in, from where the application wrote them down. */
+  private JavaType[] declaration(Decider<?, ?, ?, ?> decider) {
     return decider instanceof SmartStateDecider<?, ?, ?, ?>(var initial)
-        ? declaration(initial.getClass(), SmartState.class)
-        : declaration(decider.getClass(), Decider.class);
-  }
-
-  private Declaration declaration(Class<?> type, Class<?> target) {
-    return new Declaration(
-        json.constructType(type).findTypeParameters(target), DeclaredTypes.unknown(type, target));
-  }
-
-  private <X> Codec<X> codec(String what, Declaration declared, int position) {
-    JavaType type = declared.types()[position];
-    if (declared.unknown().contains(position) || type.isJavaLangObject()) {
-      throw new IllegalArgumentException(
-          "cannot tell the type of the "
-              + what
-              + ": name it where the class is declared, or fill it in with a subclass, as in"
-              + " new Rules<Order>() {}");
-    }
-    SealedTypes.requireDistinctNames(type.getRawClass());
-    return new JsonCodec<>(json, type);
+        ? json.constructType(initial.getClass()).findTypeParameters(SmartState.class)
+        : json.constructType(decider.getClass()).findTypeParameters(Decider.class);
   }
 }

@@ -46,6 +46,7 @@ public sealed interface Command {
   record RecordNoOrder() implements Command {}
 }
 
+@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
 public sealed interface Event {
   record PurchaseRequested(Item item) implements Event {}
   record PurchaseApproved() implements Event {}
@@ -54,6 +55,7 @@ public sealed interface Event {
   record OrderUnconfirmed() implements Event {}
 }
 
+@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
 public sealed interface Task {
   record AskManager(Item item) implements Task {}
   record OrderItem(Item item) implements Task {}
@@ -64,12 +66,16 @@ public sealed interface Task {
 - An **event** is a fact. It is named in the past tense, and it is kept.
 - A **task** is work in the outside world, such as sending mail or calling another service.
 
+Events and tasks are saved as JSON. The annotation is Jackson's, and has each one saved with the name of
+its record. Commands are not saved, so they do not need it.
+
 ## Write the rules
 
 Each state is a record that knows two things. `decide` says what a command means here. `apply` says
 which state an event leads to.
 
 ```java
+@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
 public sealed interface State extends SmartState<State, Command, Event, Task> {
 
   record New() implements State {

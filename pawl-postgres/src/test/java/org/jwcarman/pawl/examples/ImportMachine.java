@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.examples;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -38,6 +39,7 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
 
   public record Job(String file, int chunks, int atOnce) {}
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface State {
     record Empty() implements State {}
 
@@ -68,6 +70,7 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
     record RecordLostChunk(int chunk) implements Command {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface Event {
     record Started(Job job) implements Event {}
 
@@ -82,6 +85,7 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
     record ImportFinished() implements Event {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface Task {
     record ImportChunk(String file, int chunk) implements Task {}
 

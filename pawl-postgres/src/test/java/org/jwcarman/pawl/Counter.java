@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -35,12 +36,14 @@ class Counter implements Decider<Integer, Command, Event, Task> {
     record Break() implements Command {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   sealed interface Event {
     record Added(int n) implements Event {}
 
     record Reported() implements Event {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   sealed interface Task {
     record Report(int total) implements Task {}
   }

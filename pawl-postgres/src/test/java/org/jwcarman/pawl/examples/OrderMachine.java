@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.examples;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import java.time.Instant;
 import java.util.List;
 import org.jwcarman.pawl.Decision;
@@ -58,6 +59,7 @@ public final class OrderMachine {
 
   public record Order(String id, String sku, int cents) {}
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface State extends SmartState<State, Command, Event, Task> {
 
     record Empty() implements State {
@@ -238,6 +240,7 @@ public final class OrderMachine {
     record RecordFailedUndo(Task step) implements Command {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface Event {
     record OrderPlaced(Order order) implements Event {}
 
@@ -260,6 +263,7 @@ public final class OrderMachine {
     record UndoFailed(Task step) implements Event {}
   }
 
+  @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
   public sealed interface Task {
     record ReserveStock(Order order) implements Task {}
 

@@ -20,6 +20,7 @@ Here the rules live on the states. `State` is the application's own interface, w
 `SmartState`, and each state is a record:
 
 ```java
+@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
 sealed interface State extends SmartState<State, Command, Event, Task> {
 
   record New() implements State {

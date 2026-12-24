@@ -8,13 +8,22 @@ was not written when it started.
 
 ## What is saved
 
-States, events and tasks are saved as JSON. Each member of a sealed type is saved with its simple class
-name, so no annotations are needed.
+States, events and tasks are saved as JSON. A sealed type needs Jackson's annotation, so that
+each value is saved with the name of its class:
+
+```java
+@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
+public sealed interface Event {
+```
+
+`stateMachine` refuses states, events or tasks of a sealed type without it, or with two kinds saved under
+one name. It does not look inside them: annotate a sealed type that is only used in a field as well, or it
+will be saved and never read again.
 
 | Change | Safe? |
 |---|---|
 | move a record to another package | yes |
-| rename a record | no, unless you give it its old name with Jackson's annotations |
+| rename a record | no, unless you give it its old name with `@JsonTypeName` |
 | rename the state machine | no, its name is part of every key |
 | add a new command | yes, commands are not saved |
 
