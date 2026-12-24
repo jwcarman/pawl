@@ -21,7 +21,7 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.Optional;
-import org.jwcarman.pawl.ManualStateMachine;
+import org.jwcarman.pawl.TestableStateMachine;
 
 /** A clock that moves only when told, so a ten-day wait takes no time to test. */
 public final class VirtualTime extends Clock {
@@ -38,7 +38,7 @@ public final class VirtualTime extends Clock {
   }
 
   /** Lets time pass, stopping at each moment something comes due to run it then. */
-  public void elapse(Duration duration, ManualStateMachine<?, ?, ?, ?> machine) {
+  public void elapse(Duration duration, TestableStateMachine<?, ?, ?, ?> machine) {
     Instant end = now.plus(duration);
     machine.runDue();
     for (Optional<Instant> next = machine.nextDue();

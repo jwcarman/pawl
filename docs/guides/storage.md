@@ -6,11 +6,14 @@ description: Pawl's Postgres tables, how it joins your transactions, snapshots, 
 `pawl-postgres` keeps state machines in Postgres, beside your own tables.
 
 ```java
-var pawl = Pawl.on(new PostgresStorage(dataSource, transactionManager));
+var pawl =
+    Pawl.on(
+        new PostgresStorage(dataSource, transactionManager),
+        new JacksonCodecFactory(new JsonMapper()));
 
 var purchases =
     pawl.stateMachine("purchases", new State.New())
-        .performing(new PurchaseTasks(mail, supplier))
+        .taskHandler(new PurchaseTasks(mail, supplier))
         .start();
 ```
 
@@ -72,7 +75,7 @@ fast a state machine is, and never what it does.
 
 ## Compressing and encrypting
 
-States, events and tasks are saved as JSON that anyone with access to the database can read. `transform`
+Saved as JSON, states, events and tasks are text that anyone with access to the database can read. `transform`
 adds something else to do to the bytes, in the order you add them. It takes a `Codec<byte[]>` from
 [Codec](https://jwcarman.org/codec/), which has several to choose from. These two are in `codec-transforms`
 and `codec-crypto`:
@@ -82,7 +85,7 @@ var keys = new JceDataKeyProvider("2026", Map.of("2026", key));
 var encryption = EnvelopeCodec.builder(keys).build();
 
 var pawl =
-    Pawl.on(storage)
+    Pawl.on(storage, codecs)
         .transform(new GzipCodec())
         .transform(encryption);
 ```
@@ -122,8 +125,7 @@ Deploy a new version in two steps. First add it on every server, still `writing`
 
 ## Something other than JSON
 
-Give a state machine its own codecs, and it is saved with those instead. Codec has modules for several formats.
-This one uses [Apache Fory](https://jwcarman.org/codec/guides/fory/), from `codec-fory`:
+State machines are saved with whatever `CodecFactory` you give `Pawl`. Codec has modules for several formats. This one uses [Apache Fory](https://jwcarman.org/codec/guides/fory/), from `codec-fory`:
 
 ```java
 // every record that is saved, or is part of one
@@ -132,14 +134,7 @@ var fory =
         Item.class,
         State.New.class /* … */);
 
-var purchases =
-    pawl.stateMachine("purchases", new State.New())
-        .codecs(
-            fory.create(State.class),
-            fory.create(Event.class),
-            fory.create(Task.class))
-        .performing(new PurchaseTasks(mail, supplier))
-        .start();
+var pawl = Pawl.on(storage, fory);
 ```
 
 !!! danger "Fory: only ever add classes at the end"
@@ -150,24 +145,10 @@ var purchases =
 
 `transform` applies to these just as it does to JSON. As with a transform, choose before anything is saved.
 
-Pawl knows how JSON goes wrong, and refuses to start with types it could not read back. It knows nothing
-of your format. All it can do is write the initial state, read it back, and refuse to start if that
-fails. Test the rest with examples, using `RoundTrip` from `pawl-test`:
+Pawl cannot tell whether a format can read back what it writes, so [test that it can](testing.md#what-is-saved),
+with the same factory you use in production.
 
-```java
-@Test
-void every_task_can_be_read_back() {
-  RoundTrip.check(
-      Task.class,
-      fory.create(Task.class),
-      List.of(new Task.AskManager(CHAIR), new Task.OrderItem(CHAIR)));
-}
-```
-
-It fails if an example comes back different, or if a kind of a sealed type has no example. So it also
-catches the task you add next year.
-
-Your codecs also decide which [changes to your types](changing.md) are safe. The messages of their exceptions are
+Your format also decides which [changes to your types](changing.md) are safe. The messages of its exceptions are
 logged, so they should not quote the data.
 
 ## Another database

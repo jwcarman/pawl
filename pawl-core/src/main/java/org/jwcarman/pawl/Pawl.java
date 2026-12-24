@@ -20,13 +20,14 @@ import java.time.Duration;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
 import java.util.stream.Stream;
 import org.jwcarman.codec.Codec;
+import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.specular.TypeRef;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Durable state machines in the database an application already has. This says where and how they
@@ -39,65 +40,60 @@ public final class Pawl {
   private static final Duration USUAL_POLL_INTERVAL = Duration.ofSeconds(1);
 
   private final Storage storage;
-  private final JsonMapper json;
+  private final CodecFactory codecs;
   private final Optional<Codec<byte[]>> transform;
   private final Clock clock;
   private final RandomGenerator random;
   private final Duration pollInterval;
+  private final boolean testable;
 
   private Pawl(
       Storage storage,
-      JsonMapper json,
+      CodecFactory codecs,
       Optional<Codec<byte[]>> transform,
       Clock clock,
       RandomGenerator random,
-      Duration pollInterval) {
+      Duration pollInterval,
+      boolean testable) {
     this.storage = Objects.requireNonNull(storage, "storage must not be null");
-    this.json = json;
+    this.codecs = Objects.requireNonNull(codecs, "codecs must not be null");
     this.transform = transform;
     this.clock = Objects.requireNonNull(clock, "clock must not be null");
     this.random = Objects.requireNonNull(random, "random must not be null");
     this.pollInterval = pollInterval;
+    this.testable = testable;
   }
 
   /**
+   * As JSON, a sealed type needs Jackson's {@code JsonTypeInfo}, or nothing would say which of its
+   * kinds was saved. {@code JsonTypeInfo.Id.SIMPLE_NAME} is a good choice: a class saved under its
+   * simple name can be moved, though not renamed.
+   *
    * @param storage where to keep them, such as {@code PostgresStorage} from {@code pawl-postgres}
+   * @param codecs how to save states, events and tasks, such as {@code JacksonCodecFactory} from
+   *     {@code codec-jackson}. What was saved with one may not be readable with another, so settle
+   *     this first, and test with the same one. Its codecs must be safe to share between threads,
+   *     and the messages of their exceptions may be logged, so should not quote the data.
    */
-  public static Pawl on(Storage storage) {
+  public static Pawl on(Storage storage, CodecFactory codecs) {
     return new Pawl(
         storage,
-        JsonMapper.builder().build(),
+        codecs,
         Optional.empty(),
         Clock.systemUTC(),
         () -> ThreadLocalRandom.current().nextLong(),
-        USUAL_POLL_INTERVAL);
+        USUAL_POLL_INTERVAL,
+        false);
   }
 
   /** What time it is. The clocks of servers sharing a database should agree. */
   public Pawl clock(Clock time) {
-    return new Pawl(storage, json, transform, time, random, pollInterval);
+    return new Pawl(storage, codecs, transform, time, random, pollInterval, testable);
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
   public Pawl random(RandomGenerator source) {
-    return new Pawl(storage, json, transform, clock, source, pollInterval);
-  }
-
-  /**
-   * How states, events and tasks are written as JSON. A sealed type needs Jackson's {@code
-   * JsonTypeInfo}, or nothing would say which of its kinds was saved. {@code
-   * JsonTypeInfo.Id.SIMPLE_NAME} is a good choice: a class saved under its simple name can be
-   * moved, though not renamed. A state machine that is not to be saved as JSON has {@link
-   * StateMachineBuilder#codecs} instead.
-   */
-  public Pawl json(JsonMapper mapper) {
-    return new Pawl(
-        storage,
-        Objects.requireNonNull(mapper, "mapper must not be null"),
-        transform,
-        clock,
-        random,
-        pollInterval);
+    return new Pawl(storage, codecs, transform, clock, source, pollInterval, testable);
   }
 
   /**
@@ -117,11 +113,12 @@ public final class Pawl {
     Objects.requireNonNull(next, "next must not be null");
     return new Pawl(
         storage,
-        json,
+        codecs,
         Optional.of(transform.map(before -> before.andThen(next)).orElse(next)),
         clock,
         random,
-        pollInterval);
+        pollInterval,
+        testable);
   }
 
   /**
@@ -132,7 +129,16 @@ public final class Pawl {
     if (interval.toMillis() < 1) {
       throw new IllegalArgumentException("the interval must be at least a millisecond");
     }
-    return new Pawl(storage, json, transform, clock, random, interval);
+    return new Pawl(storage, codecs, transform, clock, random, interval, testable);
+  }
+
+  /**
+   * For test tools, such as {@code PawlFixture} from {@code pawl-test}. What is started from this
+   * is a {@link TestableStateMachine}: it performs nothing until told to, and fails if anything it
+   * saves cannot be read back.
+   */
+  public Pawl testable() {
+    return new Pawl(storage, codecs, transform, clock, random, pollInterval, true);
   }
 
   /**
@@ -140,6 +146,7 @@ public final class Pawl {
    *
    * @param name kept with everything saved, so it must not change
    * @param initial where every instance starts
+   * @throws IllegalArgumentException if a type it saves could be anything
    */
   public <S extends SmartState<S, C, E, T>, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
       String name, S initial) {
@@ -150,20 +157,58 @@ public final class Pawl {
    * A state machine whose rules are all in one place.
    *
    * @param name kept with everything saved, so it must not change
+   * @throws IllegalArgumentException if a type it saves could be anything
    */
   public <S, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
       String name, Decider<S, C, E, T> decider) {
     Ids.requireValid("a state machine's name", name);
+    IntFunction<Optional<TypeRef<?>>> declared = declaration(decider);
+    Instances.Codecs<S, E, T> saving =
+        new Instances.Codecs<>(
+            codec("states", declared.apply(0)),
+            codec("events", declared.apply(2)),
+            codec("tasks", declared.apply(3)));
     return new StateMachineBuilder<>(
-        name, decider, storage, () -> asJson(decider), transform, clock, random, pollInterval);
+        name,
+        decider,
+        storage.open(name),
+        saving,
+        clock,
+        random,
+        Optional.of(pollInterval).filter(_ -> !testable));
   }
 
-  private <S, E, T> Instances.Codecs<S, E, T> asJson(Decider<S, ?, E, T> decider) {
-    IntFunction<Optional<TypeRef<?>>> declared = declaration(decider);
-    return new Instances.Codecs<>(
-        JsonCodec.saving("states", json, declared.apply(0)),
-        JsonCodec.saving("events", json, declared.apply(2)),
-        JsonCodec.saving("tasks", json, declared.apply(3)));
+  /**
+   * @param what its values are, for the message
+   * @param <X> what the decider says it is, which reflection finds and the compiler cannot
+   */
+  private <X> Codec<X> codec(String what, Optional<TypeRef<?>> declared) {
+    TypeRef<X> type =
+        declared
+            .filter(found -> !isVague(found))
+            .orElseThrow(() ->
+                new IllegalArgumentException(
+                    "cannot tell the type of the "
+                        + what
+                        + ": name it where the class is declared, or fill it in with a subclass, as in"
+                        + " new Rules<Order>() {}"))
+            .coerced();
+    Codec<X> written = codecs.create(type);
+    Codec<X> transformed = transform.map(written::andThen).orElse(written);
+    return testable ? new CheckedCodec<>(what, transformed) : transformed;
+  }
+
+  /** Whether any part of it could be anything at all, so nobody could say how to read it back. */
+  private static boolean isVague(TypeRef<?> type) {
+    return type.type() == Object.class
+        || type.isRaw()
+        || type.isTypeVariable()
+        || Stream.of(
+                type.componentType().stream(),
+                type.typeArguments().stream(),
+                type.upperBounds().stream())
+            .flatMap(Function.identity())
+            .anyMatch(Pawl::isVague);
   }
 
   /** The types a decider works in, by position, from where the application wrote them down. */

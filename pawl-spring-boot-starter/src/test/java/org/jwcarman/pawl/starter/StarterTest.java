@@ -91,7 +91,7 @@ class StarterTest {
   static class Application {
     @Bean
     StateMachine<Parcel, Parcel, Parcel> parcels(Pawl pawl) {
-      return pawl.stateMachine("parcels", new Parcels()).performing(new Courier()).start();
+      return pawl.stateMachine("parcels", new Parcels()).taskHandler(new Courier()).start();
     }
   }
 

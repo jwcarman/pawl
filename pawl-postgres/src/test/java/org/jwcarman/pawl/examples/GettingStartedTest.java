@@ -24,6 +24,7 @@ import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.Pawl;
@@ -38,6 +39,7 @@ import org.jwcarman.pawl.examples.OrderMachine.State;
 import org.jwcarman.pawl.examples.OrderMachine.Task;
 import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Everything an application writes, and nothing a test would add. */
 @Timeout(30)
@@ -70,10 +72,13 @@ class GettingStartedTest {
   @Test
   void an_order_ships_in_the_background() throws Exception {
     var dataSource = Backing.dataSource();
-    var pawl = Pawl.on(new PostgresStorage(dataSource, new JdbcTransactionManager(dataSource)));
+    var pawl =
+        Pawl.on(
+            new PostgresStorage(dataSource, new JdbcTransactionManager(dataSource)),
+            new JacksonCodecFactory(new JsonMapper()));
     try (var orders =
         pawl.stateMachine("orders-" + UUID.randomUUID(), new State.Empty())
-            .performing(new Obliging())
+            .taskHandler(new Obliging())
             .start()) {
       Order order = new Order("o-1", "lamp", 4200);
       assertThat(orders.tell("o-1", new Command.PlaceOrder(order))).isEqualTo(Receipt.ACCEPTED);

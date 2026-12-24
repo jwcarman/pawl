@@ -47,7 +47,7 @@ class SavedStateTest {
       return shelf
           .servers(Clock.systemUTC(), rules)
           .get()
-          .performing(new Counter.Reporter(context -> {}))
+          .taskHandler(new Counter.Reporter(context -> {}))
           .snapshots(snapshots)
           .engine();
     }

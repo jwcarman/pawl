@@ -34,6 +34,6 @@ public class PurchaseApplication {
   /** The starter supplies the {@code Pawl}, on this application's own database. */
   @Bean
   StateMachine<State, Command, Event> purchases(Pawl pawl, PurchaseTasks tasks) {
-    return pawl.stateMachine("purchases", new State.New()).performing(tasks).start();
+    return pawl.stateMachine("purchases", new State.New()).taskHandler(tasks).start();
   }
 }

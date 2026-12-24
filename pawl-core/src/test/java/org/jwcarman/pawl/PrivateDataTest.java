@@ -16,7 +16,6 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import ch.qos.logback.classic.Logger;
@@ -38,6 +37,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.jwcarman.codec.CodecException;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.Notebook.Jobs;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.json.JsonMapper;
@@ -50,7 +50,7 @@ class PrivateDataTest {
   private final Shelf shelf = new Shelf();
   private final Jobs jobs = new Jobs(TaskPolicy.once(), (job, context) -> TaskOutcome.tell("done"));
   private final StateMachineBuilder<Notebook, String, String, Notebook.Job> notebooks =
-      Notebook.servers(shelf, Clock.systemUTC()).get().performing(jobs);
+      Notebook.servers(shelf, Clock.systemUTC()).get().taskHandler(jobs);
   private final Logger logger = (Logger) LoggerFactory.getLogger("org.jwcarman.pawl");
   private final ListAppender<ILoggingEvent> logged = new ListAppender<>();
 
@@ -76,48 +76,29 @@ class PrivateDataTest {
         .toList();
   }
 
-  private void assertSaidWhereAndNotWhat() {
+  private void assertSaidSoAndNotWhat() {
     assertThat(lines())
         .isNotEmpty()
-        .allSatisfy(
-            line -> assertThat(line).contains("line 1, column").doesNotContain(Shelf.RUBBISH));
+        .allSatisfy(line ->
+            assertThat(line).contains("Unable to decode JSON").doesNotContain(Shelf.RUBBISH));
   }
 
   @Test
   void an_unreadable_task_is_not_quoted() {
-    var machine = notebooks.manual();
+    var machine = notebooks.engine();
     machine.tell("a", "do charge");
     shelf.spoilTasks();
     machine.runDue();
-    assertSaidWhereAndNotWhat();
+    assertSaidSoAndNotWhat();
   }
 
   @Test
   void an_unreadable_state_is_not_quoted() {
-    var machine = notebooks.manual();
+    var machine = notebooks.engine();
     machine.tell("a", "hello");
     shelf.spoilStates();
     assertThat(machine.state("a").notes()).containsExactly("hello");
-    assertSaidWhereAndNotWhat();
-  }
-
-  /** One that Jackson cannot write, and says so with the value. */
-  private record Awkward(String secret) {
-    public String getCard() {
-      throw new IllegalStateException(secret);
-    }
-  }
-
-  @Test
-  void something_that_cannot_be_written_is_not_quoted() {
-    var mapper = JsonMapper.builder().build();
-    var codec = new JsonCodec<Awkward>(mapper, mapper.constructType(Awkward.class));
-    var awkward = new Awkward(Shelf.RUBBISH);
-    assertThatThrownBy(() -> codec.encode(awkward))
-        .isInstanceOf(CodecException.class)
-        .hasMessageStartingWith("could not write a ")
-        .message()
-        .doesNotContain(Shelf.RUBBISH);
+    assertSaidSoAndNotWhat();
   }
 
   @Test
@@ -128,14 +109,13 @@ class PrivateDataTest {
     try (var _ = Worker.start(engine, Duration.ofHours(1), 1)) {
       await().until(() -> !lines().isEmpty());
     }
-    assertSaidWhereAndNotWhat();
+    assertSaidSoAndNotWhat();
   }
 
   @Test
   void nor_when_the_applications_own_code_could_not_read_something() {
     var time = new VirtualTime(Instant.EPOCH);
-    var strings =
-        new JsonCodec<String>(new JsonMapper(), new JsonMapper().constructType(String.class));
+    var strings = new JacksonCodecFactory(new JsonMapper()).create(String.class);
     var reading =
         new TaskHandler<Notebook.Job, String>() {
           @Override
@@ -154,22 +134,21 @@ class PrivateDataTest {
             return Optional.of(strings.decode(Shelf.RUBBISH.getBytes(StandardCharsets.UTF_8)));
           }
         };
-    var engine = Notebook.servers(shelf, time).get().performing(reading).engine();
+    var engine = Notebook.servers(shelf, time).get().taskHandler(reading).engine();
     engine.tell("a", "do charge");
     time.advance(Duration.ofDays(7));
     try (var _ = Worker.start(engine, Duration.ofHours(1), 1)) {
       await().until(() -> !lines().isEmpty());
     }
     assertThat(lines()).singleElement().asString().contains("could not deal with task");
-    assertSaidWhereAndNotWhat();
+    assertSaidSoAndNotWhat();
   }
 
   /** As when a task's code talks to another state machine, whose data it cannot read. */
   @ParameterizedTest
   @ValueSource(booleans = {true, false})
   void nor_when_an_attempt_failed_because_of_it(boolean wrapped) {
-    var strings =
-        new JsonCodec<String>(new JsonMapper(), new JsonMapper().constructType(String.class));
+    var strings = new JacksonCodecFactory(new JsonMapper()).create(String.class);
     var reading =
         new Jobs(
             TaskPolicy.retrying(2).backoff(Backoff.fixed(Duration.ofMillis(1))),
@@ -182,13 +161,13 @@ class PrivateDataTest {
               }
             });
     var time = new VirtualTime(Instant.EPOCH);
-    var machine = Notebook.servers(shelf, time).get().performing(reading).manual();
+    var machine = Notebook.servers(shelf, time).get().taskHandler(reading).engine();
     machine.tell("a", "do charge");
     time.elapse(Duration.ofSeconds(1), machine);
     assertThat(lines())
         .satisfiesExactly(
             line -> assertThat(line).contains("trying again", "PrivateDataTest"),
             line -> assertThat(line).contains("abandoned", "PrivateDataTest"));
-    assertSaidWhereAndNotWhat();
+    assertSaidSoAndNotWhat();
   }
 }

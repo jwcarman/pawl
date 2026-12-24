@@ -28,15 +28,17 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
-import org.jwcarman.pawl.ManualStateMachine;
 import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TestableStateMachine;
+import tools.jackson.databind.json.JsonMapper;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class VirtualTimeTest {
@@ -84,12 +86,14 @@ class VirtualTimeTest {
     }
   }
 
-  private final ManualStateMachine<Integer, String, String, Ring> alarms =
-      Pawl.on(new MemoryStorage())
-          .clock(time)
-          .stateMachine("alarms", new Alarm())
-          .performing(new Bell())
-          .manual();
+  private final TestableStateMachine<Integer, String, String, ?> alarms =
+      TestableStateMachine.of(
+          Pawl.on(new MemoryStorage(), new JacksonCodecFactory(new JsonMapper()))
+              .testable()
+              .clock(time)
+              .stateMachine("alarms", new Alarm())
+              .taskHandler(new Bell())
+              .start());
 
   @Test
   void stops_at_each_moment_something_comes_due() {

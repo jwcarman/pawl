@@ -20,11 +20,14 @@ import java.time.Clock;
 import java.util.UUID;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
+import org.jwcarman.codec.CodecFactory;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.mimeo.Mimeo;
 import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.test.MemoryStorage;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import tools.jackson.databind.json.JsonMapper;
 
 /** The storage every example must behave the same on. */
 public enum Backing {
@@ -41,6 +44,8 @@ public enum Backing {
     }
   };
 
+  private static final CodecFactory JSON = new JacksonCodecFactory(JsonMapper.builder().build());
+
   private static HikariDataSource database;
 
   abstract Storage storage();
@@ -50,7 +55,7 @@ public enum Backing {
       Clock clock, Decider<S, C, E, T> decider) {
     // A name of its own, so tests sharing the database cannot see each other.
     String name = "test-" + UUID.randomUUID();
-    Pawl pawl = Pawl.on(storage()).clock(clock);
+    Pawl pawl = Pawl.on(storage(), JSON).clock(clock);
     return () -> pawl.stateMachine(name, decider);
   }
 
@@ -59,12 +64,18 @@ public enum Backing {
     return servers(clock, Decider.startingAt(initial));
   }
 
+  /** One that performs nothing until told to, for the examples. */
+  public static <S, C, E, T> TestableStateMachine<S, C, E, T> testable(
+      StateMachineBuilder<S, C, E, T> builder) {
+    return builder.engine();
+  }
+
   public static Storage postgres() {
     return new PostgresStorage(dataSource(), new JdbcTransactionManager(dataSource()));
   }
 
   static Pawl pawl() {
-    return Pawl.on(postgres());
+    return Pawl.on(postgres(), JSON);
   }
 
   /** Uses a database that is already running, as a second process must. */

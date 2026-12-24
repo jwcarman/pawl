@@ -29,6 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
+import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.UnsupportedFormatException;
 import org.jwcarman.pawl.OpenTask.Content;
@@ -42,7 +43,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Owns no threads. Several threads or processes may call {@link #runDue} over one store.
  */
-final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
+final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E, T> {
 
   static final int PAGE = 100;
 
@@ -129,6 +130,39 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
     return instances.load(instanceId).tasks().values().stream()
         .flatMap(open -> open.task().stream())
         .toList();
+  }
+
+  @Override
+  public Map<String, T> awaitingReply(String instanceId) {
+    Map<String, T> waiting = new LinkedHashMap<>();
+    for (OpenTask<T> open : instances.load(instanceId).tasks().values()) {
+      if (open.progress().status() == Status.AWAITING_REPLY) {
+        open.task().ifPresent(task -> waiting.put(open.id().toString(), task));
+      }
+    }
+    return waiting;
+  }
+
+  @Override
+  public void record(String instanceId, List<? extends E> events) {
+    Ids.requireValid("an instance's id", instanceId);
+    atomically(instanceId, draft -> draft.happen(draft.latest(), events));
+  }
+
+  @Override
+  public void verify(String instanceId) {
+    Codec<S> states = new CheckedCodec<>("states", instances.codecs().states());
+    S replayed = decider.initial();
+    states.encode(replayed);
+    for (Recorded<E> recorded : history(instanceId)) {
+      replayed = decider.apply(replayed, recorded.event());
+      states.encode(replayed);
+    }
+    S state = state(instanceId);
+    if (!replayed.equals(state)) {
+      throw new AssertionError(
+          "applying the events again leads to " + replayed + ", but the state is " + state);
+    }
   }
 
   @Override
@@ -334,24 +368,33 @@ final class Engine<S, C, E, T> implements ManualStateMachine<S, C, E, T> {
       return new Snapshot<>(before.instanceId(), before.events() + happened.size(), saved, tasks);
     }
 
+    S latest() {
+      return current == null ? stateOf(before) : current;
+    }
+
+    /** Applied before writing: an event the state cannot take fails this, not every later read. */
+    Receipt happen(S latest, List<? extends E> several) {
+      S state = latest;
+      for (E event : several) {
+        state = decider.apply(state, event);
+        happened.add(new Recorded<>(now, event));
+      }
+      current = state;
+      int events = before.events() + happened.size();
+      if (snapshots.save(state, events - saved.map(Snapshot.Saved::events).orElse(0))) {
+        saved = Optional.of(new Snapshot.Saved<>(state, events));
+      }
+      return Receipt.ACCEPTED;
+    }
+
     Receipt step(C command) {
-      S latest = current == null ? stateOf(before) : current;
+      S latest = latest();
       Decision<E, T> decision = decider.decide(latest, command, now);
       if (decision.ignored()) {
         current = latest;
         return Receipt.IGNORED;
       }
-      // Applied before writing: an event the state cannot take fails this step, not every later
-      // read.
-      for (E event : decision.events()) {
-        latest = decider.apply(latest, event);
-        happened.add(new Recorded<>(now, event));
-      }
-      current = latest;
-      int events = before.events() + happened.size();
-      if (snapshots.save(latest, events - saved.map(Snapshot.Saved::events).orElse(0))) {
-        saved = Optional.of(new Snapshot.Saved<>(latest, events));
-      }
+      happen(latest, decision.events());
       for (T cancelled : decision.cancelled()) {
         tasks
             .values()

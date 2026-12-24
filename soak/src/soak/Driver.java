@@ -33,10 +33,10 @@ import java.util.concurrent.Future;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.LockSupport;
-import org.jwcarman.pawl.ManualStateMachine;
 import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.TestableStateMachine;
 import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
@@ -84,7 +84,7 @@ final class Driver {
   private final Ledger ledger;
   private final JdbcClient jdbc;
   private final TransactionTemplate transactions;
-  private final ManualStateMachine<Errand, Command, Event, Task> machine;
+  private final TestableStateMachine<Errand, Command, Event, ?> machine;
   private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
   private final Map<String, Watched> open = new ConcurrentHashMap<>();
   private final ConcurrentLinkedQueue<Long> lateness = new ConcurrentLinkedQueue<>();
@@ -103,8 +103,8 @@ final class Driver {
     this.jdbc = JdbcClient.create(pool);
     var manager = new JdbcTransactionManager(pool);
     this.transactions = new TransactionTemplate(manager);
-    var pawl = Pawl.on(new PostgresStorage(pool, manager));
-    this.machine = Worker.builder(pawl, new Worker(ledger, "driver"), 1).manual();
+    var pawl = Pawl.on(new PostgresStorage(pool, manager), Worker.JSON).testable();
+    this.machine = TestableStateMachine.of(Worker.builder(pawl, new Worker(ledger, "driver"), 1).start());
   }
 
   public static void main(String[] args) throws Exception {
@@ -362,7 +362,7 @@ final class Driver {
   private void look(Watched watched) {
     try {
       Errand errand = machine.state(watched.id);
-      List<Task> tasks = machine.openTasks(watched.id);
+      List<?> tasks = machine.openTasks(watched.id);
       boolean never = errand.kind() == null && !watched.startAccepted;
       if (watched.quietSince == null) {
         if ((errand.over() || never) && tasks.isEmpty()) {

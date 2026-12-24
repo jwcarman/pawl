@@ -3,49 +3,55 @@ description: Test the rules as plain functions, and whole processes without a da
 ---
 # Testing
 
-## The rules alone
+`PawlFixture`, from `pawl-test`, tests a state machine the way you would describe it: given what has
+happened, when something else does, then this should come of it. It needs no database, and no waiting.
 
-They are functions, so call them:
+## The rules
+
+Give it the codecs your application [saves with](#what-is-saved), and the state every instance starts in:
 
 ```java
+private final PawlFixture<State, Command, Event> purchases =
+    PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
+        .of(new State.New());
+
 @Test
 void approving_orders_the_item() {
-  var chair = new Item("chair", "mo@example.com", 240_00);
-
-  var decision =
-      new State.Waiting(chair).decide(new Command.Approve(), Instant.now());
-
-  assertThat(decision.events())
-      .containsExactly(new Event.PurchaseApproved());
-  assertThat(decision.tasks()).extracting(planned -> planned.task())
-      .containsExactly(new Task.OrderItem(chair));
+  purchases
+      .given()
+          .event(new Event.PurchaseRequested(CHAIR))
+      .when()
+          .command(new Command.Approve())
+      .then()
+          .events(new Event.PurchaseApproved())
+          .tasks(new Task.OrderItem(CHAIR));
 }
 ```
 
+Nothing performs the tasks here, so there is nothing to fake. If your rules are in a `Decider`, give it that
+instead.
+
 ## The whole process
 
-`pawl-test` has storage that lives in memory and a clock that moves only when told. End the builder with
-`manual()` rather than `start()`, and nothing is performed until the test says so.
+To test what performs the tasks as well, give it what your application does to start the state machine. It
+passes you a `Pawl` that keeps everything in memory and has a clock of its own:
 
 ```java
 class PurchaseTest {
 
   private static final Item CHAIR = new Item("chair", "mo@example.com", 240_00);
 
-  private final VirtualTime time =
-      new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
-  private final List<String> links = new ArrayList<>();
   private int supplierFailures;
 
-  private final ManualStateMachine<State, Command, Event, Task> purchases =
-      Pawl.on(new MemoryStorage())
-          .clock(time)
-          .stateMachine("purchases", new State.New())
-          .performing(
-              new PurchaseTasks(
-                  (manager, item, purchaseId, taskId) -> links.add(taskId),
-                  (item, idempotencyKey) -> order()))
-          .manual();
+  private final PawlFixture<State, Command, Event> purchases =
+      PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
+          .running(pawl ->
+              pawl.stateMachine("purchases", new State.New())
+                  .taskHandler(
+                      new PurchaseTasks(
+                          (manager, item, purchaseId, taskId) -> {},
+                          (item, idempotencyKey) -> order()))
+                  .start());
 
   private String order() throws IOException {
     if (supplierFailures-- > 0) {
@@ -56,49 +62,91 @@ class PurchaseTest {
 
   @Test
   void an_approved_purchase_is_ordered() {
-    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
-    purchases.runDue();
-
-    time.elapse(Duration.ofDays(3), purchases);
-    purchases.reply("p-1", links.getFirst(), new Command.Approve());
-    purchases.runDue();
-
-    assertThat(purchases.state("p-1"))
-        .isEqualTo(new State.Ordered(CHAIR, "C-1"));
+    purchases
+        .given()
+            .command(new Command.RequestPurchase(CHAIR))
+            .timePasses(Duration.ofDays(3))
+            .reply(new Command.Approve())
+        .when()
+            .timePasses(Duration.ZERO)
+        .then()
+            .state(new State.Ordered(CHAIR, "C-1"));
   }
 
   @Test
   void a_purchase_nobody_answers_is_denied() {
-    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
-    time.elapse(Duration.ofDays(10), purchases);
-
-    assertThat(purchases.state("p-1"))
-        .isEqualTo(new State.Denied(CHAIR, "nobody answered"));
+    purchases
+        .given().command(new Command.RequestPurchase(CHAIR))
+        .when().timePasses(Duration.ofDays(10))
+        .then().state(new State.Denied(CHAIR, "nobody answered"));
   }
 
   @Test
   void an_order_is_retried() {
     supplierFailures = 2;
-    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
-    purchases.runDue();
-    purchases.reply("p-1", links.getFirst(), new Command.Approve());
-    time.elapse(Duration.ofMinutes(1), purchases);
-
-    assertThat(purchases.state("p-1"))
-        .isEqualTo(new State.Ordered(CHAIR, "C-1"));
+    purchases
+        .given()
+            .command(new Command.RequestPurchase(CHAIR))
+            .timePasses(Duration.ZERO)
+            .reply(new Command.Approve())
+        .when()
+            .timePasses(Duration.ofMinutes(1))
+        .then()
+            .state(new State.Ordered(CHAIR, "C-1"));
   }
 }
 ```
 
-| | |
+In a Spring application that can be the very method that makes your bean:
+`running(pawl -> configuration.purchases(pawl, mail, supplier))`.
+
+Tasks are performed only while time passes, each at the moment it comes due. `timePasses(Duration.ZERO)`
+performs just those that are due already.
+
+| After `given()` | |
 |---|---|
-| `purchases.runDue()` | performs everything due now, and whatever that leads to, on this thread |
-| `purchases.nextDue()` | the next moment something is due |
-| `purchases.openTasks(id)` | the tasks that are queued, running or waiting for a reply |
-| `time.elapse(duration, purchases)` | lets time pass, stopping to perform each task as it comes due |
-| `time.advance(duration)` | lets time pass with every server down |
+| `event(event)` | this event has happened. It leaves no tasks, because only a command asks for them |
+| `command(command)` | it was told this |
+| `timePasses(duration)` | this much time has passed |
+| `reply(command)` | the task waiting for a reply was given this one |
 
-To test a restart, build a second state machine with the same name over the same storage and carry on.
+| After `when()` | |
+|---|---|
+| `command(command)` | it is told this |
+| `timePasses(duration)` | this much time passes |
+| `reply(command)` | the task waiting for a reply is given this one |
+| `reply(task, command)` | the same, when several are waiting |
 
-`MemoryStorage` is only for tests. It loses everything when the process ends, no other server can see
-it, and it takes no part in your transactions. Test those against the real database.
+| After `then()` | |
+|---|---|
+| `events(…)` | exactly these events happened, in this order |
+| `ignored()` | nothing happened |
+| `tasks(…)` | exactly these tasks are not over: due, running later, or waiting for a reply |
+| `state(state)` | it ended up in this state |
+| `and()` | carry on from here, with more to be given |
+
+Each `given()` starts again from nothing, on 5 January 2026. If your rules care what day it is, use
+`given(instant)`.
+
+## What is saved
+
+Every test also checks, without being asked, that
+
+- each event, state and task can be read back once saved, and is the same;
+- applying the events again leads to the same state;
+- every state on the way there can be saved, whenever your [snapshots](storage.md#snapshots) are taken.
+
+These mistakes can otherwise stay hidden for a long time. A step only reads the events since the last
+snapshot, so nobody may read the older ones until the day you
+[raise the revision](changing.md#changing-the-rules). By then it is too late to save them properly.
+
+Values are compared with `equals`, which records have, though one holding an array needs its own. Only what a
+test makes happen is checked, so have a test for every kind of event and task.
+
+So give `with` the same `CodecFactory` your application gives `Pawl`, or it will check the wrong thing. In a
+Spring test, that is the `CodecFactory` bean.
+
+## What it cannot do
+
+It keeps everything in memory, which takes no part in your transactions, and no other server can see it.
+Test those against the real database.

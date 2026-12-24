@@ -98,7 +98,7 @@ class BrokenCodeTest {
   private final Shelf shelf = new Shelf();
 
   private Engine<Notebook, String, String, Job> notebooks(Clock clock, Breaking handler) {
-    return Notebook.servers(shelf, clock).get().performing(handler).engine();
+    return Notebook.servers(shelf, clock).get().taskHandler(handler).engine();
   }
 
   @ParameterizedTest

@@ -23,8 +23,9 @@ Nothing has been released yet. This is what the first release would hold.
   transactions. It is made of three tables, created by a Liquibase changelog in the jar.
 - **Compression and encryption** of saved states, events and tasks, by giving `Pawl.transform` a
   `Codec<byte[]>` from [Codec](https://github.com/jwcarman/codec).
-- **Formats other than JSON**, by giving a state machine codecs of its own. Pawl checks at startup that the
-  initial state can be read back, and `RoundTrip` in `pawl-test` checks examples of everything else.
+- **Any format**: states, events and tasks are saved with the `CodecFactory` you give `Pawl`.
+- **`PawlFixture`**, in `pawl-test`: given, when, then for state machines, with no database and no waiting. It
+  also checks that every event, state and task can be read back, and that replay leads to the same state.
 - **`pawl-spring-boot-starter`** gives a Spring Boot application a `Pawl` on its own database.
 - **`pawl-test`** has an in-memory store, a clock that moves when told to, and a contract test for new
   stores.
@@ -34,6 +35,6 @@ Nothing has been released yet. This is what the first release would hold.
 ### Requirements
 
 - Java 25, and Postgres to keep state machines in.
-- Sealed types that are saved need Jackson's `@JsonTypeInfo`. Pawl refuses to start without it.
+- Sealed types that are saved as JSON need Jackson's `@JsonTypeInfo`.
 
 [Unreleased]: https://github.com/jwcarman/pawl/commits/main

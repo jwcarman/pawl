@@ -45,6 +45,10 @@
             <optional>true</optional>
         </dependency>
         <dependency>
+            <groupId>org.jwcarman.codec</groupId>
+            <artifactId>codec-core</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot</artifactId>
         </dependency>
@@ -97,6 +101,21 @@
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jwcarman.codec</groupId>
+            <artifactId>codec-jackson</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jwcarman</groupId>
+            <artifactId>specular</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jwcarman.codec</groupId>
+            <artifactId>codec-autoconfigure</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

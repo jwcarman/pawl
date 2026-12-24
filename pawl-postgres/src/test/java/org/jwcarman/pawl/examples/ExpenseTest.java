@@ -35,13 +35,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
-import org.jwcarman.pawl.ManualStateMachine;
 import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.StateMachineBuilder;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TestableStateMachine;
 import org.jwcarman.pawl.examples.ExpenseMachine.Claim;
 import org.jwcarman.pawl.examples.ExpenseMachine.Command;
 import org.jwcarman.pawl.examples.ExpenseMachine.Event;
@@ -67,13 +67,13 @@ class ExpenseTest {
     return backing.servers(time, new ExpenseMachine());
   }
 
-  private ManualStateMachine<State, Command, Event, Task> expenses(Backing backing) {
+  private TestableStateMachine<State, Command, Event, Task> expenses(Backing backing) {
     return restarted(servers(backing));
   }
 
-  private ManualStateMachine<State, Command, Event, Task> restarted(
+  private TestableStateMachine<State, Command, Event, Task> restarted(
       Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
-    return servers.get().performing(new ExpenseTasks()).manual();
+    return Backing.testable(servers.get().taskHandler(new ExpenseTasks()));
   }
 
   private final class ExpenseTasks implements TaskHandler<Task, Command> {
@@ -133,6 +133,7 @@ class ExpenseTest {
     expenses.tell("e-1", new Command.SubmitClaim(LUNCH));
     expenses.runDue();
     assertEquals(new State.Paid(LUNCH), expenses.state("e-1"));
+    expenses.verify("e-1");
     assertTrue(links.isEmpty());
   }
 
@@ -154,6 +155,7 @@ class ExpenseTest {
         "clicked twice");
     time.elapse(Duration.ofDays(30), restarted);
     assertEquals(new State.Paid(FLIGHT), restarted.state("e-1"));
+    restarted.verify("e-1");
     assertEquals(List.of("flight"), paid);
     assertEquals(List.of("mo"), reminded, "nobody is chased about a settled claim");
     assertEquals(List.of(), restarted.openTasks("e-1"));
@@ -167,12 +169,14 @@ class ExpenseTest {
     time.elapse(Duration.ofDays(6), expenses);
     assertEquals(List.of("mo", "mo"), reminded);
     assertEquals(new State.Waiting(FLIGHT, 1, 0), expenses.state("e-1"));
+    expenses.verify("e-1");
     assertEquals(
         Receipt.IGNORED, expenses.reply("e-1", links.get("mo"), new Command.Approve("mo")));
     assertEquals(
         Receipt.ACCEPTED,
         expenses.reply("e-1", links.get("di"), new Command.Deny("di", "take the train")));
     assertEquals(new State.Rejected(FLIGHT, "di", "take the train"), expenses.state("e-1"));
+    expenses.verify("e-1");
     assertEquals(List.of(), expenses.openTasks("e-1"));
   }
 
@@ -183,6 +187,7 @@ class ExpenseTest {
     expenses.tell("e-1", new Command.SubmitClaim(FLIGHT));
     time.elapse(Duration.ofDays(100), expenses);
     assertEquals(new State.Unanswered(FLIGHT), expenses.state("e-1"));
+    expenses.verify("e-1");
     assertEquals(List.of(), expenses.openTasks("e-1"));
   }
 }

@@ -20,11 +20,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.jwcarman.codec.Codec;
+import org.jwcarman.codec.CodecFactory;
+import org.jwcarman.codec.autoconfigure.JacksonCodecAutoConfiguration;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
@@ -38,6 +44,9 @@ import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.test.MemoryStorage;
 import org.jwcarman.pawl.test.VirtualTime;
+import org.jwcarman.specular.TypeRef;
+import org.springframework.beans.factory.NoSuchBeanDefinitionException;
+import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
@@ -55,7 +64,9 @@ class PawlAutoConfigurationTest {
 
   private final ApplicationContextRunner application =
       new ApplicationContextRunner()
-          .withConfiguration(AutoConfigurations.of(PawlAutoConfiguration.class));
+          .withConfiguration(
+              AutoConfigurations.of(
+                  PawlAutoConfiguration.class, JacksonCodecAutoConfiguration.class));
 
   // Never connected to: nothing here asks it for anything.
   private final DataSource database = new DriverManagerDataSource("jdbc:postgresql://nowhere/db");
@@ -131,7 +142,7 @@ class PawlAutoConfigurationTest {
 
   @Test
   void a_pawl_of_its_own_is_used_instead() {
-    Pawl own = Pawl.on(new MemoryStorage());
+    Pawl own = Pawl.on(new MemoryStorage(), marking(new ArrayList<>()));
     withDatabase
         .withBean(Pawl.class, () -> own)
         .run(context -> assertThat(context.getBean(Pawl.class)).isSameAs(own));
@@ -150,8 +161,8 @@ class PawlAutoConfigurationTest {
   static class OwnPawl {
 
     @Bean
-    Pawl pawl(Storage storage) {
-      return Pawl.on(storage);
+    Pawl pawl(Storage storage, CodecFactory codecs) {
+      return Pawl.on(storage, codecs);
     }
   }
 
@@ -164,12 +175,62 @@ class PawlAutoConfigurationTest {
           var diaries =
               context
                   .getBean(Pawl.class)
+                  .testable()
                   .stateMachine("diaries", new Diary())
-                  .performing(new Nothing())
-                  .manual();
+                  .taskHandler(new Nothing())
+                  .start();
           diaries.tell("a", "hello");
           assertThat(diaries.history("a")).extracting(Recorded::at).containsExactly(NOON);
         });
+  }
+
+  /** Says so in what it saves, and is otherwise the usual one. */
+  private static CodecFactory marking(List<String> asked) {
+    var json = new JacksonCodecFactory(JsonMapper.shared());
+    return new CodecFactory() {
+      @Override
+      public <X> Codec<X> create(TypeRef<X> type) {
+        asked.add(type.toString());
+        return json.create(type);
+      }
+    };
+  }
+
+  @Test
+  void a_codec_factory_of_its_own_is_what_everything_is_saved_with() {
+    List<String> asked = new ArrayList<>();
+    withDatabase
+        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(CodecFactory.class, () -> marking(asked))
+        .run(context -> {
+          context.getBean(Pawl.class).stateMachine("diaries", new Diary());
+          assertThat(asked).hasSize(3);
+        });
+  }
+
+  @Test
+  void it_will_not_guess_how_to_save_anything() {
+    new ApplicationContextRunner()
+        .withConfiguration(AutoConfigurations.of(PawlAutoConfiguration.class))
+        .withBean(Storage.class, MemoryStorage::new)
+        .run(context ->
+            assertThat(context)
+                .getFailure()
+                .rootCause()
+                .isInstanceOf(NoSuchBeanDefinitionException.class)
+                .hasMessageContaining("CodecFactory"));
+  }
+
+  @Test
+  void it_will_not_guess_between_two_codec_factories() {
+    withDatabase
+        .withBean("one", CodecFactory.class, () -> marking(new ArrayList<>()))
+        .withBean("other", CodecFactory.class, () -> marking(new ArrayList<>()))
+        .run(context ->
+            assertThat(context)
+                .getFailure()
+                .rootCause()
+                .isInstanceOf(NoUniqueBeanDefinitionException.class));
   }
 
   @Test

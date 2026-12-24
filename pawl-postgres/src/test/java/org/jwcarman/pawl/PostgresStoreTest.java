@@ -53,8 +53,8 @@ class PostgresStoreTest {
 
   private final String type = "counter-" + UUID.randomUUID();
   private final List<String> reported = Collections.synchronizedList(new ArrayList<>());
-  private final ManualStateMachine<Integer, Command, Event, Task> counters =
-      Counter.builder(type, context -> reported.add(context.instanceId())).manual();
+  private final TestableStateMachine<Integer, Command, Event, Task> counters =
+      Counter.builder(type, context -> reported.add(context.instanceId())).engine();
   private final JdbcClient app = JdbcClient.create(Backing.dataSource());
   private final TransactionTemplate caller =
       new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));

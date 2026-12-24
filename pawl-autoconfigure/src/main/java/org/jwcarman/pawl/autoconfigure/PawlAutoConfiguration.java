@@ -17,6 +17,7 @@ package org.jwcarman.pawl.autoconfigure;
 
 import java.time.Clock;
 import javax.sql.DataSource;
+import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.jwcarman.pawl.store.Storage;
@@ -36,8 +37,9 @@ import org.springframework.transaction.PlatformTransactionManager;
  * A {@link Pawl} on the application's own database. The application declares its state machines as
  * beans made from it, and Spring closes them before the database.
  *
- * <p>It does not take the application's {@code JsonMapper}: a setting changed for a web API would
- * change how saved states are read. An application that wants its own declares its own {@code
+ * <p>States, events and tasks are saved with the application's {@link CodecFactory}, such as the
+ * one codec's own starter provides. What was saved with one factory may not be readable with
+ * another, so an application that may change its mind about that bean should declare its own {@code
  * Pawl}.
  */
 @AutoConfiguration(
@@ -46,13 +48,18 @@ import org.springframework.transaction.PlatformTransactionManager;
 public class PawlAutoConfiguration {
 
   /**
+   * @param codecs required, because a guess would decide how everything is saved
    * @param clock the application's own, if it has one
    */
   @Bean
   @ConditionalOnBean(Storage.class)
   @ConditionalOnMissingBean
-  public Pawl pawl(Storage storage, PawlProperties properties, ObjectProvider<Clock> clock) {
-    return Pawl.on(storage)
+  public Pawl pawl(
+      Storage storage,
+      PawlProperties properties,
+      CodecFactory codecs,
+      ObjectProvider<Clock> clock) {
+    return Pawl.on(storage, codecs)
         .pollEvery(properties.pollInterval())
         .clock(clock.getIfUnique(Clock::systemUTC));
   }

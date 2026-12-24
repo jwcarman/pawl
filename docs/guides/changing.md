@@ -8,7 +8,7 @@ was not written when it started.
 
 ## What is saved
 
-States, events and tasks are saved as JSON. A sealed type needs Jackson's annotation, so that
+With `codec-jackson`, states, events and tasks are saved as JSON. A sealed type needs Jackson's annotation, so that
 each value is saved with the name of its class:
 
 ```java
@@ -16,12 +16,9 @@ each value is saved with the name of its class:
 public sealed interface Event {
 ```
 
-Pawl refuses to start with states, events or tasks of a sealed type without it, or with two kinds saved under
-one name. It does not look inside them: annotate a sealed type that is only used in a field as well, or it
-will be saved and never read again.
-
-An interface or abstract class that is not sealed is refused too, unless Jackson has been told what to make
-of it.
+Without it, a value is saved and can never be read again. The same goes for a sealed type that is only used in
+a field, for an interface or abstract class that is not sealed, and for two kinds with the same simple name.
+Pawl does not check for any of these, but [a test can](testing.md#what-is-saved).
 
 | Change | Safe? |
 |---|---|
@@ -30,8 +27,7 @@ of it.
 | rename the state machine | no, its name is part of every key |
 | add a new command | yes, commands are not saved |
 
-Give `Pawl.json` a mapper of your own to change how anything is written, or a state machine
-[codecs of its own](storage.md#something-other-than-json) to save it as something else.
+To change how anything is written, give the `JacksonCodecFactory` a mapper of your own, or use a factory for [something other than JSON](storage.md#something-other-than-json).
 
 ## Changing the rules
 
@@ -43,7 +39,7 @@ or change the shape of a state, raise the revision:
 ```java
 var purchases =
     pawl.stateMachine("purchases", new State.New())
-        .performing(new PurchaseTasks(mail, supplier))
+        .taskHandler(new PurchaseTasks(mail, supplier))
         .snapshots(Snapshots.<State>everyStep().revision(2))
         .tasksAtOnce(25)
         .start();

@@ -28,7 +28,7 @@ class ReplayCostTest {
 
   @Test
   void measure() {
-    var counters = Counter.builder("cost-" + UUID.randomUUID(), context -> {}).manual();
+    var counters = Counter.builder("cost-" + UUID.randomUUID(), context -> {}).engine();
     steps(counters, "warm-up", 2_000);
     int events = 0;
     for (int target : new int[] {10, 100, 1_000, 5_000, 10_000}) {

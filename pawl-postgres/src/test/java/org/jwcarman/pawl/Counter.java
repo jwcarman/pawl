@@ -76,7 +76,7 @@ class Counter implements Decider<Integer, Command, Event, Task> {
     return Backing.pawl()
         .clock(Clock.systemUTC())
         .stateMachine(name, new Counter())
-        .performing(new Reporter(reporter));
+        .taskHandler(new Reporter(reporter));
   }
 
   record Reporter(Consumer<TaskContext> reporter) implements TaskHandler<Task, Command> {

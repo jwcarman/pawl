@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.Notebook.Job;
 import org.jwcarman.pawl.Notebook.Jobs;
 import tools.jackson.databind.PropertyNamingStrategies;
@@ -42,7 +43,8 @@ import tools.jackson.databind.json.JsonMapper;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class RunningStateMachineTest {
 
-  private final Pawl pawl = Pawl.on(new Shelf());
+  private final Shelf shelf = new Shelf();
+  private final Pawl pawl = Pawl.on(shelf, Shelf.JSON);
   private final BlockingQueue<TaskContext> asked = new LinkedBlockingQueue<>();
 
   private StateMachineBuilder<Notebook, String, String, Job> notebooks(Pawl on) {
@@ -60,7 +62,7 @@ class RunningStateMachineTest {
 
   @Test
   void performs_answers_and_remembers() throws Exception {
-    try (var notebooks = notebooks(pawl).performing(asking()).tasksAtOnce(2).start()) {
+    try (var notebooks = notebooks(pawl).taskHandler(asking()).tasksAtOnce(2).start()) {
       assertThat(notebooks.tell("a", "do ship")).isEqualTo(Receipt.ACCEPTED);
       assertThat(notebooks.tell("a", "nonsense")).isEqualTo(Receipt.IGNORED);
 
@@ -78,7 +80,7 @@ class RunningStateMachineTest {
   @Test
   void a_task_with_nothing_to_say_is_simply_over() {
     var quiet = new Jobs(TaskPolicy.once(), (job, context) -> TaskOutcome.done());
-    var notebooks = notebooks(pawl).performing(quiet).manual();
+    var notebooks = notebooks(pawl).taskHandler(quiet).engine();
     notebooks.tell("a", "do ship");
     notebooks.runDue();
     assertThat(notebooks.state("a").notes()).containsExactly("do ship");
@@ -89,9 +91,9 @@ class RunningStateMachineTest {
   @Test
   void starts_work_left_by_a_server_that_stopped() {
     var jobs = new Jobs(TaskPolicy.once(), (job, context) -> TaskOutcome.tell("done"));
-    notebooks(pawl).performing(jobs).manual().tell("a", "do ship");
+    notebooks(pawl).taskHandler(jobs).engine().tell("a", "do ship");
     try (var restarted =
-        notebooks(pawl.pollEvery(Duration.ofMillis(10))).performing(jobs).start()) {
+        notebooks(pawl.pollEvery(Duration.ofMillis(10))).taskHandler(jobs).start()) {
       await().until(() -> restarted.state("a").notes().contains("done"));
     }
     assertThat(jobs.attempts).hasSize(1);
@@ -101,10 +103,13 @@ class RunningStateMachineTest {
   void can_be_told_how_to_write_json() {
     var mapper =
         JsonMapper.builder().propertyNamingStrategy(PropertyNamingStrategies.UPPER_CAMEL_CASE);
-    var notebooks = notebooks(pawl.json(mapper.build())).performing(asking()).manual();
+    var notebooks =
+        notebooks(Pawl.on(shelf, new JacksonCodecFactory(mapper.build())))
+            .taskHandler(asking())
+            .engine();
     notebooks.tell("a", "hello");
     assertThat(notebooks.state("a").notes()).containsExactly("hello");
-    assertThat(notebooks(pawl).performing(asking()).manual().state("a").notes())
+    assertThat(notebooks(pawl).taskHandler(asking()).engine().state("a").notes())
         .as("the usual names do not find what was written under others")
         .isNull();
   }
@@ -118,7 +123,7 @@ class RunningStateMachineTest {
               throw new IllegalStateException("down");
             });
     var time = new VirtualTime(Instant.EPOCH);
-    var notebooks = notebooks(pawl.clock(time).random(() -> 0L)).performing(failing).manual();
+    var notebooks = notebooks(pawl.clock(time).random(() -> 0L)).taskHandler(failing).engine();
     notebooks.tell("a", "do ship");
     notebooks.runDue();
     assertThat(notebooks.nextDue()).contains(time.instant().plusSeconds(100));
@@ -139,7 +144,7 @@ class RunningStateMachineTest {
 
   @Test
   void performs_nothing_more_once_it_is_closed() throws Exception {
-    var notebooks = notebooks(pawl.pollEvery(Duration.ofMillis(5))).performing(asking()).start();
+    var notebooks = notebooks(pawl.pollEvery(Duration.ofMillis(5))).taskHandler(asking()).start();
     notebooks.tell("a", "do ship");
     asked.take();
     notebooks.close();
@@ -150,7 +155,7 @@ class RunningStateMachineTest {
 
   @Test
   void the_smallest_settings_are_allowed() {
-    var frequent = notebooks(pawl.pollEvery(Duration.ofMillis(1))).performing(asking());
+    var frequent = notebooks(pawl.pollEvery(Duration.ofMillis(1))).taskHandler(asking());
     assertThatNoException().isThrownBy(() -> frequent.tasksAtOnce(1));
   }
 

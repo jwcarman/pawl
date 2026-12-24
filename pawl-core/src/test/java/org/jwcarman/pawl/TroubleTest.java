@@ -47,7 +47,7 @@ class TroubleTest {
       shelf
           .servers(time, new Counter())
           .get()
-          .performing(new Counter.Reporter(context -> reported.add(context.instanceId())))
+          .taskHandler(new Counter.Reporter(context -> reported.add(context.instanceId())))
           .engine();
 
   /** More than a page of work that comes first and that nobody can take. */

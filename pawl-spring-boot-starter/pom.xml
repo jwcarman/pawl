@@ -48,6 +48,15 @@
             <artifactId>pawl-postgres</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- How everything is saved: JSON, by the application's own mapper, unless it says otherwise. -->
+        <dependency>
+            <groupId>org.jwcarman.codec</groupId>
+            <artifactId>codec-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jwcarman.codec</groupId>
+            <artifactId>codec-jackson</artifactId>
+        </dependency>
         <!-- Makes the tables when the application starts. -->
         <dependency>
             <groupId>org.jwcarman.migratory</groupId>
@@ -102,6 +111,8 @@
                             <ignoredUnusedDeclaredDependencies combine.children="append">
                                 <ignoredUnusedDeclaredDependency>org.jwcarman.pawl:pawl-autoconfigure</ignoredUnusedDeclaredDependency>
                                 <ignoredUnusedDeclaredDependency>org.jwcarman.pawl:pawl-postgres</ignoredUnusedDeclaredDependency>
+                                <ignoredUnusedDeclaredDependency>org.jwcarman.codec:codec-spring-boot-starter</ignoredUnusedDeclaredDependency>
+                                <ignoredUnusedDeclaredDependency>org.jwcarman.codec:codec-jackson</ignoredUnusedDeclaredDependency>
                                 <ignoredUnusedDeclaredDependency>org.jwcarman.migratory:migratory-spring-boot-starter</ignoredUnusedDeclaredDependency>
                                 <ignoredUnusedDeclaredDependency>org.springframework.boot:spring-boot-starter-jdbc</ignoredUnusedDeclaredDependency>
                                 <ignoredUnusedDeclaredDependency>org.testcontainers:testcontainers-postgresql</ignoredUnusedDeclaredDependency>

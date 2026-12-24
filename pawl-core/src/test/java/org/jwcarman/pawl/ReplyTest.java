@@ -32,11 +32,12 @@ class ReplyTest {
   private final VirtualTime time = new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
   private final Notebook.Jobs jobs = Notebook.Jobs.awaitingReplies();
 
-  private ManualStateMachine<Notebook, String, String, Notebook.Job> notebooks() {
-    return Notebook.servers(time).get().performing(jobs).manual();
+  private TestableStateMachine<Notebook, String, String, Notebook.Job> notebooks() {
+    return Notebook.servers(time).get().taskHandler(jobs).engine();
   }
 
-  private TaskContext asked(ManualStateMachine<Notebook, String, String, Notebook.Job> notebooks) {
+  private TaskContext asked(
+      TestableStateMachine<Notebook, String, String, Notebook.Job> notebooks) {
     notebooks.tell("a", "do ask");
     notebooks.runDue();
     return jobs.attempts.getLast();
@@ -81,11 +82,11 @@ class ReplyTest {
   @Test
   void a_reply_can_beat_the_attempt_that_asked_for_it() {
     var servers = Notebook.servers(time);
-    var other = servers.get().performing(jobs).manual();
+    var other = servers.get().taskHandler(jobs).engine();
     var eager =
         servers
             .get()
-            .performing(
+            .taskHandler(
                 new Notebook.Jobs(
                     TaskPolicy.once(),
                     (job, context) -> {
@@ -93,7 +94,7 @@ class ReplyTest {
                           .isEqualTo(Receipt.ACCEPTED);
                       return TaskOutcome.awaitReply();
                     }))
-            .manual();
+            .engine();
     eager.tell("a", "do ask");
     eager.runDue();
     assertThat(eager.state("a").notes()).containsExactly("do ask", "yes");
@@ -109,7 +110,7 @@ class ReplyTest {
             (job, context) -> {
               throw new IOException("sent the question, then lost the connection");
             });
-    var notebooks = Notebook.servers(time).get().performing(failing).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(failing).engine();
     notebooks.tell("a", "do ask");
     notebooks.runDue();
     String taskId = failing.attempts.getLast().taskId();
@@ -121,7 +122,7 @@ class ReplyTest {
 
   @Test
   void a_task_never_attempted_has_asked_nothing() {
-    var engine = Notebook.servers(time).get().performing(jobs).engine();
+    var engine = Notebook.servers(time).get().taskHandler(jobs).engine();
     engine.tell("a", "do ask");
     String taskId = engine.due(0).getFirst().taskId().toString();
     assertThat(engine.reply("a", taskId, "yes")).isEqualTo(Receipt.IGNORED);
@@ -153,9 +154,9 @@ class ReplyTest {
 
   @Test
   void state_machines_may_share_instance_ids_and_still_not_take_each_others_replies() {
-    Pawl pawl = Pawl.on(new Shelf()).clock(time);
-    var leave = pawl.stateMachine("leave", new Notebook()).performing(jobs).manual();
-    var travel = pawl.stateMachine("travel", new Notebook()).performing(jobs).manual();
+    Pawl pawl = Pawl.on(new Shelf(), Shelf.JSON).clock(time);
+    var leave = pawl.stateMachine("leave", new Notebook()).taskHandler(jobs).engine();
+    var travel = pawl.stateMachine("travel", new Notebook()).taskHandler(jobs).engine();
     TaskContext aboutLeave = asked(leave);
     TaskContext aboutTravel = asked(travel);
     assertThat(aboutLeave.instanceId()).isEqualTo(aboutTravel.instanceId());

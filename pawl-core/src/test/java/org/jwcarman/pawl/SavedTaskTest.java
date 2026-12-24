@@ -61,10 +61,10 @@ class SavedTaskTest {
   @Test
   void work_that_must_not_be_repeated_survives_a_restart() {
     var servers = Notebook.servers(time);
-    servers.get().performing(working(TaskPolicy.once())).manual().tell("a", "do ship");
+    servers.get().taskHandler(working(TaskPolicy.once())).engine().tell("a", "do ship");
     time.advance(Duration.ofMinutes(30));
     Jobs jobs = working(TaskPolicy.once());
-    var restarted = servers.get().performing(jobs).manual();
+    var restarted = servers.get().taskHandler(jobs).engine();
     restarted.runDue();
     assertThat(jobs.attempts).hasSize(1);
     assertThat(restarted.state("a").notes()).containsExactly("do ship", "done");
@@ -73,7 +73,7 @@ class SavedTaskTest {
   @Test
   void nothing_is_performed_at_or_after_its_deadline() {
     Jobs jobs = working(TaskPolicy.once());
-    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do ship");
     time.advance(Duration.ofDays(7));
     notebooks.runDue();
@@ -87,7 +87,7 @@ class SavedTaskTest {
   void a_task_is_not_performed_while_its_answer_could_not_be_taken() {
     Shelf shelf = new Shelf();
     Jobs jobs = working(TaskPolicy.once());
-    var notebooks = Notebook.servers(shelf, time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do ship");
     shelf.spoilStates();
     shelf.spoilEvents(1);
@@ -103,7 +103,7 @@ class SavedTaskTest {
   @Test
   void a_task_that_came_due_while_every_server_was_down_is_still_performed() {
     Jobs jobs = working(TaskPolicy.retrying(3));
-    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do ship");
     time.advance(Duration.ofDays(3));
     notebooks.runDue();
@@ -114,7 +114,7 @@ class SavedTaskTest {
   @Test
   void whoever_hears_of_an_abandoned_task_hears_which_it_was() {
     Jobs jobs = failing(TaskPolicy.retrying(2));
-    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do ship");
     time.elapse(Duration.ofMinutes(1), notebooks);
     assertThat(jobs.abandonedIn).containsExactly(jobs.attempts.getLast());
@@ -123,7 +123,7 @@ class SavedTaskTest {
   @Test
   void a_task_abandoned_untried_was_attempted_no_times() {
     Jobs jobs = working(TaskPolicy.once());
-    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do ship");
     time.advance(Duration.ofDays(7));
     notebooks.runDue();
@@ -142,7 +142,7 @@ class SavedTaskTest {
     logged.start();
     logger.addAppender(logged);
     try {
-      var notebooks = Notebook.servers(time).get().performing(failing(TaskPolicy.once())).manual();
+      var notebooks = Notebook.servers(time).get().taskHandler(failing(TaskPolicy.once())).engine();
       notebooks.tell("a", "do charge");
       notebooks.runDue();
     } finally {
@@ -161,7 +161,7 @@ class SavedTaskTest {
   void an_expired_task_waits_for_somebody_who_can_read_its_instance() {
     Shelf shelf = new Shelf();
     Jobs jobs = working(TaskPolicy.once());
-    var notebooks = Notebook.servers(shelf, time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do ship");
     shelf.spoilStates();
     shelf.spoilEvents(1);
@@ -183,9 +183,9 @@ class SavedTaskTest {
             .backoff(new Backoff(Duration.ofSeconds(10), 3, Duration.ofSeconds(40)))
             .within(Duration.ofMinutes(20));
     var servers = Notebook.servers(time);
-    servers.get().performing(failing(before)).manual().tell("a", "do charge");
+    servers.get().taskHandler(failing(before)).engine().tell("a", "do charge");
     Jobs jobs = failing(TaskPolicy.once());
-    var changed = servers.get().performing(jobs).manual();
+    var changed = servers.get().taskHandler(jobs).engine();
     time.elapse(Duration.ofMinutes(20), changed);
     assertThat(jobs.attempts).extracting(TaskContext::attempt).containsExactly(1, 2, 3, 4);
     assertThat(jobs.attempts)
@@ -199,7 +199,7 @@ class SavedTaskTest {
   @Test
   void retries_wait_longer_each_time_and_a_little_less_than_they_might() {
     TaskPolicy policy = TaskPolicy.retrying(4).backoff(Backoff.doubling(Duration.ofSeconds(10)));
-    var notebooks = Notebook.servers(time).get().performing(failing(policy)).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(failing(policy)).engine();
     notebooks.tell("a", "do charge");
     notebooks.runDue();
     for (int longest : new int[] {10, 20, 40}) {
@@ -221,7 +221,7 @@ class SavedTaskTest {
             TaskPolicy.retrying(9)
                 .backoff(Backoff.fixed(Duration.ofMinutes(10)))
                 .within(Duration.ofMinutes(5)));
-    var notebooks = Notebook.servers(time).get().performing(jobs).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do charge");
     notebooks.runDue();
     assertThat(jobs.attempts).hasSize(1);
@@ -232,7 +232,7 @@ class SavedTaskTest {
   void an_answer_that_comes_after_the_task_is_over_is_ignored() {
     var servers = Notebook.servers(time);
     Jobs quick = working(TaskPolicy.retrying(2));
-    var other = servers.get().performing(quick).manual();
+    var other = servers.get().taskHandler(quick).engine();
     Jobs slow =
         new Jobs(
             TaskPolicy.retrying(2),
@@ -241,7 +241,7 @@ class SavedTaskTest {
               other.runDue();
               return TaskOutcome.tell("too late");
             });
-    var notebooks = servers.get().performing(slow).manual();
+    var notebooks = servers.get().taskHandler(slow).engine();
     notebooks.tell("a", "do charge");
     notebooks.runDue();
     assertThat(quick.attempts).extracting(TaskContext::attempt).containsExactly(2);
@@ -255,7 +255,7 @@ class SavedTaskTest {
     private final Shelf shelf = new Shelf();
     private final Jobs jobs = working(TaskPolicy.once());
     private final Engine<Notebook, String, String, Job> engine =
-        Notebook.servers(shelf, time).get().performing(jobs).engine();
+        Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
     private Store.Due due;
 
     @BeforeEach
@@ -323,7 +323,7 @@ class SavedTaskTest {
 
     private Engine<Notebook, String, String, Job> engine(Notebook.Work work) {
       Jobs jobs = new Jobs(TaskPolicy.retrying(3), work);
-      var engine = Notebook.servers(time).get().performing(jobs).engine();
+      var engine = Notebook.servers(time).get().taskHandler(jobs).engine();
       engine.tell("a", "do charge");
       first = engine.claim(engine.due(0).getFirst()).task().orElseThrow();
       time.advance(Duration.ofMinutes(1));
@@ -421,13 +421,13 @@ class SavedTaskTest {
   @ParameterizedTest
   @ValueSource(strings = {"", "  ", "a\0b"})
   void an_instance_needs_a_usable_id(String id) {
-    var notebooks = Notebook.servers(time).get().performing(working(TaskPolicy.once())).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(working(TaskPolicy.once())).engine();
     assertThatIllegalArgumentException().isThrownBy(() -> notebooks.tell(id, "hello"));
   }
 
   @Test
   void an_instances_id_has_a_longest_length() {
-    var notebooks = Notebook.servers(time).get().performing(working(TaskPolicy.once())).manual();
+    var notebooks = Notebook.servers(time).get().taskHandler(working(TaskPolicy.once())).engine();
     String longest = "x".repeat(200);
     assertThat(notebooks.tell(longest, "hello")).isEqualTo(Receipt.ACCEPTED);
     String longer = longest + "x";
@@ -439,8 +439,8 @@ class SavedTaskTest {
 
     private final Shelf shelf = new Shelf();
     private final Jobs jobs = working(TaskPolicy.once());
-    private final ManualStateMachine<Notebook, String, String, Job> notebooks =
-        Notebook.servers(shelf, time).get().performing(jobs).manual();
+    private final TestableStateMachine<Notebook, String, String, Job> notebooks =
+        Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
 
     @Test
     void does_not_hold_up_its_instance() {

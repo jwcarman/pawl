@@ -15,6 +15,8 @@ The API and the tables will change without notice; check the
   cancelled without an event is refused with `IllegalArgumentException`.
 - Commands are imperative (`Approve`), events are past tense (`PurchaseApproved`). Write each as a
   sealed interface of records.
+- `Pawl.on(storage, codecs)` takes a `CodecFactory`, usually `new JacksonCodecFactory(jsonMapper)` from
+  `org.jwcarman.codec:codec-jackson`. With the Spring starter it is the `CodecFactory` bean.
 - Put Jackson's `@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)` on every sealed type that is saved:
   states, events, tasks, and any used in their fields. Without it a value is saved with nothing to say
   which kind it is. A class can then be moved but not renamed; a renamed one keeps its old name with
@@ -35,9 +37,12 @@ The API and the tables will change without notice; check the
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
   application with no Liquibase changelog of its own must set `spring.liquibase.enabled=false`.
-- In tests use `Pawl.on(new MemoryStorage()).clock(virtualTime)` and `.manual()` in place of
-  `.start()`; then `runDue()` performs what is due and `virtualTime.elapse(duration, machine)` passes
-  time. Never sleep. `MemoryStorage` is for tests only.
+- Test with `PawlFixture` from `pawl-test`, not with sleeps or mocks. For the rules:
+  `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().events(…).tasks(…).state(s)`.
+  For the task handler too: `PawlFixture.with(codecs).running(pawl -> …start())`, where tasks are performed only by
+  `timePasses(duration)` and `reply(command)` answers the one that is waiting. It also checks that
+  everything saved can be read back, so give it the application's own
+  `CodecFactory`.
 
 ## Setup
 

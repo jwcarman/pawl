@@ -53,7 +53,7 @@ class PostgresWorkerTest {
   private static Engine<Integer, Command, Event, Task> counters(
       Supplier<StateMachineBuilder<Integer, Command, Event, Task>> servers,
       Consumer<TaskContext> reporter) {
-    return servers.get().performing(new Counter.Reporter(reporter)).engine();
+    return servers.get().taskHandler(new Counter.Reporter(reporter)).engine();
   }
 
   @Test

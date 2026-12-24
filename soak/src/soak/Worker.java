@@ -15,6 +15,9 @@
  */
 package soak;
 
+import tools.jackson.databind.json.JsonMapper;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
+import org.jwcarman.codec.CodecFactory;
 import java.io.IOException;
 import java.time.Duration;
 import java.util.Optional;
@@ -38,6 +41,8 @@ import soak.Errands.Task;
 /** One server. {@code Worker url name revision}. Killed and started again by soak.sh. */
 final class Worker implements TaskHandler<Task, Command> {
 
+  static final CodecFactory JSON = new JacksonCodecFactory(new JsonMapper());
+
   private static final int AT_ONCE = 50;
 
   private final Ledger ledger;
@@ -51,7 +56,7 @@ final class Worker implements TaskHandler<Task, Command> {
   public static void main(String[] args) throws Exception {
     var ledger = new Ledger(args[0], 8);
     var pool = Ledger.pool(args[0], 20);
-    var pawl = Pawl.on(new PostgresStorage(pool, new JdbcTransactionManager(pool)));
+    var pawl = Pawl.on(new PostgresStorage(pool, new JdbcTransactionManager(pool)), JSON);
     var machine =
         builder(pawl, new Worker(ledger, args[1]), Integer.parseInt(args[2]))
             .tasksAtOnce(AT_ONCE)
@@ -74,7 +79,7 @@ final class Worker implements TaskHandler<Task, Command> {
     // Behind on purpose, so that loading is a snapshot and the events since.
     return pawl.stateMachine(Ledger.MACHINE, Errands.RULES)
         .snapshots(Snapshots.<Errand>every(3).revision(revision))
-        .performing(handler);
+        .taskHandler(handler);
   }
 
   @Override

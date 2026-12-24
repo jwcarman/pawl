@@ -34,6 +34,8 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.jwcarman.codec.CodecFactory;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.store.Change;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
@@ -41,12 +43,16 @@ import org.jwcarman.pawl.store.SavedState;
 import org.jwcarman.pawl.store.SavedTask;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.store.Store;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Storage in memory whose contents can be made unreadable. The engine is tested on this, because
  * {@code pawl-test}, which has the one applications use, depends on this module.
  */
 final class Shelf implements Storage {
+
+  /** How the tests save things, unless that is what they are about. */
+  static final CodecFactory JSON = new JacksonCodecFactory(JsonMapper.builder().build());
 
   /** Not JSON, so whatever reads it fails, and Jackson's own message quotes it. */
   static final String RUBBISH = "card4111111111111111";
@@ -60,7 +66,7 @@ final class Shelf implements Storage {
   /** Each builder is one more server, or the same one restarted: they share what is saved. */
   <S, C, E, T> Supplier<StateMachineBuilder<S, C, E, T>> servers(
       Clock clock, Decider<S, C, E, T> decider) {
-    Pawl pawl = Pawl.on(this).clock(clock);
+    Pawl pawl = Pawl.on(this, JSON).clock(clock);
     return () -> pawl.stateMachine("test", decider);
   }
 

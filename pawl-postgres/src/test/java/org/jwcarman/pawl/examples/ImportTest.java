@@ -36,12 +36,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
-import org.jwcarman.pawl.ManualStateMachine;
 import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TestableStateMachine;
 import org.jwcarman.pawl.examples.ImportMachine.Command;
 import org.jwcarman.pawl.examples.ImportMachine.Event;
 import org.jwcarman.pawl.examples.ImportMachine.Job;
@@ -58,8 +58,9 @@ class ImportTest {
   private Runnable duringChunkTwo = () -> {};
   private int badChunk = -1;
 
-  private ManualStateMachine<State, Command, Event, Task> imports(Backing backing) {
-    return backing.servers(time, new ImportMachine()).get().performing(new ImportTasks()).manual();
+  private TestableStateMachine<State, Command, Event, Task> imports(Backing backing) {
+    return Backing.testable(
+        backing.servers(time, new ImportMachine()).get().taskHandler(new ImportTasks()));
   }
 
   private final class ImportTasks implements TaskHandler<Task, Command> {
@@ -121,6 +122,7 @@ class ImportTest {
     imports.tell("i-1", new Command.StartImport(job));
     time.elapse(Duration.ofMinutes(1), imports);
     assertEquals(new State.Finished(job, 900, List.of(4), false), imports.state("i-1"));
+    imports.verify("i-1");
     assertEquals(List.of(new Task.SendReport("people.csv", 900, List.of(4), false)), reports);
   }
 

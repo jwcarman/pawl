@@ -25,11 +25,14 @@ doing next. Pawl saves both together, then performs the tasks at least once each
 retries, timers and people who take days to answer.
 
 ```java
-var pawl = Pawl.on(new PostgresStorage(dataSource, transactionManager));
+var pawl =
+    Pawl.on(
+        new PostgresStorage(dataSource, transactionManager),
+        new JacksonCodecFactory(jsonMapper));
 
 var orders =
     pawl.stateMachine("orders", new State.Empty())
-        .performing(new OrderTasks())
+        .taskHandler(new OrderTasks())
         .start();
 
 orders.tell("o-1", new Command.PlaceOrder(order));

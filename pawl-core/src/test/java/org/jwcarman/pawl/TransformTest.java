@@ -48,7 +48,6 @@ import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedState;
 import org.jwcarman.pawl.store.SavedTask;
 import org.jwcarman.pawl.store.Store;
-import tools.jackson.databind.json.JsonMapper;
 
 /** What an application may do to the bytes of everything saved. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -71,12 +70,12 @@ class TransformTest {
     return EnvelopeCodec.builder(new JceDataKeyProvider("one", Map.of("one", newKey()))).build();
   }
 
-  private ManualStateMachine<Notebook, String, String, Job> notebooks(Pawl pawl) {
-    return pawl.clock(time).stateMachine("test", new Notebook()).performing(jobs).manual();
+  private TestableStateMachine<Notebook, String, String, Job> notebooks(Pawl pawl) {
+    return pawl.clock(time).stateMachine("test", new Notebook()).taskHandler(jobs).engine();
   }
 
-  private ManualStateMachine<Notebook, String, String, Job> notebooks(Codec<byte[]> transform) {
-    return notebooks(Pawl.on(shelf).transform(transform));
+  private TestableStateMachine<Notebook, String, String, Job> notebooks(Codec<byte[]> transform) {
+    return notebooks(Pawl.on(shelf, Shelf.JSON).transform(transform));
   }
 
   /** The state, the events and the tasks of one instance, as they were given to the storage. */
@@ -103,7 +102,7 @@ class TransformTest {
 
     @Test
     void leaves_json_alone_unless_asked() {
-      notebooks(Pawl.on(shelf)).tell("a", "do ship");
+      notebooks(Pawl.on(shelf, Shelf.JSON)).tell("a", "do ship");
       assertThat(saved("a")).allSatisfy(body -> assertThat(text(body)).contains("ship"));
     }
 
@@ -125,7 +124,7 @@ class TransformTest {
     void does_one_after_another_in_the_order_they_were_added() {
       var gzip = new GzipCodec();
       var encryption = encryption();
-      var pawl = Pawl.on(shelf).transform(gzip).transform(encryption);
+      var pawl = Pawl.on(shelf, Shelf.JSON).transform(gzip).transform(encryption);
       notebooks(pawl).tell("a", "do ship");
       assertThat(saved("a"))
           .allSatisfy(
@@ -137,9 +136,8 @@ class TransformTest {
     void is_not_undone_by_the_settings_after_it() {
       var gzip = new GzipCodec();
       var pawl =
-          Pawl.on(shelf)
+          Pawl.on(shelf, Shelf.JSON)
               .transform(gzip)
-              .json(JsonMapper.builder().build())
               .random(RandomGenerator.getDefault())
               .pollEvery(Duration.ofSeconds(2));
       notebooks(pawl).tell("a", "do ship");
@@ -149,7 +147,7 @@ class TransformTest {
 
     @Test
     void needs_a_transform() {
-      Pawl pawl = Pawl.on(shelf);
+      Pawl pawl = Pawl.on(shelf, Shelf.JSON);
       assertThatNullPointerException().isThrownBy(() -> pawl.transform(null));
     }
   }
@@ -173,7 +171,7 @@ class TransformTest {
     @Test
     void cannot_be_done_by_a_server_without_the_transform() {
       notebooks(encryption()).tell("a", "do ship");
-      var without = notebooks(Pawl.on(shelf));
+      var without = notebooks(Pawl.on(shelf, Shelf.JSON));
       assertThatExceptionOfType(InvalidPayloadException.class)
           .isThrownBy(() -> without.history("a"));
       without.runDue();
@@ -263,12 +261,12 @@ class TransformTest {
                 return TaskOutcome.tell("done " + job.name());
               });
       var notebooks =
-          Pawl.on(shelf)
+          Pawl.on(shelf, Shelf.JSON)
               .transform(keptElsewhere)
               .clock(time)
               .stateMachine("test", new Notebook())
-              .performing(interrupted)
-              .manual();
+              .taskHandler(interrupted)
+              .engine();
       notebooks.tell("a", "do ship");
       assertThatExceptionOfType(TransientCodecException.class).isThrownBy(notebooks::runDue);
       away.set(false);

@@ -109,6 +109,21 @@
             </dependency>
             <dependency>
                 <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-jackson</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-autoconfigure</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-spring-boot-starter</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
                 <artifactId>codec-fory</artifactId>
                 <version>${codec.version}</version>
             </dependency>

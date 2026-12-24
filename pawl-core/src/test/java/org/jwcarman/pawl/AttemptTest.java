@@ -85,13 +85,13 @@ class AttemptTest {
       errand -> TaskPolicy.retrying(3).backoff(Backoff.fixed(Duration.ofSeconds(1)));
   private Work work = context -> tell("ok");
 
-  private ManualStateMachine<Diary, String, Diary, Errand> diaries() {
+  private TestableStateMachine<Diary, String, Diary, Errand> diaries() {
     return diaries(new Shelf().servers(time, new Listening()));
   }
 
-  private ManualStateMachine<Diary, String, Diary, Errand> diaries(
+  private TestableStateMachine<Diary, String, Diary, Errand> diaries(
       Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers) {
-    return servers.get().performing(new Errands()).manual();
+    return servers.get().taskHandler(new Errands()).engine();
   }
 
   private final class Errands implements TaskHandler<Errand, String> {
@@ -235,7 +235,7 @@ class AttemptTest {
 
     private final Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers =
         new Shelf().servers(time, new Listening());
-    private final ManualStateMachine<Diary, String, Diary, Errand> diaries = diaries(servers);
+    private final TestableStateMachine<Diary, String, Diary, Errand> diaries = diaries(servers);
 
     private List<String> heardWhen(Work outcome) {
       var other = diaries(servers);
@@ -297,7 +297,7 @@ class AttemptTest {
 
     @Test
     void an_attempt_that_never_reports_back_is_forgotten() {
-      var engine = servers.get().performing(new Errands()).engine();
+      var engine = servers.get().taskHandler(new Errands()).engine();
       engine.tell("a", "go");
       engine.claim(engine.due(0).getFirst());
       engine.tell("a", "stop");

@@ -36,13 +36,13 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.Backoff;
-import org.jwcarman.pawl.ManualStateMachine;
 import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.StateMachineBuilder;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TestableStateMachine;
 import org.jwcarman.pawl.examples.OrderMachine.Command;
 import org.jwcarman.pawl.examples.OrderMachine.Event;
 import org.jwcarman.pawl.examples.OrderMachine.Order;
@@ -77,13 +77,13 @@ class OrderTest {
     return backing.servers(time, new State.Empty());
   }
 
-  private ManualStateMachine<State, Command, Event, Task> orders(Backing backing) {
+  private TestableStateMachine<State, Command, Event, Task> orders(Backing backing) {
     return restarted(servers(backing));
   }
 
-  private ManualStateMachine<State, Command, Event, Task> restarted(
+  private TestableStateMachine<State, Command, Event, Task> restarted(
       Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
-    return servers.get().performing(new OrderTasks()).manual();
+    return Backing.testable(servers.get().taskHandler(new OrderTasks()));
   }
 
   private final class OrderTasks implements TaskHandler<Task, Command> {
@@ -174,6 +174,7 @@ class OrderTest {
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
     assertEquals(new State.Shipped(ORDER, "TRACK-1"), orders.state("o-1"));
+    orders.verify("o-1");
     assertEquals(List.of("reserve", "charge", "ship"), world.did);
     assertEquals(List.of(), orders.openTasks("o-1"));
   }
@@ -187,6 +188,7 @@ class OrderTest {
     assertEquals(Receipt.IGNORED, orders.tell("o-1", new Command.CancelOrder()));
     assertEquals(Receipt.IGNORED, orders.tell("o-1", new Command.PlaceOrder(ORDER)));
     assertEquals(new State.Shipped(ORDER, "TRACK-1"), orders.state("o-1"));
+    orders.verify("o-1");
   }
 
   @ParameterizedTest
@@ -197,6 +199,7 @@ class OrderTest {
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
     assertEquals(new State.Cancelled(ORDER, "declined: card expired"), orders.state("o-1"));
+    orders.verify("o-1");
     assertEquals(List.of("reserve", "release"), world.did);
   }
 
@@ -225,6 +228,7 @@ class OrderTest {
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     time.elapse(Duration.ofMinutes(1), orders);
     assertEquals(new State.Cancelled(ORDER, "payment unconfirmed"), orders.state("o-1"));
+    orders.verify("o-1");
     assertEquals(List.of("reserve", "charge", "refund", "release"), world.did);
   }
 
@@ -242,6 +246,7 @@ class OrderTest {
         "asking twice changes nothing");
     time.elapse(Duration.ofMinutes(1), orders);
     assertEquals(new State.Cancelled(ORDER, "cancelled"), orders.state("o-1"));
+    orders.verify("o-1");
     assertEquals(List.of("reserve", "charge", "refund", "release"), world.did);
   }
 
@@ -253,6 +258,7 @@ class OrderTest {
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
     assertEquals(new State.NeedsAttention(ORDER, "shipment unconfirmed"), orders.state("o-1"));
+    orders.verify("o-1");
   }
 
   @ParameterizedTest
@@ -265,5 +271,6 @@ class OrderTest {
     time.elapse(Duration.ofMinutes(5), orders);
     assertEquals(
         new State.NeedsAttention(ORDER, "could not undo: RefundCard"), orders.state("o-1"));
+    orders.verify("o-1");
   }
 }

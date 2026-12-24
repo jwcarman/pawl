@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -47,18 +46,7 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
 
   private static final Logger LOG = LoggerFactory.getLogger(Instances.class);
 
-  record Codecs<S, E, T>(Codec<S> states, Codec<E> events, Codec<T> tasks) {
-    Codecs {
-      Objects.requireNonNull(states, "states must not be null");
-      Objects.requireNonNull(events, "events must not be null");
-      Objects.requireNonNull(tasks, "tasks must not be null");
-    }
-
-    Codecs<S, E, T> andThen(Codec<byte[]> transform) {
-      return new Codecs<>(
-          states.andThen(transform), events.andThen(transform), tasks.andThen(transform));
-    }
-  }
+  record Codecs<S, E, T>(Codec<S> states, Codec<E> events, Codec<T> tasks) {}
 
   /**
    * What a change came to. Nothing is written when {@code after} is the snapshot it was given.

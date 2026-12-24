@@ -28,7 +28,7 @@ class PurchaseConfiguration {
   StateMachine<State, Command, Event> purchases(
       Pawl pawl, Mail mail, Supplier supplier) {
     return pawl.stateMachine("purchases", new State.New())
-        .performing(new PurchaseTasks(mail, supplier))
+        .taskHandler(new PurchaseTasks(mail, supplier))
         .start();
   }
 }
@@ -48,6 +48,7 @@ the application and closes it before the database.
 - A `Pawl` on your `DataSource` and transaction manager, so `tell` joins your `@Transactional` methods.
 - [Its tables](storage.md#the-tables), created when the application starts, by
   [Migratory](https://jwcarman.org/migratory/).
+- Your `CodecFactory` bean, to [save everything with](#how-it-is-saved).
 - Your `Clock` bean, if you have one. Otherwise it is the system clock.
 
 | Property | Default | What it is |
@@ -59,16 +60,26 @@ the application and closes it before the database.
 Declare your own `Storage` bean to keep state machines somewhere else, or your own `Pawl` to settle
 everything yourself. The starter then leaves that one to you.
 
-Your application's `JsonMapper` is not used. A setting changed for a web API would otherwise change how
-saved states are read. If you want your own, declare a `Pawl` and give it `json(mapper)`.
+### How it is saved
 
-The same goes for [compressing or encrypting](storage.md#compressing-and-encrypting) what is saved. Take the
+Everything is saved with your application's `CodecFactory` bean. The starter brings
+[Codec](https://jwcarman.org/codec/)'s own, which provides one that writes JSON with your application's
+`JsonMapper`. Set Codec up for another format, or declare a `CodecFactory` of your own, and Pawl uses that.
+
+!!! warning "Settle this before saving anything"
+
+    What was saved with one factory may not be readable with another. Adding Fory for a cache, say, can change
+    that bean for the whole application, and a setting changed for a web API changes its `JsonMapper`. To keep
+    Pawl out of that, declare your own `Pawl` with a factory of its own.
+
+For [compressing or encrypting](storage.md#compressing-and-encrypting) what is saved, declare your own `Pawl` too. Take the
 starter's `Storage`, so that your `Pawl` still keeps everything in your database:
 
 ```java
 @Bean
-Pawl pawl(Storage storage, EnvelopeCodec encryption) {
-  return Pawl.on(storage)
+Pawl pawl(
+    Storage storage, CodecFactory codecs, EnvelopeCodec encryption) {
+  return Pawl.on(storage, codecs)
       .transform(new GzipCodec())
       .transform(encryption);
 }

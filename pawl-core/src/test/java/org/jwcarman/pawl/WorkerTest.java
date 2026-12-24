@@ -56,7 +56,7 @@ class WorkerTest {
   private static Engine<Integer, Command, Event, Task> counters(
       Supplier<StateMachineBuilder<Integer, Command, Event, Task>> servers,
       Consumer<TaskContext> reporter) {
-    return servers.get().performing(new Counter.Reporter(reporter)).engine();
+    return servers.get().taskHandler(new Counter.Reporter(reporter)).engine();
   }
 
   private static void hold(CountDownLatch latch) {
@@ -190,7 +190,7 @@ class WorkerTest {
   void an_attempt_that_outlives_its_timeout_gives_up_its_place() {
     CountDownLatch finish = new CountDownLatch(1);
     var handler = new Holding(Duration.ofMillis(100), finish, reported);
-    var notebooks = Notebook.servers(Clock.systemUTC()).get().performing(handler).engine();
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().taskHandler(handler).engine();
     try (var _ = Worker.start(notebooks, Duration.ofMillis(20), 1)) {
       try {
         notebooks.tell("stuck", "do hold");
@@ -209,7 +209,7 @@ class WorkerTest {
   void a_deadline_is_kept_while_every_place_is_taken() {
     CountDownLatch finish = new CountDownLatch(1);
     var handler = new Holding(NEVER, finish, reported);
-    var notebooks = Notebook.servers(Clock.systemUTC()).get().performing(handler).engine();
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().taskHandler(handler).engine();
     try (var _ = Worker.start(notebooks, Duration.ofMillis(20), 1)) {
       try {
         notebooks.tell("slow", "do hold");

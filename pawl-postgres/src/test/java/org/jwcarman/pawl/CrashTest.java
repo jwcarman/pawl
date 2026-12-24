@@ -40,7 +40,7 @@ class CrashTest {
 
     public static void main(String[] args) {
       Backing.connectTo(args[0], args[1], args[2]);
-      Counter.builder(args[3], context -> Runtime.getRuntime().halt(42)).manual().runDue();
+      Counter.builder(args[3], context -> Runtime.getRuntime().halt(42)).engine().runDue();
     }
   }
 
@@ -48,7 +48,7 @@ class CrashTest {
   void another_process_picks_up_what_a_killed_one_was_doing() throws Exception {
     String type = "crash-" + UUID.randomUUID();
     List<TaskContext> attempts = new ArrayList<>();
-    var survivor = Counter.builder(type, attempts::add).manual();
+    var survivor = Counter.builder(type, attempts::add).engine();
     survivor.tell("a", new Command.Add(1));
 
     HikariDataSource database = (HikariDataSource) Backing.dataSource();

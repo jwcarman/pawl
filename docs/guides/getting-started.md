@@ -19,6 +19,11 @@ Pawl needs Java 25. It is not on Maven Central yet, so build it from source firs
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
 <dependency>
+  <groupId>org.jwcarman.codec</groupId>
+  <artifactId>codec-jackson</artifactId>
+  <version>0.11.0</version>
+</dependency>
+<dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-test</artifactId>
   <version>0.1.0-SNAPSHOT</version>
@@ -29,7 +34,10 @@ Pawl needs Java 25. It is not on Maven Central yet, so build it from source firs
 To give the version once, import `pawl-bom` in your `dependencyManagement`, with type `pom` and scope
 `import`.
 
-With Spring Boot, use [the starter](spring-boot.md) in place of `pawl-postgres`.
+`codec-jackson` saves everything as JSON. [Something else](storage.md#something-other-than-json) can take its
+place.
+
+With Spring Boot, use [the starter](spring-boot.md) in place of both `pawl-postgres` and `codec-jackson`.
 
 Pawl has three tables of its own. [Storage](storage.md#the-tables) says how to create them.
 
@@ -232,15 +240,18 @@ straight away. [Tasks](tasks.md) covers the policies, and what it means for a ta
 ## Start it
 
 ```java
-var pawl = Pawl.on(new PostgresStorage(dataSource, transactionManager));
+var pawl =
+    Pawl.on(
+        new PostgresStorage(dataSource, transactionManager),
+        new JacksonCodecFactory(new JsonMapper()));
 
 var purchases =
     pawl.stateMachine("purchases", new State.New())
-        .performing(new PurchaseTasks(mail, supplier))
+        .taskHandler(new PurchaseTasks(mail, supplier))
         .start();
 ```
 
-`start` performs tasks in the background, including any left from before a restart. Close it when the
+`Pawl` is told where to keep state machines, and how to save them. `start` performs tasks in the background, including any left from before a restart. Close it when the
 application stops: it finishes what is running and starts nothing more.
 
 ## Use it
@@ -263,20 +274,17 @@ class PurchaseTest {
 
   private static final Item CHAIR = new Item("chair", "mo@example.com", 240_00);
 
-  private final VirtualTime time =
-      new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
-  private final List<String> links = new ArrayList<>();
   private int supplierFailures;
 
-  private final ManualStateMachine<State, Command, Event, Task> purchases =
-      Pawl.on(new MemoryStorage())
-          .clock(time)
-          .stateMachine("purchases", new State.New())
-          .performing(
-              new PurchaseTasks(
-                  (manager, item, purchaseId, taskId) -> links.add(taskId),
-                  (item, idempotencyKey) -> order()))
-          .manual();
+  private final PawlFixture<State, Command, Event> purchases =
+      PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
+          .running(pawl ->
+              pawl.stateMachine("purchases", new State.New())
+                  .taskHandler(
+                      new PurchaseTasks(
+                          (manager, item, purchaseId, taskId) -> {},
+                          (item, idempotencyKey) -> order()))
+                  .start());
 
   private String order() throws IOException {
     if (supplierFailures-- > 0) {
@@ -287,36 +295,37 @@ class PurchaseTest {
 
   @Test
   void an_approved_purchase_is_ordered() {
-    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
-    purchases.runDue();
-
-    time.elapse(Duration.ofDays(3), purchases);
-    purchases.reply("p-1", links.getFirst(), new Command.Approve());
-    purchases.runDue();
-
-    assertThat(purchases.state("p-1"))
-        .isEqualTo(new State.Ordered(CHAIR, "C-1"));
+    purchases
+        .given()
+            .command(new Command.RequestPurchase(CHAIR))
+            .timePasses(Duration.ofDays(3))
+            .reply(new Command.Approve())
+        .when()
+            .timePasses(Duration.ZERO)
+        .then()
+            .state(new State.Ordered(CHAIR, "C-1"));
   }
 
   @Test
   void a_purchase_nobody_answers_is_denied() {
-    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
-    time.elapse(Duration.ofDays(10), purchases);
-
-    assertThat(purchases.state("p-1"))
-        .isEqualTo(new State.Denied(CHAIR, "nobody answered"));
+    purchases
+        .given().command(new Command.RequestPurchase(CHAIR))
+        .when().timePasses(Duration.ofDays(10))
+        .then().state(new State.Denied(CHAIR, "nobody answered"));
   }
 
   @Test
   void an_order_is_retried() {
     supplierFailures = 2;
-    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
-    purchases.runDue();
-    purchases.reply("p-1", links.getFirst(), new Command.Approve());
-    time.elapse(Duration.ofMinutes(1), purchases);
-
-    assertThat(purchases.state("p-1"))
-        .isEqualTo(new State.Ordered(CHAIR, "C-1"));
+    purchases
+        .given()
+            .command(new Command.RequestPurchase(CHAIR))
+            .timePasses(Duration.ZERO)
+            .reply(new Command.Approve())
+        .when()
+            .timePasses(Duration.ofMinutes(1))
+        .then()
+            .state(new State.Ordered(CHAIR, "C-1"));
   }
 }
 ```
