@@ -178,7 +178,7 @@ final class Worker implements AutoCloseable {
     ended
         .completeOnTimeout(false, engine.timeLeft(open).toMillis() + 1, TimeUnit.MILLISECONDS)
         .thenAccept(inTime -> {
-          if (!inTime) {
+          if (Boolean.FALSE.equals(inTime)) {
             LOG.warn(
                 "attempt {} at task {} of {} is out of time and still running; starting others in"
                     + " its place",
