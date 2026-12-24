@@ -1,0 +1,119 @@
+#
+# Copyright © 2026 James Carman
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+#
+
+site_name: pawl
+site_description: Durable state machines in the database your application already has.
+site_url: https://jwcarman.org/pawl/
+repo_url: https://github.com/jwcarman/pawl
+repo_name: jwcarman/pawl
+edit_uri: edit/main/docs/
+
+docs_dir: docs
+
+validation:
+  anchors: warn
+  links:
+    absolute_links: warn
+
+# Process artifacts (superpowers specs and plans) stay out of the site.
+exclude_docs: |
+  /superpowers/
+  /requirements.*
+  overrides/
+
+theme:
+  name: material
+  custom_dir: docs/overrides
+  # The header is ink in both colour schemes, so it takes the dark small mark.
+  logo: assets/logo/ratchet-small-dark.svg
+  favicon: assets/logo/favicon.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  font:
+    text: Source Sans 3
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+# Declaring plugins replaces MkDocs' default list, so search is named here too.
+plugins:
+  - search
+  # https://llmstxt.org: an index of the docs for coding agents at /llms.txt, every page in
+  # one file at /llms-full.txt, and a Markdown copy of each page beside its HTML.
+  - llmstxt:
+      full_output: llms-full.txt
+      markdown_description: |
+        pawl is a Java 25 library for durable state machines kept in the application's own database.
+        An application writes pure rules (decide and apply) and a TaskHandler; pawl saves each step's
+        events and tasks in one transaction, then performs the tasks at least once each, with
+        retries, timeouts, durable timers and replies that arrive later. Maven coordinates:
+        `org.jwcarman.pawl`; modules `pawl-core`, `pawl-postgres` and `pawl-test`. It is an early
+        exploration and has not been released.
+      sections:
+        Start here:
+          - index.md: what pawl is and its modules
+          - guides/getting-started.md: a purchase approval, from the rules to a running state machine
+          - guides/writing-rules.md: decide and apply, planning tasks and timers, cancelling
+          - guides/tasks.md: retries, timeouts, idempotency keys, abandoned tasks
+          - guides/replies.md: answers that arrive later, and checking who gives them
+          - guides/testing.md: testing without a database or any waiting
+        Operating:
+          - guides/storage.md: the Postgres tables, transactions, several servers, snapshots, other stores
+          - guides/changing.md: changing rules and types while instances are part way through
+
+extra_css:
+  - stylesheets/jwcarman.css
+  - stylesheets/pawl.css
+
+nav:
+  - Home: index.md
+  - Guides:
+      - Getting Started: guides/getting-started.md
+      - Writing the Rules: guides/writing-rules.md
+      - Tasks: guides/tasks.md
+      - Replies: guides/replies.md
+      - Testing: guides/testing.md
+      - Storage: guides/storage.md
+      - Changing a Running State Machine: guides/changing.md

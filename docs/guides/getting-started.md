@@ -1,0 +1,312 @@
+---
+description: Build a durable purchase approval with Pawl, from the rules to a running state machine.
+---
+# Getting Started
+
+This page builds a purchase approval. Somebody asks for a chair, their manager is asked, and if the
+answer is yes the chair is ordered. The manager may take a week, and the server may restart twice in
+the meantime.
+
+## Add the modules
+
+Pawl needs Java 25. It is not on Maven Central yet, so build it from source first with
+`./mvnw install -DskipTests`.
+
+```xml
+<dependency>
+  <groupId>org.jwcarman.pawl</groupId>
+  <artifactId>pawl-postgres</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+  <groupId>org.jwcarman.pawl</groupId>
+  <artifactId>pawl-test</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <scope>test</scope>
+</dependency>
+```
+
+Pawl has three tables of its own. [Storage](storage.md#the-tables) says how to create them.
+
+## Say what can happen
+
+Three kinds of message, each a sealed interface of records:
+
+```java
+public record Item(String name, String manager, int cents) {}
+
+public sealed interface Command {
+  record RequestPurchase(Item item) implements Command {}
+  record Approve() implements Command {}
+  record Deny(String reason) implements Command {}
+  record RecordNoAnswer() implements Command {}
+  record RecordOrder(String confirmation) implements Command {}
+  record RecordNoOrder() implements Command {}
+}
+
+public sealed interface Event {
+  record PurchaseRequested(Item item) implements Event {}
+  record PurchaseApproved() implements Event {}
+  record PurchaseDenied(String reason) implements Event {}
+  record ItemOrdered(String confirmation) implements Event {}
+  record OrderUnconfirmed() implements Event {}
+}
+
+public sealed interface Task {
+  record AskManager(Item item) implements Task {}
+  record OrderItem(Item item) implements Task {}
+}
+```
+
+- A **command** asks for something. It is named as an instruction, and it may be ignored.
+- An **event** is a fact. It is named in the past tense, and it is kept.
+- A **task** is work in the outside world, such as sending mail or calling another service.
+
+## Write the rules
+
+Each state is a record that knows two things. `decide` says what a command means here. `apply` says
+which state an event leads to.
+
+```java
+public sealed interface State extends SmartState<State, Command, Event, Task> {
+
+  record New() implements State {
+    @Override
+    public Decision<Event, Task> decide(Command command, Instant now) {
+      return command instanceof Command.RequestPurchase(Item item)
+          ? happened(new Event.PurchaseRequested(item))
+              .perform(new Task.AskManager(item))
+          : ignore();
+    }
+
+    @Override
+    public State apply(Event event) {
+      return event instanceof Event.PurchaseRequested(Item item)
+          ? new Waiting(item)
+          : unexpected(event);
+    }
+  }
+
+  record Waiting(Item item) implements State {
+    @Override
+    public Decision<Event, Task> decide(Command command, Instant now) {
+      return switch (command) {
+        case Command.Approve() ->
+            happened(new Event.PurchaseApproved())
+                .perform(new Task.OrderItem(item));
+        case Command.Deny(String reason) ->
+            happened(new Event.PurchaseDenied(reason));
+        case Command.RecordNoAnswer() ->
+            happened(new Event.PurchaseDenied("nobody answered"));
+        default -> ignore();
+      };
+    }
+
+    @Override
+    public State apply(Event event) {
+      return switch (event) {
+        case Event.PurchaseApproved() -> new Ordering(item);
+        case Event.PurchaseDenied(String reason) -> new Denied(item, reason);
+        default -> unexpected(event);
+      };
+    }
+  }
+
+  record Ordering(Item item) implements State {
+    @Override
+    public Decision<Event, Task> decide(Command command, Instant now) {
+      return switch (command) {
+        case Command.RecordOrder(String confirmation) ->
+            happened(new Event.ItemOrdered(confirmation));
+        case Command.RecordNoOrder() -> happened(new Event.OrderUnconfirmed());
+        default -> ignore();
+      };
+    }
+
+    @Override
+    public State apply(Event event) {
+      return switch (event) {
+        case Event.ItemOrdered(String confirmation) ->
+            new Ordered(item, confirmation);
+        case Event.OrderUnconfirmed() -> new NeedsAttention(item);
+        default -> unexpected(event);
+      };
+    }
+  }
+
+  record Ordered(Item item, String confirmation) implements State {}
+
+  record Denied(Item item, String reason) implements State {}
+
+  record NeedsAttention(Item item) implements State {}
+
+  /** What a finished purchase does. */
+  @Override
+  default Decision<Event, Task> decide(Command command, Instant now) {
+    return ignore();
+  }
+
+  @Override
+  default State apply(Event event) {
+    return unexpected(event);
+  }
+
+  default State unexpected(Event event) {
+    throw new IllegalStateException(event + " cannot happen in " + this);
+  }
+}
+```
+
+There is no mail in it, no database and no clock. [Writing the Rules](writing-rules.md) explains why.
+
+## Perform the tasks
+
+One class does all the work the rules can ask for:
+
+```java
+final class PurchaseTasks implements TaskHandler<Task, Command> {
+
+  private final Mail mail;
+  private final Supplier supplier;
+
+  PurchaseTasks(Mail mail, Supplier supplier) {
+    this.mail = mail;
+    this.supplier = supplier;
+  }
+
+  @Override
+  public TaskPolicy policyFor(Task task) {
+    return switch (task) {
+      // Three tries at sending the mail, and ten days for somebody to answer it.
+      case Task.AskManager _ ->
+          TaskPolicy.retrying(3).within(Duration.ofDays(10));
+      case Task.OrderItem _ -> TaskPolicy.retrying(5);
+    };
+  }
+
+  @Override
+  public TaskOutcome<Command> perform(Task task, TaskContext context)
+      throws IOException {
+    return switch (task) {
+      case Task.AskManager(Item item) -> {
+        mail.askToApprove(
+            item.manager(), item, context.instanceId(), context.taskId());
+        yield TaskOutcome.awaitReply();
+      }
+      case Task.OrderItem(Item item) ->
+          TaskOutcome.tell(
+              new Command.RecordOrder(supplier.order(item, context.taskId())));
+    };
+  }
+
+  @Override
+  public Optional<Command> onAbandoned(AbandonedTask<Task> abandoned) {
+    return Optional.of(
+        switch (abandoned) {
+          case AbandonedTask.Known<Task> known ->
+              switch (known.task()) {
+                case Task.AskManager _ -> new Command.RecordNoAnswer();
+                case Task.OrderItem _ -> new Command.RecordNoOrder();
+              };
+          case AbandonedTask.Unreadable<Task> _ -> new Command.RecordNoOrder();
+        });
+  }
+}
+```
+
+`awaitReply` says the question has been asked and the answer will come later. `tell` answers
+straight away. [Tasks](tasks.md) covers the policies, and what it means for a task to be abandoned.
+
+## Start it
+
+```java
+var pawl = Pawl.on(new PostgresStorage(dataSource, transactionManager));
+
+var purchases =
+    pawl.stateMachine("purchases", new State.New())
+        .performing(new PurchaseTasks(mail, supplier))
+        .start();
+```
+
+`start` performs tasks in the background, including any left from before a restart. Close it when the
+application stops: it finishes what is running and starts nothing more.
+
+## Use it
+
+```java
+var chair = new Item("chair", "mo@example.com", 240_00);
+purchases.tell("p-1", new Command.RequestPurchase(chair));
+
+purchases.state("p-1");   // Waiting[item=Item[name=chair, …]]
+purchases.history("p-1"); // PurchaseRequested, and when
+```
+
+`p-1` is your own id for this purchase. When the manager answers, pass the answer on with the two ids
+the mail carried. [Replies](replies.md) shows how.
+
+## Test it
+
+```java
+class PurchaseTest {
+
+  private static final Item CHAIR = new Item("chair", "mo@example.com", 240_00);
+
+  private final VirtualTime time =
+      new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
+  private final List<String> links = new ArrayList<>();
+  private int supplierFailures;
+
+  private final ManualStateMachine<State, Command, Event, Task> purchases =
+      Pawl.on(new MemoryStorage())
+          .clock(time)
+          .stateMachine("purchases", new State.New())
+          .performing(
+              new PurchaseTasks(
+                  (manager, item, purchaseId, taskId) -> links.add(taskId),
+                  (item, idempotencyKey) -> order()))
+          .manual();
+
+  private String order() throws IOException {
+    if (supplierFailures-- > 0) {
+      throw new IOException("the supplier is down");
+    }
+    return "C-1";
+  }
+
+  @Test
+  void an_approved_purchase_is_ordered() {
+    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
+    purchases.runDue();
+
+    time.elapse(Duration.ofDays(3), purchases);
+    purchases.reply("p-1", links.getFirst(), new Command.Approve());
+    purchases.runDue();
+
+    assertThat(purchases.state("p-1"))
+        .isEqualTo(new State.Ordered(CHAIR, "C-1"));
+  }
+
+  @Test
+  void a_purchase_nobody_answers_is_denied() {
+    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
+    time.elapse(Duration.ofDays(10), purchases);
+
+    assertThat(purchases.state("p-1"))
+        .isEqualTo(new State.Denied(CHAIR, "nobody answered"));
+  }
+
+  @Test
+  void an_order_is_retried() {
+    supplierFailures = 2;
+    purchases.tell("p-1", new Command.RequestPurchase(CHAIR));
+    purchases.runDue();
+    purchases.reply("p-1", links.getFirst(), new Command.Approve());
+    time.elapse(Duration.ofMinutes(1), purchases);
+
+    assertThat(purchases.state("p-1"))
+        .isEqualTo(new State.Ordered(CHAIR, "C-1"));
+  }
+}
+```
+
+No database, and no waiting. See [Testing](testing.md).

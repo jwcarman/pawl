@@ -1,0 +1,66 @@
+---
+description: Durable state machines for Java, in the database your application already has.
+---
+<div class="jw-hero" markdown>
+
+# <img class="jw-hero__mark" src="assets/logo/ratchet.svg#only-light" alt=""><img class="jw-hero__mark" src="assets/logo/ratchet-dark.svg#only-dark" alt="">pawl
+
+<p class="jw-hero__tagline">Durable state machines in the database your application already has.</p>
+
+</div>
+
+A pawl is the little catch that stops a ratchet slipping backwards. This one does it for the
+processes in your application: an order, an approval, an import. Each step is saved with the work
+it calls for, and a crash never undoes it.
+
+You write the rules as plain functions. Given a state and a command, they say what happened and
+what needs doing next:
+
+```java
+record New() implements State {
+  @Override
+  public Decision<Event, Task> decide(Command command, Instant now) {
+    return command instanceof Command.RequestPurchase(Item item)
+        ? happened(new Event.PurchaseRequested(item))
+            .perform(new Task.AskManager(item))
+        : ignore();
+  }
+
+  @Override
+  public State apply(Event event) {
+    return event instanceof Event.PurchaseRequested(Item item)
+        ? new Waiting(item)
+        : unexpected(event);
+  }
+}
+```
+
+Pawl saves the event and the task in one transaction, then performs the task: after a crash, after
+a failure, or after somebody has taken a week to answer.
+
+!!! warning "An early exploration"
+    Nothing has been released, the name is a working title, and the API and the tables will change
+    without notice.
+
+## What you get
+
+- **Nothing falls between two steps.** What happened and what to do about it are saved together, or
+  not at all.
+- **Tasks that finish.** Each is retried with pauses until it works, runs out of attempts or runs out
+  of time. Your rules are told which.
+- **Waiting that costs nothing.** A timer or an unanswered question is a row in a table, not a
+  thread.
+- **Rules you can test.** They take a state, a command and the time, so a ten-day wait is tested in
+  milliseconds, without a database.
+- **Nothing else to run.** No server, no broker, no scheduler. Any number of copies of your
+  application can share the work.
+
+## Modules
+
+| Module | What it is for |
+|---|---|
+| `pawl-core` | writing and running state machines |
+| `pawl-postgres` | keeping them in Postgres |
+| `pawl-test` | testing them without a database, and testing new stores |
+
+Start with [Getting Started](guides/getting-started.md).

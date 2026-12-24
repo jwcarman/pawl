@@ -1,0 +1,18 @@
+/* pawl's own additions to the shared jwcarman theme. */
+
+/* The ratchet beside the landing-page title. */
+.md-typeset .jw-hero h1:has(.jw-hero__mark) {
+  display: flex;
+  align-items: center;
+}
+
+.md-typeset .jw-hero__mark {
+  height: 1.3em;
+  width: auto;
+  margin: 0 0.12em 0 -0.05em;
+}
+
+/* A name in a table's first column stays in one piece. */
+.md-typeset td:first-child code {
+  white-space: nowrap;
+}

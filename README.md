@@ -1,7 +1,20 @@
-# Pawl
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/ratchet-dark.svg">
+    <img alt="" src="docs/assets/logo/ratchet.svg" width="72" height="72" align="middle">
+  </picture>
+  Pawl
+</h1>
 
 [![CI](https://github.com/jwcarman/pawl/actions/workflows/maven.yml/badge.svg)](https://github.com/jwcarman/pawl/actions/workflows/maven.yml)
+[![Maven Central](https://img.shields.io/maven-central/v/org.jwcarman.pawl/pawl-core)](https://central.sonatype.com/namespace/org.jwcarman.pawl)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Java](https://img.shields.io/badge/dynamic/xml?url=https://raw.githubusercontent.com/jwcarman/pawl/main/pom.xml&query=//*[local-name()='java.release']/text()&label=Java&color=orange)](https://github.com/jwcarman/pawl/blob/main/pom.xml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/jwcarman/pawl/badge)](https://scorecard.dev/viewer/?uri=github.com/jwcarman/pawl)
+
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_pawl&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_pawl)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_pawl&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_pawl)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_pawl&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=jwcarman_pawl)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_pawl&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jwcarman_pawl)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=jwcarman_pawl&metric=coverage)](https://sonarcloud.io/summary/new_code?id=jwcarman_pawl)
 
@@ -24,6 +37,9 @@ orders.tell("o-1", new Command.PlaceOrder(order));
 
 [OrderMachine](pawl-postgres/src/test/java/org/jwcarman/pawl/examples/OrderMachine.java) is that
 example in full.
+
+The [documentation](https://jwcarman.org/pawl/) starts with a purchase approval, built from the rules
+up.
 
 > **This is an early exploration.** Nothing has been released, the name is a working title, and the
 > API and the tables will change without notice.
