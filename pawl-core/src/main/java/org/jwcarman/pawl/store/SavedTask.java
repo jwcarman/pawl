@@ -28,8 +28,10 @@ import org.jwcarman.pawl.Backoff;
  *
  * @param id different for every task, in any instance
  * @param position its place among the tasks created by the same step
- * @param traceParent the trace that asked for it, as the {@code traceparent} of W3C Trace Context.
- *     Empty if nobody was tracing.
+ * @param firstDue when it was first to be performed. The same as {@code createdAt}, unless it was
+ *     put off on purpose.
+ * @param traceContext the trace that asked for it, as the headers a tracer would send with a
+ *     request, each on a line of its own. Empty if nobody was tracing.
  */
 public record SavedTask(
     UUID id,
@@ -37,8 +39,9 @@ public record SavedTask(
     byte[] body,
     Limits limits,
     Instant createdAt,
+    Instant firstDue,
     Instant deadline,
-    Optional<String> traceParent,
+    Optional<String> traceContext,
     Progress progress) {
 
   @Override
@@ -51,26 +54,36 @@ public record SavedTask(
                 var itsBody,
                 var itsLimits,
                 var itsCreatedAt,
+                var itsFirstDue,
                 var itsDeadline,
-                var itsTraceParent,
+                var itsTraceContext,
                 var itsProgress)
         && id.equals(itsId)
         && position == itsPosition
         && Arrays.equals(body, itsBody)
         && limits.equals(itsLimits)
         && createdAt.equals(itsCreatedAt)
+        && firstDue.equals(itsFirstDue)
         && deadline.equals(itsDeadline)
-        && traceParent.equals(itsTraceParent)
+        && traceContext.equals(itsTraceContext)
         && progress.equals(itsProgress);
   }
 
   @Override
   public int hashCode() {
     return Objects.hash(
-        id, position, Arrays.hashCode(body), limits, createdAt, deadline, traceParent, progress);
+        id,
+        position,
+        Arrays.hashCode(body),
+        limits,
+        createdAt,
+        firstDue,
+        deadline,
+        traceContext,
+        progress);
   }
 
-  /** Says how long the body is and not what is in it, which may be private. */
+  /** Leaves out the body and the trace headers, which may be private. */
   @Override
   public String toString() {
     return "SavedTask["
@@ -90,11 +103,11 @@ public record SavedTask(
         + "createdAt="
         + createdAt
         + ", "
+        + "firstDue="
+        + firstDue
+        + ", "
         + "deadline="
         + deadline
-        + ", "
-        + "traceParent="
-        + traceParent
         + ", "
         + "progress="
         + progress

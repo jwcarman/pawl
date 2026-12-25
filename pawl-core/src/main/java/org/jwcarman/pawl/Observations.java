@@ -18,7 +18,6 @@ package org.jwcarman.pawl;
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.transport.Kind;
-import io.micrometer.observation.transport.ReceiverContext;
 import io.micrometer.observation.transport.SenderContext;
 import java.util.HashMap;
 import java.util.Locale;
@@ -28,17 +27,18 @@ import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * What a registry is told about one state machine, for metrics and traces.
  *
  * <p>A task is performed later, on another thread and perhaps another server, so the trace it
- * belongs to is saved with it, as the {@code traceparent} of W3C Trace Context. The sender and
- * receiver contexts are how Micrometer is asked to write that and to read it.
+ * belongs to is saved with it, as whatever headers the application's tracer writes. The sender and
+ * receiver contexts are how Micrometer is asked to write them and to read them.
  */
 record Observations(ObservationRegistry registry, String stateMachine) {
 
-  private static final String TRACE_PARENT = "traceparent";
+  private static final String SEPARATOR = ": ";
   private static final String OUTCOME = "pawl.outcome";
   private static final String FAILED = "failed";
 
@@ -48,29 +48,45 @@ record Observations(ObservationRegistry registry, String stateMachine) {
    * @param change is given the trace to save with the tasks it creates
    */
   Receipt tell(String instanceId, Function<Optional<String>, Receipt> change) {
-    return command("tell", instanceId, _ -> {}, change);
+    var sending = new SenderContext<Map<String, String>>(Map::put, Kind.PRODUCER);
+    return command("tell", instanceId, sending, _ -> {}, change);
   }
 
-  /** As {@link #tell}, for one that answers a task. */
-  Receipt reply(String instanceId, UUID taskId, Function<Optional<String>, Receipt> change) {
-    return command("reply", instanceId, observation -> identify(observation, taskId), change);
+  /**
+   * As {@link #tell}, for one that answers a task.
+   *
+   * @param question finds the trace that asked for the task, if a tracer wants to know
+   */
+  Receipt reply(
+      String instanceId,
+      UUID taskId,
+      Supplier<Optional<String>> question,
+      Function<Optional<String>, Receipt> change) {
+    return command(
+        "reply",
+        instanceId,
+        new ReplyObservation(() -> headers(question.get())),
+        observation -> identify(observation, taskId),
+        change);
   }
 
   private Receipt command(
       String verb,
       String instanceId,
+      SenderContext<Map<String, String>> sending,
       Consumer<Observation> also,
       Function<Optional<String>, Receipt> change) {
     Map<String, String> headers = new HashMap<>();
+    sending.setCarrier(headers);
     Observation observation =
-        Observation.createNotStarted("pawl." + verb, () -> sending(headers), registry)
+        Observation.createNotStarted("pawl." + verb, () -> sending, registry)
             .contextualName(verb + " " + stateMachine);
     also.accept(observation);
     return observed(
         observation,
         instanceId,
         () -> {
-          Receipt receipt = change.apply(Optional.ofNullable(headers.get(TRACE_PARENT)));
+          Receipt receipt = change.apply(written(headers));
           observation.lowCardinalityKeyValue(OUTCOME, lowerCase(receipt));
           return receipt;
         });
@@ -119,7 +135,10 @@ record Observations(ObservationRegistry registry, String stateMachine) {
   private Observation received(String name, String verb, OpenTask<?> open) {
     String type = open.task().map(Observations::typeOf).orElse("unreadable");
     Observation observation =
-        Observation.createNotStarted(name, () -> receiving(open.traceParent()), registry)
+        Observation.createNotStarted(
+                name,
+                () -> new TaskObservation(headers(open.traceContext()), open.isPutOff()),
+                registry)
             .contextualName(verb + " " + type)
             .lowCardinalityKeyValue("pawl.task.type", type);
     identify(observation, open.id());
@@ -153,16 +172,29 @@ record Observations(ObservationRegistry registry, String stateMachine) {
     }
   }
 
-  private static SenderContext<Map<String, String>> sending(Map<String, String> headers) {
-    SenderContext<Map<String, String>> context = new SenderContext<>(Map::put, Kind.PRODUCER);
-    context.setCarrier(headers);
-    return context;
+  /** A line for each header, as HTTP has them. No header's value can hold a line break. */
+  private static Optional<String> written(Map<String, String> headers) {
+    return headers.isEmpty()
+        ? Optional.empty()
+        : Optional.of(
+            headers.entrySet().stream()
+                .map(header -> header.getKey() + SEPARATOR + header.getValue())
+                .collect(Collectors.joining("\n")));
   }
 
-  private static ReceiverContext<Map<String, String>> receiving(Optional<String> traceParent) {
-    ReceiverContext<Map<String, String>> context = new ReceiverContext<>(Map::get, Kind.CONSUMER);
-    context.setCarrier(traceParent.map(value -> Map.of(TRACE_PARENT, value)).orElse(Map.of()));
-    return context;
+  private static Map<String, String> headers(Optional<String> traceContext) {
+    return traceContext.map(Observations::read).orElse(Map.of());
+  }
+
+  /** Skips what is not a header: losing a trace must never lose a task. */
+  private static Map<String, String> read(String traceContext) {
+    Map<String, String> headers = new HashMap<>();
+    traceContext
+        .lines()
+        .map(line -> line.split(SEPARATOR, 2))
+        .filter(header -> header.length == 2)
+        .forEach(header -> headers.put(header[0], header[1]));
+    return headers;
   }
 
   private static String lowerCase(Object value) {

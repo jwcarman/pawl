@@ -61,8 +61,8 @@ Open [Grafana](http://localhost:3000/explore), choose Tempo and TraceQL, and loo
 { span.pawl.instance.id = "<id>" }
 ```
 
-There are two traces: the request that asked for the chair, and the one that approved it. The second
-has every attempt at the order, including any made after you killed the application and started it
+There are two traces: the request that asked for the chair, and the one that approved it, which has a
+link to the first. The second has every attempt at the order, including any made after you killed the application and started it
 again. The attempt that died with it is missing, because it never got to report anything.
 
 For metrics, choose Prometheus instead. This is how many attempts at each kind of task there were, and

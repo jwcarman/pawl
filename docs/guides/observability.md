@@ -19,7 +19,7 @@ traces.
 
 | Name | One for each | `pawl.outcome` |
 |---|---|---|
-| `pawl.tell` | command told | `accepted`, `ignored` or `failed` |
+| `pawl.tell` | command told, by the application or by a task | `accepted`, `ignored` or `failed` |
 | `pawl.reply` | reply given | `accepted`, `ignored` or `failed` |
 | `pawl.task` | attempt at a task | `finished`, `awaiting_reply` or `failed` |
 | `pawl.task.abandoned` | task abandoned | `failed`, `lost`, `expired` or `unreadable` |
@@ -50,28 +50,58 @@ the trace is saved with the task, and every attempt joins it:
 ```
 POST /purchases/42/approve
   tell purchases
-    perform OrderItem      failed, the supplier was down
-    perform OrderItem      finished 30 s later, on another server
-    perform TellRequester  asked for by the answer
+    perform OrderItem          failed, the supplier was down
+    perform OrderItem          finished 30 s later, on another server
+      tell purchases           the answer
+        perform TellRequester  asked for by the answer
 ```
+
+What led to what is always the parent: a command to its tasks, and a task to the command it answers with.
+When a task is abandoned, that and whatever it leads to are shown beside its attempts.
 
 An attempt that dies with its server is missing, because it never got to report anything. The next one shows
 which attempt it was.
 
-Attempts, and tasks that lead to other tasks, are shown side by side under the command that began it all.
+### Separate traces, linked
 
-A reply belongs to the request that brought it, and so do the tasks it leads to. To see both halves, search
-for the instance id.
+Two things have a trace of their own:
 
-What is saved is a W3C `traceparent`, which holds nothing but ids. Micrometer Tracing uses that format
-unless set up otherwise. If yours only writes another, such as B3, everything is still reported, but each
-attempt has a trace of its own.
+- **A task that was put off**, with `performAfter` or `performAt`. Otherwise one that asks for itself again
+  every day would have a trace that never ends. Each attempt at it has its own.
+- **A reply**, which belongs to the request that brought it. So do the tasks it leads to.
+
+Each has a link to the trace it came from. OpenTelemetry's
+[conventions for messages](https://opentelemetry.io/docs/specs/semconv/messaging/messaging-spans/#trace-structure)
+ask for such a link wherever work is handed over, so attempts that share a trace have one too.
+
+Micrometer does not make links by itself. The Spring Boot starter sees to it. Anywhere else, put
+`PawlTracing` ahead of Micrometer's own tracing handlers:
+
+```java
+registry.observationConfig().observationHandler(
+    new FirstMatchingCompositeObservationHandler(
+        new PawlTracing(tracer, propagator),
+        new PropagatingSenderTracingObservationHandler<>(tracer, propagator),
+        new PropagatingReceiverTracingObservationHandler<>(tracer, propagator),
+        new DefaultTracingObservationHandler(tracer)));
+```
+
+Without it the traces are the same but for the links. You can still find everything one instance did by
+searching for its id.
+
+### What is saved
+
+What is saved is whatever headers your tracer would send with a request: W3C Trace Context unless you set
+up another format, with any baggage you have it pass along. They are saved as they are, and your
+`CodecFactory` does not see them. So if you encrypt what Pawl saves, keep private values out of baggage.
+
+Links need W3C Trace Context. With another format, such as B3, everything but the links works.
 
 ## Try it
 
 [pawl-example](https://github.com/jwcarman/pawl/tree/main/pawl-example) starts Grafana along with its
 database. Its README shows where to find a purchase's traces.
 
-This is an approval there, with a supplier that failed twice before it took the order:
+This is an approval there, with a supplier that failed once before it took the order. The chains are links:
 
-![A trace in Grafana: the approval request, the reply inside it, and three attempts at OrderItem one after another, the first two failed](../assets/trace.png)
+![A trace in Grafana: the approval request, the reply inside it, and two attempts at OrderItem one after the other, the first failed and the second with its answer inside it](../assets/trace.png)

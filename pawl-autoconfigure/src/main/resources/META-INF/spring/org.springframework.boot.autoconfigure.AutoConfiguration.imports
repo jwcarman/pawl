@@ -1,1 +1,2 @@
 org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration
+org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfiguration

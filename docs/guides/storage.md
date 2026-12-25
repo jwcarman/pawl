@@ -94,7 +94,8 @@ Add compression first and encryption last. Encrypted bytes do not get any smalle
 with [a customizer](spring-boot.md#compressing-and-encrypting).
 
 Everything else stays readable, because work is found by it: the names of state machines, instance and task
-ids, times, attempts and retry policies. So keep private data out of instance ids.
+ids, times, attempts and retry policies. So keep private data out of instance ids. If you use tracing,
+[the trace's headers](observability.md#traces-that-outlive-a-request) are readable too.
 
 Every server needs the same transform. One that cannot read a task leaves it alone and logs an error, as
 it does with [a task from a newer version](changing.md#tasks-that-cannot-be-read).

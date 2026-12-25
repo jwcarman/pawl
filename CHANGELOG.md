@@ -24,7 +24,8 @@ Nothing has been released yet. This is what the first release would hold.
 - **Compression and encryption** of saved states, events and tasks, by adding them to the `CodecFactory`.
 - **Any format**: states, events and tasks are saved with the `CodecFactory` you give `Pawl`.
 - **Metrics and traces** through Micrometer, for every command, reply, attempt at a task and abandoned task. A
-  task is performed as part of the trace that asked for it, even after a restart or on another server.
+  task is performed as part of the trace that asked for it, even after a restart or on another server. One that was
+  put off, and a reply, have a trace of their own with a link to where they came from.
 - **`PawlFixture`**, in `pawl-test`: given, when, then for state machines, with no database and no waiting. It
   also checks that every event, state and task can be read back, and that replay leads to the same state.
 - **`pawl-spring-boot-starter`** gives a Spring Boot application a `Pawl` on its own database.

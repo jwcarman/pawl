@@ -31,7 +31,8 @@ import org.jwcarman.pawl.store.SavedTask.Status;
  * @param position its place among the tasks saved by the same step
  * @param policy fixed when it was saved, like everything but {@code progress}. Its total timeout
  *     has become the deadline.
- * @param traceParent the trace that asked for it, if anybody was tracing
+ * @param firstDue when it was first to be performed
+ * @param traceContext the trace that asked for it, if anybody was tracing
  */
 record OpenTask<T>(
     UUID id,
@@ -40,8 +41,9 @@ record OpenTask<T>(
     Content<T> content,
     Limits policy,
     Instant createdAt,
+    Instant firstDue,
     Instant deadline,
-    Optional<String> traceParent,
+    Optional<String> traceContext,
     Progress progress) {
 
   sealed interface Content<T> {
@@ -90,7 +92,7 @@ record OpenTask<T>(
       TaskPolicy policy,
       Instant now,
       Instant due,
-      Optional<String> traceParent) {
+      Optional<String> traceContext) {
     return new OpenTask<>(
         UUID.randomUUID(),
         instanceId,
@@ -98,13 +100,19 @@ record OpenTask<T>(
         new Content.Readable<>(task),
         new Limits(policy.maxAttempts(), policy.attemptTimeout(), policy.backoff()),
         now,
+        due,
         due.plus(policy.totalTimeout()),
-        traceParent,
+        traceContext,
         new Progress(Status.PENDING, 0, due));
   }
 
   Optional<T> task() {
     return content.known();
+  }
+
+  /** Whether the state machine asked for it to be done later, and not at once. */
+  boolean isPutOff() {
+    return firstDue.isAfter(createdAt);
   }
 
   Status status() {
@@ -127,8 +135,9 @@ record OpenTask<T>(
         content,
         policy,
         createdAt,
+        firstDue,
         deadline,
-        traceParent,
+        traceContext,
         new Progress(next, attempts, at));
   }
 

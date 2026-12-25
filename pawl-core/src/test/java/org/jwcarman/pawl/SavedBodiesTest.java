@@ -48,6 +48,7 @@ class SavedBodiesTest {
         new SavedTask.Limits(1, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
         Instant.EPOCH,
         Instant.EPOCH,
+        Instant.EPOCH,
         Optional.empty(),
         new SavedTask.Progress(SavedTask.Status.PENDING, 0, Instant.EPOCH));
   }
@@ -85,6 +86,7 @@ class SavedBodiesTest {
         new SavedTask.Limits(
             maxAttempts, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
         created,
+        Instant.EPOCH,
         deadline,
         Optional.empty(),
         new SavedTask.Progress(SavedTask.Status.PENDING, 0, Instant.EPOCH));
@@ -97,8 +99,22 @@ class SavedBodiesTest {
         task.body(),
         task.limits(),
         task.createdAt(),
+        task.firstDue(),
         task.deadline(),
         Optional.of("a trace"),
+        task.progress());
+  }
+
+  private static SavedTask putOff(SavedTask task, Instant firstDue) {
+    return new SavedTask(
+        task.id(),
+        task.position(),
+        task.body(),
+        task.limits(),
+        task.createdAt(),
+        firstDue,
+        task.deadline(),
+        task.traceContext(),
         task.progress());
   }
 
@@ -118,6 +134,7 @@ class SavedBodiesTest {
             task(0, 2, Instant.EPOCH, Instant.EPOCH),
             task(0, 1, later, Instant.EPOCH),
             task(0, 1, Instant.EPOCH, later),
+            putOff(task(0, 1, Instant.EPOCH, Instant.EPOCH), later),
             traced(task(0, 1, Instant.EPOCH, Instant.EPOCH))));
   }
 

@@ -92,10 +92,12 @@ public abstract class StoreContract {
             Duration.ofMillis(1_500),
             new Backoff(Duration.ofMillis(250), 1.5, Duration.ofSeconds(30))),
         createdAt,
+        createdAt.plus(Duration.ofHours(position)),
         createdAt.plus(Duration.ofDays(10)),
         // One that was being traced, and one that was not.
         position == 0
-            ? Optional.of("00-" + "a".repeat(32) + "-" + "b".repeat(16) + "-01")
+            ? Optional.of(
+                "traceparent: 00-" + "a".repeat(32) + "-" + "b".repeat(16) + "-01\nbaggage: k=v")
             : Optional.empty(),
         new SavedTask.Progress(SavedTask.Status.PENDING, 0, actionableAt));
   }
@@ -239,8 +241,9 @@ public abstract class StoreContract {
                     task.body(),
                     task.limits(),
                     task.createdAt(),
+                    task.firstDue(),
                     task.deadline(),
-                    task.traceParent(),
+                    task.traceContext(),
                     running),
                 other));
   }
@@ -317,8 +320,9 @@ public abstract class StoreContract {
         task.body(),
         task.limits(),
         task.createdAt(),
+        task.firstDue(),
         deadline,
-        task.traceParent(),
+        task.traceContext(),
         new SavedTask.Progress(
             SavedTask.Status.RUNNING, attemptsMade, task.progress().actionableAt()));
   }

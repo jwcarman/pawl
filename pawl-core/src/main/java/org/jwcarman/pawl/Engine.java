@@ -96,10 +96,17 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
                 observations.reply(
                     instanceId,
                     id,
+                    () -> traceOf(instanceId, id),
                     trace ->
                         atomically(instanceId, draft -> draft.tracedBy(trace).reply(id, command))))
             .orElse(Receipt.IGNORED)
         : Receipt.IGNORED;
+  }
+
+  /** The trace that asked for a task, if it is still open. */
+  private Optional<String> traceOf(String instanceId, UUID taskId) {
+    return Optional.ofNullable(instances.load(instanceId).tasks().get(taskId))
+        .flatMap(OpenTask::traceContext);
   }
 
   /** Empty for anything that is not an id, because it may have come from anybody. */
@@ -349,7 +356,31 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       return () -> failed(open, e);
     }
     Observations.cameTo(observation, outcome);
-    return () -> atomically(open.instanceId(), draft -> draft.finished(open, outcome));
+    return () -> record(open, outcome);
+  }
+
+  /**
+   * Records what an attempt came to. A command it has for the state machine is observed like any
+   * other, so that what the command asks for is seen to come from it.
+   */
+  private void record(OpenTask<T> open, TaskOutcome<C> outcome) {
+    if (hasCommand(outcome)) {
+      observations.tell(
+          open.instanceId(),
+          trace ->
+              atomically(
+                  open.instanceId(), draft -> draft.tracedBy(trace).finished(open, outcome)));
+    } else {
+      atomically(open.instanceId(), draft -> draft.finished(open, outcome));
+    }
+  }
+
+  private static boolean hasCommand(TaskOutcome<?> outcome) {
+    return switch (outcome) {
+      case TaskOutcome.Finished<?>(Optional<?> command) -> command.isPresent();
+      case TaskOutcome.AwaitingReply<?>(Optional<?> command) -> command.isPresent();
+      case TaskOutcome.Failed<?> _ -> true;
+    };
   }
 
   private static TaskContext contextOf(OpenTask<?> open) {
@@ -382,8 +413,8 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     /** Says which trace any task created from now on belongs to. */
-    Draft tracedBy(Optional<String> traceParent) {
-      trace = traceParent;
+    Draft tracedBy(Optional<String> traceContext) {
+      trace = traceContext;
       return this;
     }
 
@@ -564,8 +595,8 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       };
     }
 
+    /** Says what became of the command, if there was one. */
     Receipt finished(OpenTask<T> open, TaskOutcome<C> outcome) {
-      tracedBy(open.traceParent());
       return switch (outcome) {
         case TaskOutcome.Finished<C>(Optional<C> command) -> answered(open, command);
         case TaskOutcome.AwaitingReply<C>(Optional<C> command) when stillOurs(open) -> {
@@ -575,16 +606,15 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
           } else {
             put(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
           }
-          command.ifPresent(this::step);
-          yield Receipt.ACCEPTED;
+          yield command.map(this::step).orElse(Receipt.ACCEPTED);
         }
         case TaskOutcome.Failed<C>(C command, Exception cause) when stillOurs(open) -> {
           boolean over = !again(open, cause);
-          step(command);
+          Receipt receipt = step(command);
           if (over) {
             giveUp(open, cause);
           }
-          yield Receipt.ACCEPTED;
+          yield receipt;
         }
         case TaskOutcome.AwaitingReply<C> _, TaskOutcome.Failed<C> _ -> Receipt.IGNORED;
       };
@@ -607,8 +637,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
                 open.instanceId()));
         return Receipt.IGNORED;
       }
-      command.ifPresent(this::step);
-      return Receipt.ACCEPTED;
+      return command.map(this::step).orElse(Receipt.ACCEPTED);
     }
 
     Receipt failed(OpenTask<T> open, Exception cause) {
@@ -668,7 +697,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     private void abandon(OpenTask<T> open, AbandonedTask<T> abandoned) {
-      tracedBy(open.traceParent());
+      tracedBy(open.traceContext());
       tasks.remove(open.id());
       notes.add(() -> observations.abandoned(open, abandoned));
       notes.add(() ->

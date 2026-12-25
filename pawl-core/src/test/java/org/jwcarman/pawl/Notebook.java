@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /**
  * A state machine that writes down whatever it is told, except nonsense, and asks for a task by any
- * command that starts with "do ".
+ * command that starts with "do ". One that starts with "tomorrow " asks for it a day later.
  */
 record Notebook(List<String> notes) implements SmartState<Notebook, String, String, Notebook.Job> {
 
@@ -39,6 +39,9 @@ record Notebook(List<String> notes) implements SmartState<Notebook, String, Stri
   public Decision<String, Job> decide(String command, Instant now) {
     if (command.equals("nonsense")) {
       return ignore();
+    }
+    if (command.startsWith("tomorrow ")) {
+      return happened(command).performAfter(Duration.ofDays(1), new Job(command.substring(9)));
     }
     return command.startsWith("do ")
         ? happened(command).perform(new Job(command.substring(3)))

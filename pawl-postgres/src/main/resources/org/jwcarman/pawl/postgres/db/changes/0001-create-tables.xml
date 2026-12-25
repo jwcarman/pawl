@@ -92,11 +92,15 @@
       <column name="created_at" type="TIMESTAMP WITH TIME ZONE">
         <constraints nullable="false"/>
       </column>
+      <!-- When it was first to be performed. Later than created_at if it was put off on purpose. -->
+      <column name="first_due_at" type="TIMESTAMP WITH TIME ZONE">
+        <constraints nullable="false"/>
+      </column>
       <column name="deadline" type="TIMESTAMP WITH TIME ZONE">
         <constraints nullable="false"/>
       </column>
-      <!-- The trace that asked for it, as W3C Trace Context writes it. Null if nobody was tracing. -->
-      <column name="trace_parent" type="TEXT"/>
+      <!-- The trace that asked for it, as headers, a line each. Null if nobody was tracing. -->
+      <column name="trace_context" type="TEXT"/>
       <!-- Only these three change: PENDING, RUNNING, AWAITING_REPLY or CANCELLED, and how far it has got. -->
       <column name="status" type="TEXT">
         <constraints nullable="false"/>

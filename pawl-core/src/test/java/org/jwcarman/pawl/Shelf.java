@@ -57,6 +57,7 @@ final class Shelf implements Storage {
   /** Not JSON, so whatever reads it fails, and Jackson's own message quotes it. */
   static final String RUBBISH = "card4111111111111111";
 
+  private Optional<String> retraced = Optional.empty();
   private final Map<String, Books> machines = new HashMap<>();
   private final Set<String> busy = new HashSet<>();
   private final AtomicInteger failingLooks = new AtomicInteger();
@@ -88,6 +89,11 @@ final class Shelf implements Storage {
     kept()
         .flatMap(kept -> kept.events().stream().limit(oldest))
         .forEach(e -> spoiled.add(e.body()));
+  }
+
+  /** Has every task seem to have been saved with this trace. */
+  synchronized void retrace(String traceContext) {
+    retraced = Optional.of(traceContext);
   }
 
   synchronized void restore() {
@@ -151,15 +157,16 @@ final class Shelf implements Storage {
       }
     }
 
-    private static SavedTask copy(SavedTask task, byte[] body, SavedTask.Progress progress) {
+    private SavedTask copy(SavedTask task, byte[] body, SavedTask.Progress progress) {
       return new SavedTask(
           task.id(),
           task.position(),
           body,
           task.limits(),
           task.createdAt(),
+          task.firstDue(),
           task.deadline(),
-          task.traceParent(),
+          retraced.or(task::traceContext),
           progress);
     }
 

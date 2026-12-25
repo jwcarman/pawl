@@ -39,7 +39,8 @@ The API and the tables will change without notice; check the
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
   application with no Liquibase changelog of its own must set `spring.liquibase.enabled=false`.
 - Metrics and traces go to a Micrometer `ObservationRegistry`: the application's bean with the Spring starter,
-  otherwise `Pawl.on(…).observations(registry)`. Do not wrap `tell` or `perform` in spans of your own.
+  otherwise `Pawl.on(…).observations(registry)`, with `PawlTracing` ahead of Micrometer's tracing handlers to have
+  traces linked. Do not wrap `tell` or `perform` in spans of your own.
 - Test with `PawlFixture` from `pawl-test`, not with sleeps or mocks. For the rules:
   `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().events(…).tasks(…).state(s)`.
   For the task handler too: `PawlFixture.with(codecs).running(pawl -> …start())`, where tasks are performed only by
