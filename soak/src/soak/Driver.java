@@ -73,6 +73,8 @@ final class Driver {
     volatile boolean startAccepted;
     volatile Receipt reply;
     volatile boolean replyUnsure;
+    /** Whether a reply failed, so that nobody was told what became of it. */
+    volatile boolean replyInDoubt;
     volatile Instant quietSince;
 
     Watched(String id, Kind kind) {
@@ -309,14 +311,27 @@ final class Driver {
   private void answer(Watched watched, String task) {
     try {
       watched.replyUnsure = true;
-      watched.reply = machine.reply(watched.id, task, new Command.Answer("person"));
+      told(watched, machine.reply(watched.id, task, new Command.Answer("person")));
       Receipt again = machine.reply(watched.id, task, new Command.Answer("again"));
       watched.replyUnsure = false;
       if (accepted(again)) {
         problem(watched.id, "a second reply was accepted");
       }
     } catch (RuntimeException e) {
+      watched.replyInDoubt = true;
       failed(watched.id, e);
+    }
+  }
+
+  /** A task that is performed again asks again, so there can be several replies. One may be used. */
+  private void told(Watched watched, Receipt receipt) {
+    synchronized (watched) {
+      if (accepted(watched.reply) && accepted(receipt)) {
+        problem(watched.id, "two replies were accepted");
+      }
+      if (!accepted(watched.reply)) {
+        watched.reply = receipt;
+      }
     }
   }
 
@@ -449,7 +464,10 @@ final class Driver {
         expect(id, !second || watched.replyUnsure, "a second reply was used", events);
         expect(id, !accepted(watched.reply) || answered, "an accepted reply was lost", events);
         expect(
-            id, watched.reply != Receipt.IGNORED || !answered, "an ignored reply was used", events);
+            id,
+            watched.reply != Receipt.IGNORED || !answered || watched.replyInDoubt,
+            "an ignored reply was used",
+            events);
       }
       case NAG -> {
         expect(id, after.size() <= 2 && Set.copyOf(after).size() == after.size(), "twice", events);
