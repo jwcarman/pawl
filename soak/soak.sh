@@ -60,6 +60,7 @@ stop() {
   kill $(cat ./*.pid 2>/dev/null) ${driver:-} 2>/dev/null || true
   docker rm -f -v "$db" > /dev/null 2>&1 || true
 }
+export LIQUIBASE_ANALYTICS_ENABLED=false
 touch chaos.log
 trap stop EXIT
 note() { echo "$(date -u +%FT%TZ) $*" >> chaos.log; }

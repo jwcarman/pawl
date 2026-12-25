@@ -43,6 +43,11 @@ the application and closes it before the database.
     Spring Boot will not start with Liquibase until it finds `db/changelog/db.changelog-master.yaml`.
     Pawl's tables are still created with it off.
 
+!!! tip "Turn off Liquibase's analytics"
+
+    Unless told not to, Liquibase reports how it is used to its maker, and your application waits for that
+    service whenever it starts. `spring.liquibase.analytics-enabled=false` turns it off, for Pawl's tables too.
+
 ## What you get
 
 - A `Pawl` on your `DataSource` and transaction manager, so `tell` joins your `@Transactional` methods.

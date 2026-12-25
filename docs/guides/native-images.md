@@ -48,6 +48,12 @@ still read when the application starts.
 The tables are made when it starts, as always. [Migratory](https://jwcarman.org/migratory/) puts their
 changelog in the image.
 
+## Starting fast
+
+Set `spring.liquibase.analytics-enabled=false`. Liquibase otherwise contacts its maker's analytics service
+at startup, and for an image that can be most of the time it takes: pawl-example started in 0.39 seconds with
+it and in 0.11 without.
+
 ## How it is tested
 
 Every week, [pawl-example](https://github.com/jwcarman/pawl/tree/main/pawl-example) is built as an image. A
