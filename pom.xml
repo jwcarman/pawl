@@ -28,7 +28,6 @@
         <relativePath/>
     </parent>
 
-    <!-- An exploration, and the name is a working title. -->
     <groupId>org.jwcarman.pawl</groupId>
     <artifactId>pawl-parent</artifactId>
     <version>0.1.0-SNAPSHOT</version>

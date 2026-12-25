@@ -51,8 +51,7 @@ a failure, or after somebody has taken a week to answer.
 implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) instead.
 
 !!! warning "An early exploration"
-    Nothing has been released, the name is a working title, and the API and the tables will change
-    without notice.
+    Nothing has been released, and the API and the tables will change without notice.
 
 ## What you get
 
