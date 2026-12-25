@@ -54,14 +54,14 @@ classPath:
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 509990338, hierarchicalHash: f28d42a1}
 - {name: org.jwcarman.pawl.Worker, hash: 3594356335, hierarchicalHash: d63d866f}
-- {name: org.jwcarman.pawl.jdbc.JdbcStore, hash: 1989683033, hierarchicalHash: '76982759'}
-- {name: org.jwcarman.pawl.jdbc.JdbcStore$1, hash: 185200305, hierarchicalHash: 81a2160a}
+- {name: org.jwcarman.pawl.jdbc.JdbcStore, hash: 3859130850, hierarchicalHash: e605a9e2}
+- {name: org.jwcarman.pawl.jdbc.JdbcStore$1, hash: 4246400653, hierarchicalHash: 1e320986f}
 - {name: org.jwcarman.pawl.mysql.AwkwardDriverTest, hash: 2251170155, hierarchicalHash: 13d9b8b61}
 - {name: org.jwcarman.pawl.mysql.Database, hash: 1906301960, hierarchicalHash: 719fdc08}
 - {name: org.jwcarman.pawl.mysql.MySqlStorage, hash: 1183848098, hierarchicalHash: 469016a2}
 - {name: org.jwcarman.pawl.mysql.MySqlStorageTest, hash: 2960873337, hierarchicalHash: 167e8c16f}
-- {name: org.jwcarman.pawl.mysql.MySqlStore, hash: 1457516167, hierarchicalHash: cd7815e0}
-- {name: org.jwcarman.pawl.mysql.MySqlStore$Changing, hash: 3670047912, hierarchicalHash: 131a06b2f}
+- {name: org.jwcarman.pawl.mysql.MySqlStore, hash: 4076989492, hierarchicalHash: 1d9079616}
+- {name: org.jwcarman.pawl.mysql.MySqlStore$Changing, hash: 1276476692, hierarchicalHash: 13f176948}
 - {name: org.jwcarman.pawl.mysql.MySqlTransactionTest, hash: 3952096091, hierarchicalHash: eb90335b}
 - {name: org.jwcarman.pawl.mysql.MySqlTransactionTest$A_caller_who_read_something_before_the_instance_changed,
   hash: 3706088140, hierarchicalHash: 1c8769e27}
@@ -139,7 +139,7 @@ files:
   classes:
   - name: org.jwcarman.pawl.mysql.MySqlStore
     mutants:
-    - line: 86
+    - line: 104
       method: lock
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/SavedInstance;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -149,7 +149,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 87
+    - line: 105
       method: lock
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/SavedInstance;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -159,7 +159,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 96
+    - line: 114
       method: lambda$tryLock$0
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -168,7 +168,7 @@ files:
       killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:a_new_instance_that_nothing_happens_to_leaves_no_row()]
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.MySqlStorageTest]
-    - line: 96
+    - line: 114
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -177,7 +177,7 @@ files:
       killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:a_new_instance_that_nothing_happens_to_leaves_no_row()]
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest]
-    - line: 98
+    - line: 116
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -186,14 +186,14 @@ files:
       killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest]
-    - line: 98
+    - line: 116
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [24]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest]
-    - line: 99
+    - line: 117
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -202,14 +202,14 @@ files:
       killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest]
-    - line: 99
+    - line: 117
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [34]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest]
-    - line: 107
+    - line: 125
       method: lambda$locked$0
       methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/SavedInstance;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -219,7 +219,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 107
+    - line: 125
       method: locked
       methodDesc: (Ljava/lang/String;Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -229,7 +229,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 128
+    - line: 146
       method: lambda$workOut$0
       methodDesc: (Ljava/util/function/Function;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -239,7 +239,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 129
+    - line: 147
       method: workOut
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Ljava/util/function/Function;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -249,7 +249,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 129
+    - line: 147
       method: workOut
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Ljava/util/function/Function;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -259,7 +259,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 130
+    - line: 148
       method: workOut
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Ljava/util/function/Function;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -269,7 +269,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 130
+    - line: 148
       method: workOut
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Ljava/util/function/Function;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -279,7 +279,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 139
+    - line: 157
       method: workOut
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Ljava/util/function/Function;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -289,7 +289,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 144
+    - line: 162
       method: events
       methodDesc: (Ljava/lang/String;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -299,7 +299,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 144
+    - line: 162
       method: events
       methodDesc: (Ljava/lang/String;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -309,7 +309,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 145
+    - line: 163
       method: events
       methodDesc: (Ljava/lang/String;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -319,7 +319,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 148
+    - line: 166
       method: events
       methodDesc: (Ljava/lang/String;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -329,7 +329,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 155
+    - line: 173
       method: events
       methodDesc: (Ljava/lang/String;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -339,7 +339,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 156
+    - line: 174
       method: lambda$events$0
       methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/SavedEvent;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -349,7 +349,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 173
+    - line: 191
       method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -359,7 +359,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 181
+    - line: 199
       method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -369,7 +369,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 181
+    - line: 199
       method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -379,7 +379,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 182
+    - line: 200
       method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -389,7 +389,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 184
+    - line: 202
       method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
@@ -399,7 +399,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 194
+    - line: 212
       method: lambda$take$0
       methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/Store$Claimed;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -409,7 +409,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 196
+    - line: 214
       method: take
       methodDesc: (Ljava/time/Instant;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -419,7 +419,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 196
+    - line: 214
       method: take
       methodDesc: (Ljava/time/Instant;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -429,7 +429,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 209
+    - line: 227
       method: take
       methodDesc: (Ljava/time/Instant;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -439,7 +439,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 210
+    - line: 228
       method: lambda$take$1
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/store/Store$Claimed;)Lorg/jwcarman/pawl/store/Store$Claimed;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -449,7 +449,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 217
+    - line: 235
       method: running
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -459,7 +459,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 228
+    - line: 246
       method: running
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -469,7 +469,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 229
+    - line: 247
       method: running
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -479,7 +479,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 229
+    - line: 247
       method: running
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
@@ -489,17 +489,46 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 234
-      method: spentByAttempts
-      methodDesc: ()Ljava/lang/String;
+    - line: 252
+      method: findSpent
+      methodDesc: (Ljava/lang/Object;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [4]
+      indexes: [79]
       status: KILLED
       killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 244
+    - line: 254
+      method: findSpent
+      methodDesc: (Ljava/lang/Object;II)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+      indexes: [30]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
+      killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
+        org.jwcarman.pawl.mysql.MySqlTransactionTest]
+    - line: 255
+      method: findSpent
+      methodDesc: (Ljava/lang/Object;II)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+      indexes: [55]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
+      killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
+        org.jwcarman.pawl.mysql.MySqlTransactionTest]
+    - line: 256
+      method: lambda$findSpent$0
+      methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/Store$Spent;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [6]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.mysql.MySqlStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.mysql.MySqlStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
+      killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest]
+    - line: 263
       method: moment
       methodDesc: (Ljava/time/Instant;)Ljava/time/LocalDateTime;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -509,7 +538,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 249
+    - line: 268
       method: instant
       methodDesc: (Ljava/sql/ResultSet;Ljava/lang/String;)Ljava/time/Instant;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -519,7 +548,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.AwkwardDriverTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 254
+    - line: 273
       method: id
       methodDesc: (Ljava/util/UUID;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -529,7 +558,7 @@ files:
       killingTestClass: org.jwcarman.pawl.mysql.MySqlStorageTest
       coveringTestClasses: [org.jwcarman.pawl.mysql.AwkwardDriverTest, org.jwcarman.pawl.mysql.MySqlStorageTest,
         org.jwcarman.pawl.mysql.MySqlTransactionTest]
-    - line: 259
+    - line: 278
       method: id
       methodDesc: (Ljava/sql/ResultSet;)Ljava/util/UUID;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
