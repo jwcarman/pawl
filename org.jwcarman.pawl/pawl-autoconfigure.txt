@@ -53,7 +53,7 @@ classPath:
 - {name: org.jwcarman.pawl.Trouble, hash: 3559353567, hierarchicalHash: d4276cdf}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 509990338, hierarchicalHash: f28d42a1}
-- {name: org.jwcarman.pawl.Worker, hash: 1073954261, hierarchicalHash: 40033dd5}
+- {name: org.jwcarman.pawl.Worker, hash: 3594356335, hierarchicalHash: d63d866f}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration, hash: 2161211407, hierarchicalHash: 80d1780f}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration$PostgresConfiguration,
   hash: 1608515269, hierarchicalHash: e0b176d4}
@@ -116,8 +116,8 @@ classPath:
 - {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Unrelated, hash: 1336233873,
   hierarchicalHash: f01b5d79}
 - {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 3104407294, hierarchicalHash: b9097efe}
-- {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 967679670, hierarchicalHash: 39ad9eb6}
-- {name: org.jwcarman.pawl.postgres.PostgresStore$1, hash: 1559364503, hierarchicalHash: 969fa24d}
+- {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 3529357154, hierarchicalHash: d25db762}
+- {name: org.jwcarman.pawl.postgres.PostgresStore$1, hash: 1695155116, hierarchicalHash: 13767bb0e}
 - {name: org.jwcarman.pawl.store.Change, hash: 248390980, hierarchicalHash: ece2544}
 - {name: org.jwcarman.pawl.store.Change$Fate, hash: 3935527913, hierarchicalHash: f961892d}
 - {name: org.jwcarman.pawl.store.Change$Fate$Over, hash: 2361937634, hierarchicalHash: 1775bb2cb}
@@ -132,13 +132,13 @@ classPath:
 - {name: org.jwcarman.pawl.store.SavedTask$Status, hash: 470426463, hierarchicalHash: 114cfa0b3}
 - {name: org.jwcarman.pawl.store.Storage, hash: 2915060162, hierarchicalHash: adc049c2}
 - {name: org.jwcarman.pawl.store.Store, hash: 3107885356, hierarchicalHash: b93e912c}
-- {name: org.jwcarman.pawl.store.Store$Claimed, hash: 2413007699, hierarchicalHash: 14912247f}
-- {name: org.jwcarman.pawl.store.Store$Spent, hash: 2267773253, hierarchicalHash: 1406a0a71}
+- {name: org.jwcarman.pawl.store.Store$Claimed, hash: 2518586201, hierarchicalHash: 14f5d2485}
+- {name: org.jwcarman.pawl.store.Store$Spent, hash: 2373351755, hierarchicalHash: 146b50a77}
 - {name: org.jwcarman.pawl.test.MemoryStorage, hash: 1362879390, hierarchicalHash: 513be39e}
-- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore, hash: 1518201741, hierarchicalHash: abb9cf2b}
-- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 407561990, hierarchicalHash: 72c8d293}
+- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore, hash: 218260568, hierarchicalHash: 5e3e47f6}
+- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 407561990, hierarchicalHash: 254d4b5e}
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Placed, hash: 3302301932,
-  hierarchicalHash: 11f530c79}
+  hierarchicalHash: d1d78544}
 - {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
 - {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 4079463625, hierarchicalHash: 116ea68bc}
 - {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 1425334459, hierarchicalHash: 78b79cae}
@@ -146,8 +146,8 @@ classPath:
 - {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 757966459, hierarchicalHash: 50f0626e}
 - {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3324494441, hierarchicalHash: e9ea7e5c}
 - {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 2978091845, hierarchicalHash: d544cf38}
-- {name: org.jwcarman.pawl.test.StoreContract, hash: 2662162082, hierarchicalHash: 9ead5ea2}
-- {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: 1847c9b67}
+- {name: org.jwcarman.pawl.test.StoreContract, hash: 412965096, hierarchicalHash: 189d58e8}
+- {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: fe6c95ad}
 - {name: org.jwcarman.pawl.test.VirtualTime, hash: 3134191546, hierarchicalHash: bacff7ba}
 files:
 - name: PawlAutoConfiguration.java
