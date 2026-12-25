@@ -523,7 +523,7 @@ class ObservationsTest {
     void follow_a_reply_from_wherever_it_came() {
       Jobs jobs =
           new Jobs(
-              TaskPolicy.once().within(Duration.ofDays(1)),
+              TaskPolicy.once().totalTimeout(Duration.ofDays(1)),
               (job, context) ->
                   job.name().equals("ask") ? TaskOutcome.awaitReply() : TaskOutcome.done());
       var notebooks = notebooks(server(), jobs);
@@ -559,7 +559,7 @@ class ObservationsTest {
     void show_that_a_task_was_abandoned() {
       Jobs jobs =
           new Jobs(
-              TaskPolicy.once().within(Duration.ofDays(1)),
+              TaskPolicy.once().totalTimeout(Duration.ofDays(1)),
               (job, context) -> TaskOutcome.awaitReply());
       var notebooks = notebooks(server(), jobs);
       notebooks.tell("a", "do ask");

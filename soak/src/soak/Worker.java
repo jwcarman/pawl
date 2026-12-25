@@ -92,10 +92,10 @@ final class Worker implements TaskHandler<Task, Command> {
         TaskPolicy.retrying(30)
             .attemptTimeout(Errands.ATTEMPT_TIMEOUT)
             .backoff(Backoff.doubling(Duration.ofMillis(200)).upTo(Duration.ofSeconds(5)))
-            .within(Duration.ofMinutes(2));
+            .totalTimeout(Duration.ofMinutes(2));
     return switch (task) {
       case Task.Step _, Task.Alarm _, Task.Nag _ -> patient;
-      case Task.Ask _ -> patient.within(Duration.ofSeconds(20));
+      case Task.Ask _ -> patient.totalTimeout(Duration.ofSeconds(20));
       case Task.Doomed _, Task.Poison _ ->
           new TaskPolicy(
               3,

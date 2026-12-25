@@ -52,6 +52,10 @@ public interface StateMachine<S, C, E> extends AutoCloseable {
    */
   Receipt reply(String instanceId, String taskId, C command);
 
+  /**
+   * Where the instance is now. One to which nothing has happened is in the initial state, whether
+   * or not anybody has used its id, and has an empty {@link #history}.
+   */
   S state(String instanceId);
 
   /** Everything that has happened to an instance, oldest first. */

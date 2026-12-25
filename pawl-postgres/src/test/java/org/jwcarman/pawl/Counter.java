@@ -86,7 +86,7 @@ class Counter implements Decider<Integer, Command, Event, Task> {
       return TaskPolicy.retrying(3)
           .attemptTimeout(Duration.ofSeconds(2))
           .backoff(Backoff.fixed(Duration.ofMillis(10)))
-          .within(Duration.ofMinutes(1));
+          .totalTimeout(Duration.ofMinutes(1));
     }
 
     @Override

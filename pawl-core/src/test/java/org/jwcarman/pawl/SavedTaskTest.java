@@ -183,7 +183,7 @@ class SavedTaskTest {
     var policy =
         TaskPolicy.retrying(3)
             .attemptTimeout(Duration.ofMillis(Long.MAX_VALUE))
-            .within(Duration.ofDays(1));
+            .totalTimeout(Duration.ofDays(1));
     Notebook.servers(shelf, time).get().taskHandler(working(policy)).engine().tell("a", "do ship");
     assertThat(shelf.open("test").tasks("a").getFirst().limits().attemptTimeout())
         .isEqualTo(Duration.ofDays(1));
@@ -195,7 +195,7 @@ class SavedTaskTest {
         TaskPolicy.retrying(4)
             .attemptTimeout(Duration.ofSeconds(7))
             .backoff(new Backoff(Duration.ofSeconds(10), 3, Duration.ofSeconds(40)))
-            .within(Duration.ofMinutes(20));
+            .totalTimeout(Duration.ofMinutes(20));
     var servers = Notebook.servers(time);
     servers.get().taskHandler(failing(before)).engine().tell("a", "do charge");
     Jobs jobs = failing(TaskPolicy.once());
@@ -234,7 +234,7 @@ class SavedTaskTest {
         failing(
             TaskPolicy.retrying(9)
                 .backoff(Backoff.fixed(Duration.ofMinutes(10)))
-                .within(Duration.ofMinutes(5)));
+                .totalTimeout(Duration.ofMinutes(5)));
     var notebooks = Notebook.servers(time).get().taskHandler(jobs).engine();
     notebooks.tell("a", "do charge");
     notebooks.runDue();

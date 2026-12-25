@@ -84,7 +84,8 @@ record Notebook(List<String> notes) implements SmartState<Notebook, String, Stri
 
     static Jobs awaitingReplies() {
       return new Jobs(
-          TaskPolicy.once().within(Duration.ofDays(1)), (job, context) -> TaskOutcome.awaitReply());
+          TaskPolicy.once().totalTimeout(Duration.ofDays(1)),
+          (job, context) -> TaskOutcome.awaitReply());
     }
 
     @Override

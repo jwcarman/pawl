@@ -204,7 +204,7 @@ final class PurchaseTasks implements TaskHandler<Task, Command> {
     return switch (task) {
       // Three tries at sending the mail, and ten days for somebody to answer it.
       case Task.AskManager _ ->
-          TaskPolicy.retrying(3).within(Duration.ofDays(10));
+          TaskPolicy.retrying(3).totalTimeout(Duration.ofDays(10));
       case Task.OrderItem _ -> TaskPolicy.retrying(5);
     };
   }
@@ -309,7 +309,7 @@ class PurchaseTest {
         .when()
             .timePasses(Duration.ZERO)
         .then()
-            .state(new State.Ordered(CHAIR, "C-1"));
+            .expectState(new State.Ordered(CHAIR, "C-1"));
   }
 
   @Test
@@ -317,7 +317,7 @@ class PurchaseTest {
     purchases
         .given().command(new Command.RequestPurchase(CHAIR))
         .when().timePasses(Duration.ofDays(10))
-        .then().state(new State.Denied(CHAIR, "nobody answered"));
+        .then().expectState(new State.Denied(CHAIR, "nobody answered"));
   }
 
   @Test
@@ -331,7 +331,7 @@ class PurchaseTest {
         .when()
             .timePasses(Duration.ofMinutes(1))
         .then()
-            .state(new State.Ordered(CHAIR, "C-1"));
+            .expectState(new State.Ordered(CHAIR, "C-1"));
   }
 }
 ```

@@ -251,7 +251,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
    * and not after it, when it would be too late to leave it to somebody else.
    */
   Optional<RuntimeException> obstacleTo(OpenTask<T> open) {
-    if (open.content() instanceof Content.Unreadable<T>(var _, RuntimeException cause)) {
+    if (open.content() instanceof Content.Unreadable<T>(_, RuntimeException cause)) {
       return Optional.of(cause);
     }
     try {
@@ -402,15 +402,15 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       return () -> failed(open, e);
     }
     Observations.cameTo(observation, outcome);
-    return () -> record(open, outcome);
+    return () -> save(open, outcome);
   }
 
   /**
    * Records what an attempt came to. A command it has for the state machine is observed like any
    * other, so that what the command asks for is seen to come from it.
    */
-  private void record(OpenTask<T> open, TaskOutcome<C> outcome) {
-    if (hasCommand(outcome)) {
+  private void save(OpenTask<T> open, TaskOutcome<C> outcome) {
+    if (outcome.command().isPresent()) {
       observations.tell(
           open.instanceId(),
           trace ->
@@ -421,13 +421,6 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     } else {
       atomically(open.instanceId(), open.id(), draft -> draft.finished(open, outcome));
     }
-  }
-
-  private static boolean hasCommand(TaskOutcome<?> outcome) {
-    return switch (outcome) {
-      case TaskOutcome.Finished<?>(Optional<?> command) -> command.isPresent();
-      case TaskOutcome.AwaitingReply<?>(Optional<?> command) -> command.isPresent();
-    };
   }
 
   private static TaskContext contextOf(OpenTask<?> open) {
@@ -550,7 +543,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     private void settle(OpenTask<T> open) {
-      if (open.content() instanceof Content.Unreadable<T>(var _, var cause)
+      if (open.content() instanceof Content.Unreadable<T>(_, var cause)
           && (!isExpired(open) || cause instanceof TransientCodecException)) {
         lookAgain(open, cause);
         return;
@@ -676,16 +669,18 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       task = Optional.empty();
       notes.add(() -> observations.abandoned(open, abandoned));
       notes.add(() ->
-          LOG.warn(
-              "abandoned {} of {}/{} after {} attempts: {}",
-              open.describe(),
-              name,
-              open.instanceId(),
-              open.attemptsMade(),
-              abandoned.getClass().getSimpleName(),
-              abandoned instanceof AbandonedTask.Failed<T> failed
-                  ? Trouble.loggable(failed.cause())
-                  : null));
+          LOG.atWarn()
+              .setCause(
+                  abandoned instanceof AbandonedTask.Failed<T> failed
+                      ? Trouble.loggable(failed.cause())
+                      : null)
+              .log(
+                  "abandoned {} of {}/{} after {} attempts: {}",
+                  open.describe(),
+                  name,
+                  open.instanceId(),
+                  open.attemptsMade(),
+                  abandoned.getClass().getSimpleName()));
       handler.onAbandoned(abandoned, contextOf(open)).ifPresent(this::step);
     }
 

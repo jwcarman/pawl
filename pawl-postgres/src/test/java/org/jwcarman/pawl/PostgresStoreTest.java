@@ -192,28 +192,22 @@ class PostgresStoreTest {
     @Test
     void under_repeatable_read_a_stale_caller_fails_rather_than_overwrites() {
       counters.tell("a", new Command.Add(1));
-      assertThatThrownBy(() ->
-              repeatable()
-                  .executeWithoutResult(status -> {
-                    saveOrder("a"); // fixes the snapshot
-                    rivalAdds(10);
-                    counters.tell("a", new Command.Add(100));
-                  }))
-          .isInstanceOf(ConcurrencyFailureException.class);
+      failsUnderRepeatableRead(() -> {
+        saveOrder("a"); // fixes the snapshot
+        rivalAdds(10);
+        counters.tell("a", new Command.Add(100));
+      });
       assertThat(orders()).isZero();
       assertThat(counters.state("a")).isEqualTo(11);
     }
 
     @Test
     void under_repeatable_read_a_stale_caller_cannot_be_the_first() {
-      assertThatThrownBy(() ->
-              repeatable()
-                  .executeWithoutResult(status -> {
-                    saveOrder("a"); // fixes the snapshot
-                    rivalAdds(10);
-                    counters.tell("a", new Command.Add(100));
-                  }))
-          .isInstanceOf(ConcurrencyFailureException.class);
+      failsUnderRepeatableRead(() -> {
+        saveOrder("a"); // fixes the snapshot
+        rivalAdds(10);
+        counters.tell("a", new Command.Add(100));
+      });
       assertThat(orders()).isZero();
       assertThat(counters.state("a")).isEqualTo(10);
     }
@@ -223,14 +217,11 @@ class PostgresStoreTest {
       counters.tell("a", new Command.Add(1));
       String taskId = taskOf("a");
       rivalClaims();
-      assertThatThrownBy(() ->
-              repeatable()
-                  .executeWithoutResult(status -> {
-                    saveOrder("a"); // fixes the snapshot
-                    rivalReplies(taskId);
-                    counters.reply("a", taskId, new Command.RecordReport());
-                  }))
-          .isInstanceOf(ConcurrencyFailureException.class);
+      failsUnderRepeatableRead(() -> {
+        saveOrder("a"); // fixes the snapshot
+        rivalReplies(taskId);
+        counters.reply("a", taskId, new Command.RecordReport());
+      });
       assertThat(orders()).isZero();
       assertThat(counters.history("a")).as("one report, not two").hasSize(2);
     }
@@ -243,6 +234,12 @@ class PostgresStoreTest {
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }
+    }
+
+    private void failsUnderRepeatableRead(Runnable work) {
+      TransactionTemplate transaction = repeatable();
+      assertThatThrownBy(() -> transaction.executeWithoutResult(status -> work.run()))
+          .isInstanceOf(ConcurrencyFailureException.class);
     }
 
     private TransactionTemplate repeatable() {
@@ -281,14 +278,11 @@ class PostgresStoreTest {
     void under_repeatable_read_a_reply_to_a_task_claimed_since_fails() {
       counters.tell("a", new Command.Add(1));
       String taskId = taskOf("a");
-      assertThatThrownBy(() ->
-              repeatable()
-                  .executeWithoutResult(status -> {
-                    saveOrder("a"); // fixes the snapshot
-                    rivalClaims();
-                    counters.reply("a", taskId, new Command.RecordReport());
-                  }))
-          .isInstanceOf(ConcurrencyFailureException.class);
+      failsUnderRepeatableRead(() -> {
+        saveOrder("a"); // fixes the snapshot
+        rivalClaims();
+        counters.reply("a", taskId, new Command.RecordReport());
+      });
       assertThat(orders()).isZero();
       assertThat(counters.openTasks("a")).hasSize(1);
     }

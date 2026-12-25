@@ -81,7 +81,7 @@ class ExpenseTest {
     @Override
     public TaskPolicy policyFor(Task task) {
       return switch (task) {
-        case Task.AskApprover _ -> TaskPolicy.once().within(Duration.ofDays(90));
+        case Task.AskApprover _ -> TaskPolicy.once().totalTimeout(Duration.ofDays(90));
         // Harmless to repeat, and a lost one would mean nobody is ever reminded.
         case Task.RemindLater _ -> TaskPolicy.retrying(5);
         case Task.SendReminder _, Task.PayEmployee _ -> TaskPolicy.once();

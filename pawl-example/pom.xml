@@ -104,6 +104,16 @@
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <version>${spring-boot.version}</version>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <!-- Needs the native image, which only the native profile builds. -->
+                    <excludes>
+                        <exclude>**/NativeImageIT.java</exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
@@ -164,10 +174,10 @@
                                 </goals>
                                 <configuration>
                                     <includes>
-                                        <include>**/NativeImageCheck.java</include>
+                                        <include>**/NativeImageIT.java</include>
                                     </includes>
                                     <!-- -Dtest=none is for the unit tests of the modules before this one. -->
-                                    <test>NativeImageCheck</test>
+                                    <test>NativeImageIT</test>
                                     <failIfNoTests>true</failIfNoTests>
                                     <systemPropertyVariables>
                                         <purchases.image>${project.build.directory}/purchases</purchases.image>

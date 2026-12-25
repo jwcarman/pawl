@@ -51,7 +51,9 @@ public record TaskPolicy(
   /** As {@link #once()}, for an attempt that takes longer or should take less. */
   public static TaskPolicy once(Duration attemptTimeout) {
     TaskPolicy once = once().attemptTimeout(attemptTimeout);
-    return attemptTimeout.compareTo(once.totalTimeout) > 0 ? once.within(attemptTimeout) : once;
+    return attemptTimeout.compareTo(once.totalTimeout) > 0
+        ? once.totalTimeout(attemptTimeout)
+        : once;
   }
 
   /**
@@ -75,8 +77,7 @@ public record TaskPolicy(
     return new TaskPolicy(maxAttempts, attemptTimeout, pauses, totalTimeout);
   }
 
-  /** Sets the {@link #totalTimeout}. */
-  public TaskPolicy within(Duration timeout) {
+  public TaskPolicy totalTimeout(Duration timeout) {
     return new TaskPolicy(maxAttempts, attemptTimeout, backoff, timeout);
   }
 }

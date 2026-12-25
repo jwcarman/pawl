@@ -39,7 +39,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Buys a chair from the native image. Only the {@code native} profile runs it. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-class NativeImageCheck {
+class NativeImageIT {
 
   private static final Pattern STARTED = Pattern.compile("Started PurchaseApplication");
   private static final Pattern MAILED =

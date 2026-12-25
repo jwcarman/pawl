@@ -46,7 +46,7 @@ final class PurchaseTasks implements TaskHandler<Task, Command> {
   public TaskPolicy policyFor(Task task) {
     return switch (task) {
       // Three tries at sending the mail, and ten days for somebody to answer it.
-      case Task.AskManager _ -> TaskPolicy.retrying(3).within(Duration.ofDays(10));
+      case Task.AskManager _ -> TaskPolicy.retrying(3).totalTimeout(Duration.ofDays(10));
       // Silent for ten seconds, and the server that was ordering is presumed dead.
       case Task.OrderItem _ -> TaskPolicy.retrying(10).attemptTimeout(Duration.ofSeconds(10));
     };

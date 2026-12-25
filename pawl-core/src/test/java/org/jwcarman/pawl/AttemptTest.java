@@ -113,7 +113,8 @@ class AttemptTest {
   void each_task_may_have_limits_of_its_own() {
     policy =
         errand ->
-            TaskPolicy.once().within(Duration.ofMinutes(errand.name().equals("long") ? 60 : 1));
+            TaskPolicy.once()
+                .totalTimeout(Duration.ofMinutes(errand.name().equals("long") ? 60 : 1));
     var diaries = diaries();
     diaries.tell("a", "both");
     diaries.runDue();

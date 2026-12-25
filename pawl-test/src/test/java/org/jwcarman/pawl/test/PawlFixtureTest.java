@@ -83,7 +83,7 @@ class PawlFixtureTest {
   private final class Asking implements TaskHandler<Ask, String> {
     @Override
     public TaskPolicy policyFor(Ask task) {
-      return TaskPolicy.once().within(Duration.ofDays(1));
+      return TaskPolicy.once().totalTimeout(Duration.ofDays(1));
     }
 
     @Override
@@ -114,15 +114,16 @@ class PawlFixtureTest {
       var then = rules.given().event("hello").when().command("ask mo").then();
       assertThatNoException()
           .isThrownBy(() ->
-              then.events("ask mo")
-                  .tasks(new Ask("mo"))
-                  .state(new Survey(List.of("hello", "ask mo"))));
+              then.expectEvents("ask mo")
+                  .expectTasks(new Ask("mo"))
+                  .expectState(new Survey(List.of("hello", "ask mo"))));
     }
 
     @Test
     void may_ignore_it() {
       var then = rules.given().when().command("").then();
-      assertThatNoException().isThrownBy(() -> then.ignored().tasks().state(BLANK));
+      assertThatNoException()
+          .isThrownBy(() -> then.expectIgnored().expectTasks().expectState(BLANK));
     }
 
     @Test
@@ -134,14 +135,14 @@ class PawlFixtureTest {
               .when()
               .command("hi")
               .then();
-      assertThatNoException().isThrownBy(() -> then.events("hi at 2030-01-02T00:00:00Z"));
+      assertThatNoException().isThrownBy(() -> then.expectEvents("hi at 2030-01-02T00:00:00Z"));
     }
 
     @Test
     void start_again_each_time() {
       rules.given().command("ask mo");
       var then = rules.given().when().command("hi").then();
-      assertThatNoException().isThrownBy(() -> then.events("hi" + NINE).tasks());
+      assertThatNoException().isThrownBy(() -> then.expectEvents("hi" + NINE).expectTasks());
     }
 
     @Test
@@ -158,7 +159,7 @@ class PawlFixtureTest {
 
     @Test
     void performs_nothing_until_time_passes() {
-      var told = surveys.given().when().command("ask mo").then().tasks(new Ask("mo"));
+      var told = surveys.given().when().command("ask mo").then().expectTasks(new Ask("mo"));
       assertThat(asked).isEmpty();
       told.and().timePasses(Duration.ZERO);
       assertThat(asked).containsExactly("mo");
@@ -168,7 +169,7 @@ class PawlFixtureTest {
     void is_given_a_reply() {
       var then =
           surveys.given().command("ask mo").timePasses(Duration.ZERO).when().reply("fine").then();
-      assertThatNoException().isThrownBy(() -> then.events("fine" + NINE).tasks());
+      assertThatNoException().isThrownBy(() -> then.expectEvents("fine" + NINE).expectTasks());
     }
 
     @Test
@@ -182,14 +183,14 @@ class PawlFixtureTest {
               .when()
               .timePasses(Duration.ofDays(2))
               .then();
-      assertThatNoException().isThrownBy(then::ignored);
+      assertThatNoException().isThrownBy(then::expectIgnored);
     }
 
     @Test
     void gives_up_in_no_time() {
       var then = surveys.given().command("ask mo").when().timePasses(Duration.ofDays(1)).then();
       assertThatNoException()
-          .isThrownBy(() -> then.events("silence at 2026-01-06T09:00:00Z").tasks());
+          .isThrownBy(() -> then.expectEvents("silence at 2026-01-06T09:00:00Z").expectTasks());
     }
 
     @Test
@@ -203,7 +204,7 @@ class PawlFixtureTest {
       assertThatExceptionOfType(AssertionError.class)
           .isThrownBy(() -> given.reply(nobody, "fine"))
           .withMessageStartingWith("Ask[who=nobody] is not waiting for a reply");
-      given.reply(new Ask("di"), "fine").then().tasks(new Ask("mo"));
+      given.reply(new Ask("di"), "fine").then().expectTasks(new Ask("mo"));
     }
 
     @Test
@@ -230,21 +231,21 @@ class PawlFixtureTest {
     @Test
     void other_events_happened() {
       assertThatExceptionOfType(AssertionError.class)
-          .isThrownBy(then::ignored)
+          .isThrownBy(then::expectIgnored)
           .withMessageContaining("[events]");
     }
 
     @Test
     void there_are_other_tasks() {
       assertThatExceptionOfType(AssertionError.class)
-          .isThrownBy(then::tasks)
+          .isThrownBy(then::expectTasks)
           .withMessageContaining("[tasks]");
     }
 
     @Test
     void it_is_in_another_state() {
       assertThatExceptionOfType(AssertionError.class)
-          .isThrownBy(() -> then.state(BLANK))
+          .isThrownBy(() -> then.expectState(BLANK))
           .withMessageContaining("[state]");
     }
 
@@ -325,7 +326,13 @@ class PawlFixtureTest {
             return JSON.create(type);
           }
         };
-    PawlFixture.with(codecs).of(BLANK).given().when().command("hi").then().events("hi" + NINE);
+    PawlFixture.with(codecs)
+        .of(BLANK)
+        .given()
+        .when()
+        .command("hi")
+        .then()
+        .expectEvents("hi" + NINE);
     assertThat(types).hasSize(3);
   }
 }

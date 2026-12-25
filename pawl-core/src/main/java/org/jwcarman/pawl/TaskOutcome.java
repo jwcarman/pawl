@@ -25,6 +25,9 @@ import java.util.Optional;
  */
 public sealed interface TaskOutcome<C> {
 
+  /** What the state machine should hear now, if anything. */
+  Optional<C> command();
+
   /** The task is over. */
   record Finished<C>(Optional<C> command) implements TaskOutcome<C> {}
 
@@ -43,7 +46,7 @@ public sealed interface TaskOutcome<C> {
 
   /**
    * Somebody has been asked, and the answer comes later. The task's own deadline limits the wait,
-   * so give its policy a {@link TaskPolicy#within} long enough for them.
+   * so give its policy a {@link TaskPolicy#totalTimeout} long enough for them.
    */
   static <C> TaskOutcome<C> awaitReply() {
     return new AwaitingReply<>(Optional.empty());

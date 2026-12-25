@@ -92,7 +92,7 @@ class OrderTest {
         TaskPolicy.retrying(3)
             .attemptTimeout(Duration.ofSeconds(30))
             .backoff(Backoff.fixed(Duration.ofSeconds(5)))
-            .within(Duration.ofMinutes(10));
+            .totalTimeout(Duration.ofMinutes(10));
 
     @Override
     public TaskPolicy policyFor(Task task) {

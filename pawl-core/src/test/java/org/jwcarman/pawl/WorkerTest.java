@@ -212,7 +212,7 @@ class WorkerTest {
     public TaskPolicy policyFor(Notebook.Job job) {
       return job.name().equals("hold")
           ? TaskPolicy.once(holdFor)
-          : TaskPolicy.once(SOON).within(SOON);
+          : TaskPolicy.once(SOON).totalTimeout(SOON);
     }
 
     @Override

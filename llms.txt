@@ -32,8 +32,8 @@ The API and the tables will change without notice; check the
 - After `awaitReply()`, deliver the answer with `reply(instanceId, taskId, command)`. Keep both ids with
   whoever was asked. The first answer wins, and later ones return `Receipt.IGNORED`. A task id is not a
   secret: the application checks who is replying.
-- The wait for a reply is bounded by the policy's `within(duration)`, a week by default. Set it for
-  people: `TaskPolicy.retrying(3).within(Duration.ofDays(10))`.
+- The wait for a reply is bounded by the policy's `totalTimeout(duration)`, a week by default. Set it for
+  people: `TaskPolicy.retrying(3).totalTimeout(Duration.ofDays(10))`.
 - `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
@@ -44,7 +44,7 @@ The API and the tables will change without notice; check the
 - Native images work with the Spring starter. Declare beans with their real types,
   `StateMachine<State, Command, Event>` and not `StateMachine<?, ?, ?>`, so that what is saved is found.
 - Test with `PawlFixture` from `pawl-test`, not with sleeps or mocks. For the rules:
-  `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().events(…).tasks(…).state(s)`.
+  `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().expectEvents(…).expectTasks(…).expectState(s)`.
   For the task handler too: `PawlFixture.with(codecs).running(pawl -> …start())`, where tasks are performed only by
   `timePasses(duration)` and `reply(command)` answers the one that is waiting. It also checks that
   everything saved can be read back, so give it the application's own

@@ -47,7 +47,7 @@ your own.
 ## When nobody answers
 
 The task's own deadline limits the wait. When it passes, `onAbandoned` hears `Expired`, and the rules
-decide what silence means. Set it with `within`:
+decide what silence means. Set it with `totalTimeout`:
 
 ```java
 @Override
@@ -55,7 +55,7 @@ public TaskPolicy policyFor(Task task) {
   return switch (task) {
     // Three tries at sending the mail, and ten days for somebody to answer it.
     case Task.AskManager _ ->
-        TaskPolicy.retrying(3).within(Duration.ofDays(10));
+        TaskPolicy.retrying(3).totalTimeout(Duration.ofDays(10));
     case Task.OrderItem _ -> TaskPolicy.retrying(5);
   };
 }

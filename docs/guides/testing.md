@@ -23,8 +23,8 @@ void approving_orders_the_item() {
       .when()
           .command(new Command.Approve())
       .then()
-          .events(new Event.PurchaseApproved())
-          .tasks(new Task.OrderItem(CHAIR));
+          .expectEvents(new Event.PurchaseApproved())
+          .expectTasks(new Task.OrderItem(CHAIR));
 }
 ```
 
@@ -70,7 +70,7 @@ class PurchaseTest {
         .when()
             .timePasses(Duration.ZERO)
         .then()
-            .state(new State.Ordered(CHAIR, "C-1"));
+            .expectState(new State.Ordered(CHAIR, "C-1"));
   }
 
   @Test
@@ -78,7 +78,7 @@ class PurchaseTest {
     purchases
         .given().command(new Command.RequestPurchase(CHAIR))
         .when().timePasses(Duration.ofDays(10))
-        .then().state(new State.Denied(CHAIR, "nobody answered"));
+        .then().expectState(new State.Denied(CHAIR, "nobody answered"));
   }
 
   @Test
@@ -92,7 +92,7 @@ class PurchaseTest {
         .when()
             .timePasses(Duration.ofMinutes(1))
         .then()
-            .state(new State.Ordered(CHAIR, "C-1"));
+            .expectState(new State.Ordered(CHAIR, "C-1"));
   }
 }
 ```
@@ -119,10 +119,10 @@ performs just those that are due already.
 
 | After `then()` | |
 |---|---|
-| `events(…)` | exactly these events happened, in this order |
-| `ignored()` | nothing happened |
-| `tasks(…)` | exactly these tasks are not over: due, running later, or waiting for a reply |
-| `state(state)` | it ended up in this state |
+| `expectEvents(…)` | exactly these events happened, in this order |
+| `expectIgnored()` | nothing happened |
+| `expectTasks(…)` | exactly these tasks are not over: due, running later, or waiting for a reply |
+| `expectState(state)` | it ended up in this state |
 | `and()` | carry on from here, with more to be given |
 
 Each `given()` starts again from nothing, on 5 January 2026. If your rules care what day it is, use

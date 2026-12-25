@@ -55,7 +55,7 @@ var policy =
         .backoff(
             Backoff.doubling(Duration.ofSeconds(2))
                 .upTo(Duration.ofMinutes(5)))
-        .within(Duration.ofHours(6));
+        .totalTimeout(Duration.ofHours(6));
 ```
 
 | Setting | Means | Unless told otherwise |
@@ -63,9 +63,9 @@ var policy =
 | `retrying(n)` | attempts in total, counting the first and any lost in a crash or while the database was away | |
 | `attemptTimeout` | how long one attempt may stay silent before it is presumed lost | a minute |
 | `backoff` | the pause between attempts, each shortened by up to a fifth at random | a second, doubling up to a minute |
-| `within` | how long the whole task is worth pursuing, from when it is first due | a week |
+| `totalTimeout` | how long the whole task is worth pursuing, from when it is first due | a week |
 
-`within` covers everything: queueing, attempts, pauses, waiting for a reply, and time when every server
+`totalTimeout` covers everything: queueing, attempts, pauses, waiting for a reply, and time when every server
 is down. Make it short only when late is worse than never. **A task that waits for
 a person may need longer than the usual week.**
 

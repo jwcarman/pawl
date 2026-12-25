@@ -48,8 +48,8 @@ import org.jwcarman.pawl.TestableStateMachine;
  *     .given().event(new Event.PurchaseRequested(chair))
  *     .when().command(new Command.Approve())
  *     .then()
- *         .events(new Event.PurchaseApproved())
- *         .tasks(new Task.OrderItem(chair));
+ *         .expectEvents(new Event.PurchaseApproved())
+ *         .expectTasks(new Task.OrderItem(chair));
  * }</pre>
  *
  * <p>Needs no database, and no waiting. Along the way it checks what nobody thinks to: that every
@@ -257,19 +257,19 @@ public final class PawlFixture<S, C, E> {
     }
 
     /** Exactly these events happened, in this order. */
-    public Then<S, C, E> events(Object... expected) {
+    public Then<S, C, E> expectEvents(Object... expected) {
       List<E> events = scenario.events();
       assertThat(events.subList(before, events.size())).as("events").isEqualTo(List.of(expected));
       return this;
     }
 
     /** Nothing happened. */
-    public Then<S, C, E> ignored() {
-      return events();
+    public Then<S, C, E> expectIgnored() {
+      return expectEvents();
     }
 
     /** Exactly these tasks are not over: they are due, running later, or waiting for a reply. */
-    public Then<S, C, E> tasks(Object... expected) {
+    public Then<S, C, E> expectTasks(Object... expected) {
       assertThat(scenario.machine().openTasks(Scenario.INSTANCE))
           .as("tasks")
           .isEqualTo(List.of(expected));
@@ -277,7 +277,7 @@ public final class PawlFixture<S, C, E> {
     }
 
     /** It ended up in this state. */
-    public Then<S, C, E> state(S expected) {
+    public Then<S, C, E> expectState(S expected) {
       assertThat(scenario.machine().state(Scenario.INSTANCE)).as("state").isEqualTo(expected);
       return this;
     }
