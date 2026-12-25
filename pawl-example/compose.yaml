@@ -15,6 +15,7 @@
 #
 
 # Started and stopped by the application itself. What is in it is kept in between.
+# Only this machine can reach any of it, because Grafana here lets anybody in.
 services:
   postgres:
     image: 'postgres:18-alpine'
@@ -23,11 +24,11 @@ services:
       POSTGRES_USER: purchases
       POSTGRES_PASSWORD: purchases
     ports:
-      - '5432'
+      - '127.0.0.1::5432'
   # Grafana, with somewhere to keep metrics and traces. The application finds it and sends them there.
   lgtm:
     image: 'grafana/otel-lgtm:0.44.0'
     ports:
-      - '3000:3000'
-      - '4317'
-      - '4318'
+      - '127.0.0.1:3000:3000'
+      - '127.0.0.1::4317'
+      - '127.0.0.1::4318'
