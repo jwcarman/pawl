@@ -50,29 +50,40 @@ class TroubleTest {
           .taskHandler(new Counter.Reporter(context -> reported.add(context.instanceId())))
           .engine();
 
-  /** More than a page of work that comes first and that nobody can take. */
+  /** More than a page of expired tasks that come first and that nobody can deal with. */
   private void fillAPageWithBusyInstances() {
     List<String> busy = IntStream.range(0, Engine.PAGE).mapToObj(i -> "busy-" + i).toList();
     busy.forEach(id -> counters.tell(id, new Command.Add(1)));
     shelf.keepBusy(busy);
     time.advance(Duration.ofMillis(1));
     counters.tell("free", new Command.Add(1));
+    time.advance(Duration.ofMinutes(1));
   }
 
   @Test
   void a_page_of_busy_instances_does_not_hide_the_work_behind_it() {
     fillAPageWithBusyInstances();
     counters.runDue();
-    assertThat(reported).containsExactly("free");
+    assertThat(counters.openTasks("free")).isEmpty();
+    assertThat(counters.openTasks("busy-0")).hasSize(1);
   }
 
   @Test
   void nor_from_a_worker() {
     fillAPageWithBusyInstances();
     try (var _ = Worker.start(counters, OFTEN, 2)) {
-      await().until(() -> reported.contains("free"));
+      await().until(() -> counters.openTasks("free").isEmpty());
     }
-    assertThat(reported).containsExactly("free");
+    assertThat(reported).isEmpty();
+  }
+
+  @Test
+  void a_worker_starts_more_than_a_page_at_once() {
+    int many = Engine.PAGE + 1;
+    IntStream.range(0, many).forEach(i -> counters.tell("m-" + i, new Command.Add(1)));
+    try (var _ = Worker.start(counters, Duration.ofHours(1), many)) {
+      await().until(() -> reported.size() == many);
+    }
   }
 
   @Test
@@ -89,16 +100,6 @@ class TroubleTest {
 
   @Test
   void a_worker_that_cannot_look_for_work_looks_again() {
-    shelf.failNextLooks(2);
-    counters.tell("a", new Command.Add(1));
-    try (var _ = Worker.start(counters, OFTEN, 1)) {
-      await().until(() -> reported.contains("a"));
-    }
-    assertThat(counters.openTasks("a")).isEmpty();
-  }
-
-  @Test
-  void a_worker_that_cannot_take_a_task_tries_again() {
     shelf.failNextClaims(2);
     counters.tell("a", new Command.Add(1));
     try (var _ = Worker.start(counters, OFTEN, 1)) {
@@ -108,14 +109,24 @@ class TroubleTest {
   }
 
   @Test
+  void a_worker_that_cannot_abandon_a_task_tries_again() {
+    counters.tell("a", new Command.Add(1));
+    time.advance(Duration.ofMinutes(1));
+    shelf.failNextTries(2);
+    try (var _ = Worker.start(counters, OFTEN, 1)) {
+      await().until(() -> counters.openTasks("a").isEmpty());
+    }
+    assertThat(reported).isEmpty();
+  }
+
+  @Test
   void a_task_somebody_else_has_just_taken_or_finished_is_left_alone() {
     counters.tell("a", new Command.Add(1));
-    var due = counters.due(0).getFirst();
-    var taken = counters.claim(due);
-    assertThat(taken.task()).isPresent();
-    assertThat(counters.claim(due).changed()).isFalse();
-    counters.perform(taken.task().orElseThrow());
-    assertThat(counters.claim(due).changed()).isFalse();
+    var taken = counters.claim(2);
+    assertThat(taken).hasSize(1);
+    assertThat(counters.claim(1)).isEmpty();
+    counters.perform(taken.getFirst());
+    assertThat(counters.claim(1)).isEmpty();
     assertThat(reported).hasSize(1);
   }
 
@@ -131,6 +142,6 @@ class TroubleTest {
 
   @Test
   void ignoring_is_deciding_that_nothing_happened() {
-    assertThat(new Counter().ignore()).isEqualTo(Decision.nothing());
+    assertThat(new Counter().ignore()).isEqualTo(Decision.ignore());
   }
 }

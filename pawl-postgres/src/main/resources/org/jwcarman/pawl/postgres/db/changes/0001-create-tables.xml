@@ -12,9 +12,6 @@
       <column name="instance_id" type="TEXT">
         <constraints primaryKey="true" primaryKeyName="pk_pawl_instance" nullable="false"/>
       </column>
-      <column name="version" type="BIGINT">
-        <constraints nullable="false"/>
-      </column>
       <column name="events" type="INTEGER">
         <constraints nullable="false"/>
       </column>
@@ -101,7 +98,7 @@
       </column>
       <!-- The trace that asked for it, as headers, a line each. Null if nobody was tracing. -->
       <column name="trace_context" type="TEXT"/>
-      <!-- Only these three change: PENDING, RUNNING, AWAITING_REPLY or CANCELLED, and how far it has got. -->
+      <!-- Only these three change: PENDING, RUNNING or AWAITING_REPLY, and how far it has got. -->
       <column name="status" type="TEXT">
         <constraints nullable="false"/>
       </column>

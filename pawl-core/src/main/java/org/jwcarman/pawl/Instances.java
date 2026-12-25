@@ -16,10 +16,7 @@
 package org.jwcarman.pawl;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -49,14 +46,44 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
   record Codecs<S, E, T>(Codec<S> states, Codec<E> events, Codec<T> tasks) {}
 
   /**
-   * What a change came to. Nothing is written when {@code after} is the snapshot it was given.
+   * What a change came to.
    *
-   * @param happened the events to add. The state is only written when {@code after} has a new one.
+   * @param happened the events to add
+   * @param state to save, if there is a new one to
+   * @param created the tasks to add
+   * @param task what the task the change was given has become. Empty if it is over.
    */
-  record Made<S, E, T, R>(R result, Snapshot<S, T> after, List<Recorded<E>> happened) {}
+  record Made<S, E, T, R>(
+      R result,
+      List<Recorded<E>> happened,
+      Optional<Snapshot.Saved<S>> state,
+      List<OpenTask<T>> created,
+      Optional<OpenTask<T>> task) {}
 
-  Snapshot<S, T> load(String instanceId) {
+  /** Works out a change from an instance and the task it is about, if it is about one. */
+  @FunctionalInterface
+  interface Step<S, E, T, R> {
+    /**
+     * @param before as it is kept, because a step that is only about the task has no need of the
+     *     state, and should not fail for want of it. See {@link Instances#snapshot}.
+     */
+    Made<S, E, T, R> take(String instanceId, SavedInstance before, Optional<OpenTask<T>> task);
+  }
+
+  Snapshot<S> load(String instanceId) {
     return snapshot(instanceId, store.load(instanceId));
+  }
+
+  List<OpenTask<T>> tasks(String instanceId) {
+    return store.tasks(instanceId).stream().map(task -> opened(instanceId, task)).toList();
+  }
+
+  /** The trace that asked for a task, if it is still open. */
+  Optional<String> traceOf(String instanceId, UUID taskId) {
+    return store.tasks(instanceId).stream()
+        .filter(task -> task.id().equals(taskId))
+        .findFirst()
+        .flatMap(SavedTask::traceContext);
   }
 
   List<Recorded<E>> history(String instanceId, int skip) {
@@ -65,38 +92,48 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
         .toList();
   }
 
-  <R> R update(String instanceId, Function<Snapshot<S, T>, Made<S, E, T, R>> change) {
-    return store.update(instanceId, saved -> changed(snapshot(instanceId, saved), change));
+  <R> R update(String instanceId, Step<S, E, T, R> step) {
+    return store.update(instanceId, saved -> changed(instanceId, saved, Optional.empty(), step));
   }
 
-  <R> Optional<R> tryUpdate(String instanceId, Function<Snapshot<S, T>, Made<S, E, T, R>> change) {
-    return store.tryUpdate(instanceId, saved -> changed(snapshot(instanceId, saved), change));
+  <R> R update(String instanceId, UUID taskId, Step<S, E, T, R> step) {
+    return store.update(
+        instanceId, taskId, (saved, task) -> changed(instanceId, saved, task, step));
+  }
+
+  <R> Optional<R> tryUpdate(String instanceId, UUID taskId, Step<S, E, T, R> step) {
+    return store.tryUpdate(
+        instanceId, taskId, (saved, task) -> changed(instanceId, saved, task, step));
   }
 
   /**
-   * As {@link #tryUpdate(String, Function)}, but if that change cannot be worked out or written
-   * down, makes the one {@code instead} gives for what went wrong.
+   * As {@link #tryUpdate(String, UUID, Step)}, but if that step cannot be worked out or put into
+   * bytes, takes the one {@code instead} gives for what went wrong.
    */
   <R> Optional<R> tryUpdate(
       String instanceId,
-      Function<Snapshot<S, T>, Made<S, E, T, R>> change,
-      Function<Exception, Function<Snapshot<S, T>, Made<S, E, T, R>>> instead) {
+      UUID taskId,
+      Step<S, E, T, R> step,
+      Function<Exception, Step<S, E, T, R>> instead) {
     return store.tryUpdate(
         instanceId,
-        saved -> {
+        taskId,
+        (saved, task) -> {
           try {
-            return Trouble.contain(() -> changed(snapshot(instanceId, saved), change));
+            return Trouble.contain(() -> changed(instanceId, saved, task, step));
           } catch (RuntimeException e) {
-            return changed(snapshot(instanceId, saved), instead.apply(e));
+            return changed(instanceId, saved, task, instead.apply(e));
           }
         });
   }
 
-  List<Store.Due> due(Instant now, int skip, int limit) {
-    return store.due(now, skip, limit);
+  List<OpenTask<T>> claim(Instant now, int limit) {
+    return store.claim(now, limit).stream()
+        .map(claimed -> opened(claimed.instanceId(), claimed.task()))
+        .toList();
   }
 
-  List<Store.Due> spent(Instant now, int skip, int limit) {
+  List<Store.Spent> spent(Instant now, int skip, int limit) {
     return store.spent(now, skip, limit);
   }
 
@@ -108,13 +145,9 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
     store.afterCommit(action);
   }
 
-  private Snapshot<S, T> snapshot(String instanceId, SavedInstance saved) {
-    Map<UUID, OpenTask<T>> tasks = new LinkedHashMap<>();
-    for (SavedTask task : saved.tasks()) {
-      tasks.put(task.id(), opened(instanceId, task));
-    }
+  Snapshot<S> snapshot(String instanceId, SavedInstance saved) {
     return new Snapshot<>(
-        instanceId, saved.events(), saved.state().flatMap(state -> read(instanceId, state)), tasks);
+        instanceId, saved.events(), saved.state().flatMap(state -> read(instanceId, state)));
   }
 
   /** Empty when it cannot be used, because the events can still say what it was. */
@@ -149,44 +182,45 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
         task.progress());
   }
 
-  /** One task that cannot be read must not stop the instance, so this does not fail. */
+  /** One task that cannot be read must not stop the others, so this does not fail. */
   private Content<T> content(byte[] body) {
     try {
-      return new Content.Readable<>(codecs.tasks().decode(body));
-    } catch (InvalidPayloadException | UnsupportedFormatException e) {
+      return new Content.Readable<>(Trouble.contain(() -> codecs.tasks().decode(body)));
+    } catch (RuntimeException e) {
       return new Content.Unreadable<>(body, e);
     }
   }
 
   private <R> Change<R> changed(
-      Snapshot<S, T> before, Function<Snapshot<S, T>, Made<S, E, T, R>> change) {
-    Made<S, E, T, R> made = change.apply(before);
-    return new Change<>(
-        made.result(),
-        made.after() == before ? Optional.empty() : Optional.of(write(before, made)));
+      String instanceId,
+      SavedInstance saved,
+      Optional<SavedTask> savedTask,
+      Step<S, E, T, R> step) {
+    Optional<OpenTask<T>> task = savedTask.map(it -> opened(instanceId, it));
+    Made<S, E, T, R> made = step.take(instanceId, saved, task);
+    Optional<Change.Fate> fate = task.flatMap(before -> fate(before, made.task()));
+    boolean nothing = made.happened().isEmpty() && made.created().isEmpty() && fate.isEmpty();
+    return new Change<>(made.result(), nothing ? Optional.empty() : Optional.of(write(made, fate)));
   }
 
-  private Change.Write write(Snapshot<S, T> before, Made<S, E, T, ?> made) {
-    Snapshot<S, T> after = made.after();
-    List<SavedTask> created = new ArrayList<>();
-    Map<UUID, SavedTask.Progress> progressed = new LinkedHashMap<>();
-    for (OpenTask<T> task : after.tasks().values()) {
-      OpenTask<T> old = before.tasks().get(task.id());
-      if (old == null) {
-        created.add(saved(task));
-      } else if (!task.progress().equals(old.progress())) {
-        progressed.put(task.id(), task.progress());
-      }
+  private static <T> Optional<Change.Fate> fate(OpenTask<T> before, Optional<OpenTask<T>> after) {
+    if (after.isEmpty()) {
+      return Optional.of(new Change.Fate.Over());
     }
+    return after
+        .map(OpenTask::progress)
+        .filter(progress -> !progress.equals(before.progress()))
+        .map(Change.Fate.Progressed::new);
+  }
+
+  private Change.Write write(Made<S, E, T, ?> made, Optional<Change.Fate> fate) {
     return new Change.Write(
         made.happened().stream()
             .map(event -> new SavedEvent(event.at(), codecs.events().encode(event.event())))
             .toList(),
-        // Written only when there is a new one, so claiming a task does not rewrite it.
-        after.saved().equals(before.saved()) ? Optional.empty() : after.saved().map(this::saved),
-        created,
-        progressed,
-        before.tasks().keySet().stream().filter(id -> !after.tasks().containsKey(id)).toList());
+        made.state().map(this::saved),
+        made.created().stream().map(this::saved).toList(),
+        fate);
   }
 
   private SavedState saved(Snapshot.Saved<S> state) {

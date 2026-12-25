@@ -82,7 +82,7 @@ class ExpenseTest {
     public TaskPolicy policyFor(Task task) {
       return switch (task) {
         case Task.AskApprover _ -> TaskPolicy.once().within(Duration.ofDays(90));
-        // Harmless to repeat, and a lost timer would mean nobody is ever reminded.
+        // Harmless to repeat, and a lost one would mean nobody is ever reminded.
         case Task.RemindLater _ -> TaskPolicy.retrying(5);
         case Task.SendReminder _, Task.PayEmployee _ -> TaskPolicy.once();
       };
@@ -153,6 +153,7 @@ class ExpenseTest {
         Receipt.IGNORED,
         restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")),
         "clicked twice");
+    // The next reminder still comes due, and is ignored.
     time.elapse(Duration.ofDays(30), restarted);
     assertEquals(new State.Paid(FLIGHT), restarted.state("e-1"));
     restarted.verify("e-1");
@@ -175,6 +176,9 @@ class ExpenseTest {
     assertEquals(
         Receipt.ACCEPTED,
         expenses.reply("e-1", links.get("di"), new Command.Deny("di", "take the train")));
+    // What is left are a reminder and a question nobody will answer, neither of which matters now.
+    time.elapse(Duration.ofDays(90), expenses);
+    assertEquals(List.of("mo", "mo"), reminded);
     assertEquals(new State.Rejected(FLIGHT, "di", "take the train"), expenses.state("e-1"));
     expenses.verify("e-1");
     assertEquals(List.of(), expenses.openTasks("e-1"));

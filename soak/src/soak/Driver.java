@@ -470,25 +470,19 @@ final class Driver {
             events);
       }
       case NAG -> {
-        expect(id, after.size() <= 2 && Set.copyOf(after).size() == after.size(), "twice", events);
+        List<Event> ends = after.stream().filter(e -> !(e instanceof Event.Nagged)).toList();
+        expect(id, ends.size() <= 2 && Set.copyOf(ends).size() == ends.size(), "twice", events);
         expect(
             id,
-            Set.of(new Event.Cancelled(), new Event.Answered("attempt")).containsAll(after),
+            Set.of(new Event.Cancelled(), new Event.Answered("attempt")).containsAll(ends),
             "a wrong end",
             events);
-        for (var recorded : history) {
-          if (recorded.event() instanceof Event.Cancelled) {
-            var late =
-                attempts.stream()
-                    .filter(a -> a.at().isAfter(recorded.at().plusSeconds(1)))
-                    .toList();
-            expect(
-                id,
-                late.isEmpty() || outageNear(recorded.at()),
-                "attempts after it was cancelled: " + late,
-                events);
-          }
-        }
+        expect(
+            id,
+            ends.isEmpty() || !after.subList(after.indexOf(ends.getFirst()), after.size())
+                .contains(new Event.Nagged()),
+            "nagged after it was over",
+            events);
       }
       case DOOMED -> {
         expect(id, isGivenUpOnce(after), "not given up once", events);

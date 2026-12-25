@@ -25,6 +25,7 @@ import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.store.Change;
@@ -43,33 +44,78 @@ import org.springframework.transaction.support.TransactionTemplate;
 /**
  * The instances of one state machine.
  *
- * <p>A change holds an advisory lock on its instance until the transaction ends. Locking rather
- * than comparing versions is what lets a change join the caller's transaction: there is no conflict
- * to replay, which matters because the caller's own writes could not be replayed with it.
+ * <p>An update holds an advisory lock on its instance until the transaction ends. Locking rather
+ * than comparing versions is what lets it join the caller's transaction: there is no conflict to
+ * replay, which matters because the caller's own writes could not be replayed with it. It also
+ * locks the row of the task it was given, which is what keeps {@link #claim} away from it.
  *
- * <p>The version is still checked on writing. Under repeatable read the caller's snapshot can
- * predate the lock, and then the change must fail rather than overwrite what it did not see.
+ * <p>What is written is still checked against what was read. Under repeatable read the caller's
+ * snapshot can predate the lock, and then the update must fail rather than overwrite what it did
+ * not see. The number of events will do for that, as an instance only changes when it has another.
  */
 record PostgresStore(
     String name, JdbcOperations operations, JdbcClient jdbc, TransactionTemplate transactions)
     implements Store {
 
-  /**
-   * @param version goes up by one with every change. Zero before the first.
-   */
-  private record Versioned(long version, SavedInstance instance) {}
+  private static final String TASK_COLUMNS =
+      """
+      id, position, body, max_attempts, attempt_timeout_ms, backoff_ms, backoff_multiplier,
+        max_backoff_ms, created_at, first_due_at, deadline, trace_context, status, attempts_made,
+        actionable_at
+      """;
 
-  private record Row(long version, int events, Optional<SavedState> state) {}
+  private static final String TASKS =
+      "SELECT " + TASK_COLUMNS + "FROM pawl_task WHERE state_machine = ? AND instance_id = ?";
+
+  /**
+   * Materialized, or the planner may run the part with the limit more than once and claim more.
+   *
+   * <p>A task somebody has locked is skipped, so servers never wait for each other here.
+   */
+  private static final String CLAIM =
+      """
+      WITH due AS MATERIALIZED (
+        SELECT id AS due_id, actionable_at AS due_at FROM pawl_task
+        WHERE state_machine = ? AND actionable_at <= ? AND deadline > ?
+          AND attempts_made < max_attempts
+        ORDER BY actionable_at, created_at, position, id LIMIT ?
+        FOR UPDATE SKIP LOCKED
+      ), claimed AS (
+        UPDATE pawl_task SET status = 'RUNNING', attempts_made = attempts_made + 1,
+          actionable_at = LEAST(? + attempt_timeout_ms * INTERVAL '1 millisecond', deadline)
+        FROM due WHERE id = due_id
+        RETURNING pawl_task.*, due_at
+      )
+      SELECT instance_id, %s FROM claimed ORDER BY due_at, created_at, position, id
+      """
+          .formatted(TASK_COLUMNS);
 
   @Override
   public SavedInstance load(String instanceId) {
-    // Two statements see two moments at read committed, so a torn read is taken again.
-    while (true) {
-      Versioned read = read(instanceId);
-      if (read(instanceId).version() == read.version()) {
-        return read.instance();
-      }
-    }
+    return jdbc.sql(
+            """
+            SELECT events, revision, state, state_events
+            FROM pawl_instance WHERE state_machine = ? AND instance_id = ?
+            """)
+        .params(name, instanceId)
+        .query((row, n) -> new SavedInstance(row.getInt("events"), state(row)))
+        .optional()
+        .orElse(SavedInstance.EMPTY);
+  }
+
+  @Override
+  public List<SavedTask> tasks(String instanceId) {
+    return jdbc.sql(TASKS + " ORDER BY created_at, position, id")
+        .params(name, instanceId)
+        .query((row, n) -> task(row))
+        .list();
+  }
+
+  private Optional<SavedTask> locked(String instanceId, UUID taskId) {
+    return jdbc.sql(TASKS + " AND id = ? FOR UPDATE")
+        .params(name, instanceId, taskId)
+        .query((row, n) -> task(row))
+        .optional();
   }
 
   @Override
@@ -87,25 +133,44 @@ record PostgresStore(
   @Override
   public <R> R update(String instanceId, Function<SavedInstance, Change<R>> change) {
     return transactions.execute(status -> {
-      requireTransaction();
-      jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")
-          .param(lockKey(instanceId))
-          .query(row -> {});
+      lock(instanceId);
       return apply(instanceId, change);
     });
   }
 
   @Override
-  public <R> Optional<R> tryUpdate(String instanceId, Function<SavedInstance, Change<R>> change) {
+  public <R> R update(
+      String instanceId,
+      UUID taskId,
+      BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change) {
     return transactions.execute(status -> {
-      requireTransaction();
-      boolean ours =
-          jdbc.sql("SELECT pg_try_advisory_xact_lock(hashtextextended(?, 0))")
-              .param(lockKey(instanceId))
-              .query(Boolean.class)
-              .single();
-      return ours ? Optional.of(apply(instanceId, change)) : Optional.empty();
+      lock(instanceId);
+      return apply(instanceId, taskId, change);
     });
+  }
+
+  @Override
+  public <R> Optional<R> tryUpdate(
+      String instanceId,
+      UUID taskId,
+      BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change) {
+    return transactions.execute(status ->
+        tryLock(instanceId) ? Optional.of(apply(instanceId, taskId, change)) : Optional.empty());
+  }
+
+  private void lock(String instanceId) {
+    requireTransaction();
+    jdbc.sql("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))")
+        .param(lockKey(instanceId))
+        .query(row -> {});
+  }
+
+  private boolean tryLock(String instanceId) {
+    requireTransaction();
+    return jdbc.sql("SELECT pg_try_advisory_xact_lock(hashtextextended(?, 0))")
+        .param(lockKey(instanceId))
+        .query(Boolean.class)
+        .single();
   }
 
   /** Without one, each statement would commit alone and the lock would be let go at once. */
@@ -122,27 +187,56 @@ record PostgresStore(
   }
 
   private <R> R apply(String instanceId, Function<SavedInstance, Change<R>> change) {
-    Versioned before = read(instanceId);
-    Change<R> made = change.apply(before.instance());
-    made.write().ifPresent(write -> write(instanceId, before, write));
+    return apply(instanceId, Optional.empty(), change);
+  }
+
+  private <R> R apply(
+      String instanceId,
+      UUID taskId,
+      BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change) {
+    Optional<SavedTask> task = locked(instanceId, taskId);
+    return apply(instanceId, task, before -> change.apply(before, task));
+  }
+
+  private <R> R apply(
+      String instanceId, Optional<SavedTask> task, Function<SavedInstance, Change<R>> change) {
+    SavedInstance before = load(instanceId);
+    Change<R> made = change.apply(before);
+    made.write()
+        .ifPresent(write -> {
+          write.answered().ifPresent(fate -> settle(instanceId, task, fate));
+          write(instanceId, before, write);
+        });
     return made.result();
   }
 
-  private Versioned read(String instanceId) {
-    Optional<Row> found =
-        jdbc.sql(
-                """
-                SELECT version, events, revision, state, state_events
-                FROM pawl_instance WHERE state_machine = ? AND instance_id = ?
-                """)
-            .params(name, instanceId)
-            .query((row, n) -> new Row(row.getLong("version"), row.getInt("events"), state(row)))
-            .optional();
-    return found
-        .map(row ->
-            new Versioned(
-                row.version(), new SavedInstance(row.events(), row.state(), tasks(instanceId))))
-        .orElseGet(() -> new Versioned(0, SavedInstance.EMPTY));
+  private void settle(String instanceId, Optional<SavedTask> task, Change.Fate fate) {
+    UUID taskId =
+        task.map(SavedTask::id)
+            .orElseThrow(() -> new IllegalArgumentException("there is no task to settle"));
+    requireOne(instanceId, settled(taskId, fate));
+  }
+
+  private int settled(UUID taskId, Change.Fate fate) {
+    return switch (fate) {
+      case Change.Fate.Over() ->
+          jdbc.sql("DELETE FROM pawl_task WHERE id = ?").param(taskId).update();
+      case Change.Fate.Progressed(SavedTask.Progress(var status, int attemptsMade, var at)) ->
+          jdbc.sql(
+                  """
+                  UPDATE pawl_task SET status = ?, attempts_made = ?, actionable_at = ?
+                  WHERE id = ?
+                  """)
+              .params(status.name(), attemptsMade, utc(at), taskId)
+              .update();
+    };
+  }
+
+  /** Or what was read is not what is there now, and somebody else's change would be lost. */
+  private void requireOne(String instanceId, int rows) {
+    if (rows != 1) {
+      throw new OptimisticLockingFailureException(name + "/" + instanceId + " moved on");
+    }
   }
 
   private static Optional<SavedState> state(ResultSet row) throws SQLException {
@@ -150,20 +244,6 @@ record PostgresStore(
     return body == null
         ? Optional.empty()
         : Optional.of(new SavedState(row.getInt("revision"), row.getInt("state_events"), body));
-  }
-
-  private List<SavedTask> tasks(String instanceId) {
-    return jdbc.sql(
-            """
-            SELECT id, position, body, max_attempts, attempt_timeout_ms, backoff_ms,
-              backoff_multiplier, max_backoff_ms, created_at, first_due_at, deadline,
-              trace_context, status, attempts_made, actionable_at
-            FROM pawl_task WHERE state_machine = ? AND instance_id = ?
-            ORDER BY created_at, position, id
-            """)
-        .params(name, instanceId)
-        .query((row, n) -> task(row))
-        .list();
   }
 
   private static SavedTask task(ResultSet row) throws SQLException {
@@ -188,12 +268,16 @@ record PostgresStore(
             instant(row, "actionable_at")));
   }
 
-  private void write(String instanceId, Versioned before, Change.Write write) {
-    if (moved(instanceId, before, write.happened().size()) != 1) {
-      throw new OptimisticLockingFailureException(name + "/" + instanceId + " moved on");
+  private void write(String instanceId, SavedInstance before, Change.Write write) {
+    if (!write.happened().isEmpty()) {
+      int events = before.events() + write.happened().size();
+      requireOne(
+          instanceId,
+          before.events() == 0
+              ? create(instanceId, events, write.state())
+              : advance(instanceId, before.events(), events, write.state()));
     }
-    write.state().ifPresent(state -> save(instanceId, state));
-    int seq = before.instance().events();
+    int seq = before.events();
     for (SavedEvent event : write.happened()) {
       jdbc.sql(
               """
@@ -203,41 +287,45 @@ record PostgresStore(
           .params(name, instanceId, seq++, utc(event.at()), event.body())
           .update();
     }
-    for (UUID id : write.over()) {
-      jdbc.sql("DELETE FROM pawl_task WHERE id = ?").param(id).update();
-    }
     write.created().forEach(task -> insert(instanceId, task));
-    write.progressed().forEach(this::progress);
   }
 
-  /** How many rows went from the version that was read to the next. One, or somebody else won. */
-  private int moved(String instanceId, Versioned before, int happened) {
-    if (before.version() == 0) {
-      return jdbc.sql(
-              """
-              INSERT INTO pawl_instance
-                (state_machine, instance_id, version, events, created_at, updated_at)
-              VALUES (?, ?, 1, ?, now(), now())
-              """)
-          .params(name, instanceId, happened)
-          .update();
-    }
+  private int create(String instanceId, int events, Optional<SavedState> state) {
     return jdbc.sql(
             """
-            UPDATE pawl_instance SET version = version + 1, events = events + ?, updated_at = now()
-            WHERE state_machine = ? AND instance_id = ? AND version = ?
+            INSERT INTO pawl_instance (state_machine, instance_id, events, revision, state,
+              state_events, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, now(), now())
+            ON CONFLICT DO NOTHING
             """)
-        .params(happened, name, instanceId, before.version())
+        .params(
+            name,
+            instanceId,
+            events,
+            state.map(SavedState::revision).orElse(null),
+            state.map(SavedState::body).orElse(null),
+            state.map(SavedState::events).orElse(null))
         .update();
   }
 
-  private void save(String instanceId, SavedState state) {
-    jdbc.sql(
+  private int advance(String instanceId, int from, int to, Optional<SavedState> state) {
+    if (state.isEmpty()) {
+      return jdbc.sql(
+              """
+              UPDATE pawl_instance SET events = ?, updated_at = now()
+              WHERE state_machine = ? AND instance_id = ? AND events = ?
+              """)
+          .params(to, name, instanceId, from)
+          .update();
+    }
+    SavedState saved = state.get();
+    return jdbc.sql(
             """
-            UPDATE pawl_instance SET revision = ?, state = ?, state_events = ?
-            WHERE state_machine = ? AND instance_id = ?
+            UPDATE pawl_instance
+            SET events = ?, revision = ?, state = ?, state_events = ?, updated_at = now()
+            WHERE state_machine = ? AND instance_id = ? AND events = ?
             """)
-        .params(state.revision(), state.body(), state.events(), name, instanceId)
+        .params(to, saved.revision(), saved.body(), saved.events(), name, instanceId, from)
         .update();
   }
 
@@ -273,50 +361,37 @@ record PostgresStore(
         .update();
   }
 
-  private void progress(UUID id, SavedTask.Progress progress) {
-    jdbc.sql("UPDATE pawl_task SET status = ?, attempts_made = ?, actionable_at = ? WHERE id = ?")
-        .params(progress.status().name(), progress.attemptsMade(), utc(progress.actionableAt()), id)
-        .update();
+  @Override
+  public List<Claimed> claim(Instant now, int limit) {
+    requireNoCaller();
+    return transactions.execute(status -> {
+      requireTransaction();
+      return jdbc.sql(CLAIM)
+          .params(name, utc(now), utc(now), limit, utc(now))
+          .query((row, n) -> new Claimed(row.getString("instance_id"), task(row)))
+          .list();
+    });
   }
 
   @Override
-  public List<Due> due(Instant now, int skip, int limit) {
-    return found(
-        """
-        SELECT instance_id, id FROM pawl_task
-        WHERE state_machine = ? AND actionable_at <= ?
-        ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
-        """,
-        name,
-        utc(now),
-        skip,
-        limit);
+  public List<Spent> spent(Instant now, int skip, int limit) {
+    requireNoCaller();
+    return jdbc.sql(
+            """
+            SELECT instance_id, id FROM pawl_task
+            WHERE state_machine = ? AND actionable_at <= ?
+              AND (deadline <= ? OR attempts_made >= max_attempts)
+            ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
+            """)
+        .params(name, utc(now), utc(now), skip, limit)
+        .query((row, n) -> new Spent(row.getString("instance_id"), row.getObject("id", UUID.class)))
+        .list();
   }
 
-  @Override
-  public List<Due> spent(Instant now, int skip, int limit) {
-    return found(
-        """
-        SELECT instance_id, id FROM pawl_task
-        WHERE state_machine = ? AND actionable_at <= ?
-          AND (deadline <= ? OR attempts_made >= max_attempts)
-        ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
-        """,
-        name,
-        utc(now),
-        utc(now),
-        skip,
-        limit);
-  }
-
-  private List<Due> found(String sql, Object... params) {
+  private static void requireNoCaller() {
     if (TransactionSynchronizationManager.isActualTransactionActive()) {
       throw new IllegalStateException("tasks cannot be performed inside a caller's transaction");
     }
-    return jdbc.sql(sql)
-        .params(params)
-        .query((row, n) -> new Due(row.getString("instance_id"), row.getObject("id", UUID.class)))
-        .list();
   }
 
   @Override

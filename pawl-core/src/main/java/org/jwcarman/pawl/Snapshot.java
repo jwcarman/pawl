@@ -15,28 +15,19 @@
  */
 package org.jwcarman.pawl;
 
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
- * An instance as it stands: the last state saved, and its open tasks. Its events are read
- * separately, because a step only needs those since that state was saved.
+ * An instance as it stands. Its events are read separately, because a step only needs those since
+ * the state was saved.
  *
  * @param events how many events it has
- * @param saved empty when there is none that this revision can use
+ * @param saved the last state saved. Empty when there is none that this revision can use.
  */
-record Snapshot<S, T>(
-    String instanceId, int events, Optional<Saved<S>> saved, Map<UUID, OpenTask<T>> tasks) {
+record Snapshot<S>(String instanceId, int events, Optional<Saved<S>> saved) {
 
   /**
    * @param events how many events led to this state
    */
   record Saved<S>(S state, int events) {}
-
-  Snapshot {
-    tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
-  }
 }

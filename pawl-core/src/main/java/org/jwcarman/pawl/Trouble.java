@@ -20,6 +20,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 import org.jwcarman.codec.CodecException;
+import org.jwcarman.codec.InvalidPayloadException;
+import org.jwcarman.codec.UnsupportedFormatException;
 import org.slf4j.Logger;
 
 /** What a thread that must go on does about code that fails. */
@@ -63,6 +65,11 @@ final class Trouble {
       code.run();
       return null;
     });
+  }
+
+  /** Whether {@code e} says that this version cannot read something, and trying again is no use. */
+  static boolean isUnreadable(Exception e) {
+    return e instanceof InvalidPayloadException || e instanceof UnsupportedFormatException;
   }
 
   /**

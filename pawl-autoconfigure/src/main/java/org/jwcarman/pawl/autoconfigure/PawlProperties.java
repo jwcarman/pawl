@@ -20,7 +20,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * @param pollInterval how late a timer, a retry, or a task left by another server may be noticed
+ * @param pollInterval how late a delayed task, a retry, or a task left by another server may be
+ *     noticed
  */
 @ConfigurationProperties("pawl")
 public record PawlProperties(@DefaultValue("1s") Duration pollInterval) {}

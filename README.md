@@ -22,7 +22,7 @@ Durable state machines in the database your application already has.
 
 You write the rules as plain functions: given a state and a command, what happened, and what needs
 doing next. Pawl saves both together, then performs the tasks at least once each, through crashes,
-retries, timers and people who take days to answer.
+retries, delays and people who take days to answer.
 
 ```java
 var pawl =

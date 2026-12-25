@@ -17,7 +17,10 @@ package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
 
+import java.time.Clock;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -58,6 +61,18 @@ class PostgresStoreTest {
   private final TransactionTemplate caller =
       new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
   private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
+
+  private Engine<Integer, Command, Event, Counter.Task> engine() {
+    return engine(Clock.systemUTC());
+  }
+
+  private Engine<Integer, Command, Event, Counter.Task> engine(Clock clock) {
+    return Backing.pawl()
+        .clock(clock)
+        .stateMachine(type, new Counter())
+        .taskHandler(new Counter.Reporter(context -> reported.add(context.instanceId())))
+        .engine();
+  }
 
   @BeforeEach
   void an_application_table() {
@@ -162,27 +177,140 @@ class PostgresStoreTest {
       CountDownLatch commit = new CountDownLatch(1);
       Future<?> slow = slowCaller(told, commit);
       told.await();
-      threads.submit(counters::runDue).get(5, TimeUnit.SECONDS);
-      assertThat(reported).containsExactly("b");
-      commit.countDown();
-      slow.get();
+      try (var _ = Worker.start(engine(), Duration.ofMillis(20), 2)) {
+        await().until(() -> counters.openTasks("b").isEmpty());
+        assertThat(slow.isDone()).isFalse();
+        // The other's answer waits for the caller, and is then saved after it.
+        commit.countDown();
+        slow.get();
+        await().until(() -> counters.openTasks("a").isEmpty());
+      }
+      assertThat(counters.state("a")).isEqualTo(2);
+      assertThat(reported).containsExactlyInAnyOrder("a", "a", "b");
     }
 
     @Test
     void under_repeatable_read_a_stale_caller_fails_rather_than_overwrites() {
-      TransactionTemplate repeatable =
-          new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
-      repeatable.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
       counters.tell("a", new Command.Add(1));
       assertThatThrownBy(() ->
-              repeatable.executeWithoutResult(status -> {
-                saveOrder("a"); // fixes the snapshot
-                rivalAdds(10);
-                counters.tell("a", new Command.Add(100));
-              }))
+              repeatable()
+                  .executeWithoutResult(status -> {
+                    saveOrder("a"); // fixes the snapshot
+                    rivalAdds(10);
+                    counters.tell("a", new Command.Add(100));
+                  }))
           .isInstanceOf(ConcurrencyFailureException.class);
       assertThat(orders()).isZero();
       assertThat(counters.state("a")).isEqualTo(11);
+    }
+
+    @Test
+    void under_repeatable_read_a_stale_caller_cannot_be_the_first() {
+      assertThatThrownBy(() ->
+              repeatable()
+                  .executeWithoutResult(status -> {
+                    saveOrder("a"); // fixes the snapshot
+                    rivalAdds(10);
+                    counters.tell("a", new Command.Add(100));
+                  }))
+          .isInstanceOf(ConcurrencyFailureException.class);
+      assertThat(orders()).isZero();
+      assertThat(counters.state("a")).isEqualTo(10);
+    }
+
+    @Test
+    void under_repeatable_read_a_reply_to_a_task_answered_since_fails() {
+      counters.tell("a", new Command.Add(1));
+      String taskId = taskOf("a");
+      rivalClaims();
+      assertThatThrownBy(() ->
+              repeatable()
+                  .executeWithoutResult(status -> {
+                    saveOrder("a"); // fixes the snapshot
+                    rivalReplies(taskId);
+                    counters.reply("a", taskId, new Command.RecordReport());
+                  }))
+          .isInstanceOf(ConcurrencyFailureException.class);
+      assertThat(orders()).isZero();
+      assertThat(counters.history("a")).as("one report, not two").hasSize(2);
+    }
+
+    private void rivalReplies(String taskId) {
+      try {
+        assertThat(
+                threads.submit(() -> counters.reply("a", taskId, new Command.RecordReport())).get())
+            .isEqualTo(Receipt.ACCEPTED);
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+    }
+
+    private TransactionTemplate repeatable() {
+      TransactionTemplate repeatable =
+          new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
+      repeatable.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);
+      return repeatable;
+    }
+
+    private String taskOf(String instanceId) {
+      return Backing.postgres().open(type).tasks(instanceId).getFirst().id().toString();
+    }
+
+    private void rivalClaims() {
+      try {
+        assertThat(threads.submit(() -> engine().claim(1)).get()).hasSize(1);
+      } catch (Exception e) {
+        throw new IllegalStateException(e);
+      }
+    }
+
+    @Test
+    void under_repeatable_read_a_claim_since_does_not_matter_to_a_command() {
+      counters.tell("a", new Command.Add(1));
+      repeatable()
+          .executeWithoutResult(status -> {
+            saveOrder("a"); // fixes the snapshot
+            rivalClaims();
+            counters.tell("a", new Command.Add(10));
+          });
+      assertThat(orders()).isEqualTo(1);
+      assertThat(counters.state("a")).isEqualTo(11);
+    }
+
+    @Test
+    void under_repeatable_read_a_reply_to_a_task_claimed_since_fails() {
+      counters.tell("a", new Command.Add(1));
+      String taskId = taskOf("a");
+      assertThatThrownBy(() ->
+              repeatable()
+                  .executeWithoutResult(status -> {
+                    saveOrder("a"); // fixes the snapshot
+                    rivalClaims();
+                    counters.reply("a", taskId, new Command.RecordReport());
+                  }))
+          .isInstanceOf(ConcurrencyFailureException.class);
+      assertThat(orders()).isZero();
+      assertThat(counters.openTasks("a")).hasSize(1);
+    }
+
+    @Test
+    void a_reply_that_is_not_yet_committed_keeps_its_task_from_being_performed() throws Exception {
+      counters.tell("a", new Command.Add(1));
+      String taskId = taskOf("a");
+      rivalClaims();
+      // Its attempt is lost, so it would be due again.
+      var later = engine(Clock.offset(Clock.systemUTC(), Duration.ofSeconds(3)));
+      caller.executeWithoutResult(status -> {
+        assertThat(counters.reply("a", taskId, new Command.RecordReport()))
+            .isEqualTo(Receipt.ACCEPTED);
+        try {
+          assertThat(threads.submit(() -> later.claim(1)).get(5, TimeUnit.SECONDS)).isEmpty();
+        } catch (Exception e) {
+          throw new IllegalStateException(e);
+        }
+      });
+      assertThat(later.claim(1)).isEmpty();
+      assertThat(counters.openTasks("a")).isEmpty();
     }
 
     @Test
@@ -199,7 +327,7 @@ class PostgresStoreTest {
       try {
         caller.executeWithoutResult(status -> {
           counters.tell(first, new Command.Add(1));
-          await(bothHoldOne);
+          meet(bothHoldOne);
           counters.tell(second, new Command.Add(1));
         });
         return true;
@@ -208,7 +336,7 @@ class PostgresStoreTest {
       }
     }
 
-    private void await(CyclicBarrier barrier) {
+    private void meet(CyclicBarrier barrier) {
       try {
         barrier.await();
       } catch (Exception e) {

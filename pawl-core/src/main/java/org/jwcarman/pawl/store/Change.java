@@ -16,9 +16,7 @@
 package org.jwcarman.pawl.store;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
  * What working out a change came to.
@@ -30,23 +28,34 @@ public record Change<R>(R result, Optional<Write> write) {
 
   /**
    * @param happened events to add after those already there
-   * @param state replaces the last one saved. When empty, that one stays.
+   * @param state replaces the last one saved. When empty, that one stays. There is only a new one
+   *     when something has happened.
    * @param created tasks to add
-   * @param progressed tasks to update, by id
-   * @param over ids of the tasks to remove
+   * @param answered what becomes of the task the change was given. When empty, it stays as it is. A
+   *     store refuses one if there was no task, with {@link IllegalArgumentException}.
    */
   public record Write(
       List<SavedEvent> happened,
       Optional<SavedState> state,
       List<SavedTask> created,
-      Map<UUID, SavedTask.Progress> progressed,
-      List<UUID> over) {
+      Optional<Fate> answered) {
 
     public Write {
       happened = List.copyOf(happened);
       created = List.copyOf(created);
-      progressed = Map.copyOf(progressed);
-      over = List.copyOf(over);
+      if (happened.isEmpty() && state.isPresent()) {
+        throw new IllegalArgumentException("a new state must be explained by an event");
+      }
     }
+  }
+
+  /** What becomes of a task. */
+  public sealed interface Fate {
+
+    /** It is not over, and this is how far it has got. */
+    record Progressed(SavedTask.Progress progress) implements Fate {}
+
+    /** Nothing more is wanted of it, so it is removed. */
+    record Over() implements Fate {}
   }
 }

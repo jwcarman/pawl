@@ -28,13 +28,17 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
+import org.jwcarman.codec.TransientCodecException;
 import org.jwcarman.codec.UnsupportedFormatException;
 import org.jwcarman.pawl.OpenTask.Content;
+import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedTask.Status;
 import org.jwcarman.pawl.store.Store;
 import org.slf4j.Logger;
@@ -43,7 +47,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Follows a {@link Decider}: commits what it decides, then performs the tasks, at least once each.
  *
- * <p>Owns no threads. Several threads or processes may call {@link #runDue} over one store.
+ * <p>Owns no threads. Several engines, here and on other servers, may work from one store.
  */
 final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
@@ -96,17 +100,11 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
                 observations.reply(
                     instanceId,
                     id,
-                    () -> traceOf(instanceId, id),
+                    () -> instances.traceOf(instanceId, id),
                     trace ->
-                        atomically(instanceId, draft -> draft.tracedBy(trace).reply(id, command))))
+                        atomically(instanceId, id, draft -> draft.tracedBy(trace).reply(command))))
             .orElse(Receipt.IGNORED)
         : Receipt.IGNORED;
-  }
-
-  /** The trace that asked for a task, if it is still open. */
-  private Optional<String> traceOf(String instanceId, UUID taskId) {
-    return Optional.ofNullable(instances.load(instanceId).tasks().get(taskId))
-        .flatMap(OpenTask::traceContext);
   }
 
   /** Empty for anything that is not an id, because it may have come from anybody. */
@@ -124,7 +122,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   }
 
   /** The last state saved, brought up to date with whatever has happened since. */
-  private S stateOf(Snapshot<S, T> snapshot) {
+  private S stateOf(Snapshot<S> snapshot) {
     S state = snapshot.saved().map(Snapshot.Saved::state).orElseGet(decider::initial);
     int skip = snapshot.saved().map(Snapshot.Saved::events).orElse(0);
     if (skip == snapshot.events()) {
@@ -143,7 +141,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
   @Override
   public List<Object> openTasks(String instanceId) {
-    return instances.load(instanceId).tasks().values().stream()
+    return instances.tasks(instanceId).stream()
         .<Object>flatMap(open -> open.task().stream())
         .toList();
   }
@@ -151,7 +149,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   @Override
   public Map<String, Object> awaitingReply(String instanceId) {
     Map<String, Object> waiting = new LinkedHashMap<>();
-    for (OpenTask<T> open : instances.load(instanceId).tasks().values()) {
+    for (OpenTask<T> open : instances.tasks(instanceId)) {
       if (open.progress().status() == Status.AWAITING_REPLY) {
         open.task().ifPresent(task -> waiting.put(open.id().toString(), task));
       }
@@ -184,25 +182,15 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   @Override
   public void runDue() {
     List<RuntimeException> failures = new ArrayList<>();
-    int skip = 0;
-    while (true) {
-      List<Store.Due> page = due(skip);
-      boolean progress = false;
-      for (Store.Due due : page) {
-        try {
-          Claim<T> claim = claim(due);
-          claim.task().ifPresent(this::perform);
-          progress |= claim.changed();
-        } catch (RuntimeException e) {
-          failures.add(e);
-        }
-      }
-      if (progress) {
-        skip = 0;
-      } else if (page.size() == PAGE) {
-        skip += PAGE;
-      } else {
-        break;
+    boolean progress = true;
+    while (progress) {
+      progress =
+          eachSpent(
+              () -> false, spent -> succeeds(() -> settle(spent, Optional.empty()), failures));
+      // All of them first, so that what one leads to waits its turn behind the others.
+      for (OpenTask<T> open : claim(PAGE)) {
+        succeeds(() -> performOrFail(open), failures);
+        progress = true;
       }
     }
     if (!failures.isEmpty()) {
@@ -210,6 +198,30 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       failures.stream().skip(1).filter(e -> e != first).forEach(first::addSuppressed);
       throw first;
     }
+  }
+
+  /** Does {@code work}, which says whether it changed anything. A failure is kept for later. */
+  private static boolean succeeds(BooleanSupplier work, List<RuntimeException> failures) {
+    try {
+      return work.getAsBoolean();
+    } catch (RuntimeException e) {
+      failures.add(e);
+      return false;
+    }
+  }
+
+  private boolean performOrFail(OpenTask<T> open) {
+    Optional<RuntimeException> obstacle = obstacleTo(open);
+    if (obstacle.isPresent()) {
+      handBack(open, obstacle.get());
+      // To be expected while a newer version is being deployed. Anything else is worth hearing of.
+      if (!Trouble.isUnreadable(obstacle.get())) {
+        throw obstacle.get();
+      }
+    } else {
+      perform(open);
+    }
+    return true;
   }
 
   @Override
@@ -222,57 +234,99 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     // Owns no threads, and the database is the application's.
   }
 
-  /** A page of committed tasks that may be due. */
-  List<Store.Due> due(int skip) {
-    return instances.due(clock.instant(), skip, PAGE);
+  /**
+   * Takes due tasks for the caller to {@link #perform}, unless there is an {@link #obstacleTo} it.
+   */
+  List<OpenTask<T>> claim(int limit) {
+    return instances.claim(now(), Math.min(limit, PAGE));
   }
 
-  /** Takes a due task for the caller to {@link #perform}. A busy instance yields nothing. */
-  Claim<T> claim(Store.Due due) {
-    return committed(
-        instances.tryUpdate(due.instanceId(), changing(draft -> draft.claim(due.taskId()))),
-        Claim.nothing());
+  /** Milliseconds, because that is all some databases keep. */
+  private Instant now() {
+    return clock.instant().truncatedTo(ChronoUnit.MILLIS);
   }
 
-  /** As {@link #claim}, but one that fails is left for a minute, not tried again at once. */
-  Claim<T> claimOrPutOff(Store.Due due) {
-    return committed(
-        instances.tryUpdate(
-            due.instanceId(),
-            changing(draft -> draft.claim(due.taskId())),
-            e -> puttingOff(due, e, new Claim<>(true, Optional.empty()))),
-        Claim.nothing());
+  /**
+   * What stops this server from performing a claimed task, if anything does. Asked before the work
+   * and not after it, when it would be too late to leave it to somebody else.
+   */
+  Optional<RuntimeException> obstacleTo(OpenTask<T> open) {
+    if (open.content() instanceof Content.Unreadable<T>(var _, RuntimeException cause)) {
+      return Optional.of(cause);
+    }
+    try {
+      Trouble.contain(() -> state(open.instanceId()));
+      return Optional.empty();
+    } catch (RuntimeException e) {
+      return Optional.of(e);
+    }
+  }
+
+  /** Leaves a claimed task for a server that can perform it, as if it had not been claimed. */
+  void handBack(OpenTask<T> open, RuntimeException obstacle) {
+    atomically(open.instanceId(), open.id(), draft -> draft.handBack(open, obstacle));
   }
 
   /** A page of committed tasks with no attempt left to make. */
-  List<Store.Due> spent(int skip) {
-    return instances.spent(clock.instant(), skip, PAGE);
+  List<Store.Spent> spent(int skip) {
+    return instances.spent(now(), skip, PAGE);
   }
 
-  /** Deals with a {@link #spent} task. Says whether anything was written. */
-  boolean settleOrPutOff(Store.Due due) {
-    return committed(
-        instances.tryUpdate(
-            due.instanceId(),
-            changing(draft -> draft.settle(due.taskId())),
-            e -> puttingOff(due, e, true)),
-        false);
+  /**
+   * Finds tasks with no attempt left to make, for as long as dealing with them changes anything.
+   *
+   * @param enough asked before each one. Stops for good when it says so.
+   * @param settle says whether anything changed, so that what is found has moved up
+   * @return whether anything did
+   */
+  boolean eachSpent(BooleanSupplier enough, Predicate<Store.Spent> settle) {
+    boolean ever = false;
+    int skip = 0;
+    while (true) {
+      List<Store.Spent> page = spent(skip);
+      boolean progress = false;
+      for (Store.Spent spent : page) {
+        if (enough.getAsBoolean()) {
+          return ever;
+        }
+        progress |= settle.test(spent);
+      }
+      ever |= progress;
+      if (progress) {
+        skip = 0;
+      } else if (page.size() == PAGE) {
+        skip += PAGE;
+      } else {
+        return ever;
+      }
+    }
   }
 
-  private <R> R committed(Optional<Noted<R>> made, R otherwise) {
+  /**
+   * Deals with a {@link #spent} task, and leaves it for a minute if that fails. Says whether
+   * anything was written.
+   */
+  boolean settleOrPutOff(Store.Spent spent) {
+    return settle(spent, Optional.of(e -> puttingOff(spent, e)));
+  }
+
+  private boolean settle(
+      Store.Spent spent,
+      Optional<Function<Exception, Instances.Step<S, E, T, Noted<Boolean>>>> or) {
+    Instances.Step<S, E, T, Noted<Boolean>> settling = changing(Draft::settle);
+    Optional<Noted<Boolean>> made =
+        or.isPresent()
+            ? instances.tryUpdate(spent.instanceId(), spent.taskId(), settling, or.get())
+            : instances.tryUpdate(spent.instanceId(), spent.taskId(), settling);
     made.ifPresent(noted -> instances.afterCommit(noted::log));
-    return made.map(Noted::result).orElse(otherwise);
+    return made.map(Noted::result).orElse(false);
   }
 
   /** Or whatever fails would be tried on every pass, by every server, for as long as it fails. */
-  private <R> Function<Snapshot<S, T>, Instances.Made<S, E, T, Noted<R>>> puttingOff(
-      Store.Due due, Exception e, R result) {
+  private Instances.Step<S, E, T, Noted<Boolean>> puttingOff(Store.Spent spent, Exception e) {
     // Now, because if it was the database that failed there will be no commit to wait for.
-    Trouble.report(LOG, "deal with", due.taskId(), "leaving it for " + LOOK_AGAIN, e);
-    return changing(draft -> {
-      draft.putOff(due.taskId());
-      return result;
-    });
+    Trouble.report(LOG, "deal with", spent.taskId(), "leaving it for " + LOOK_AGAIN, e);
+    return changing(Draft::putOff);
   }
 
   /** How long a claimed task has before it is presumed lost. */
@@ -289,18 +343,6 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     listeners.remove(listener);
   }
 
-  /**
-   * What looking at a due task came to.
-   *
-   * @param changed whether anything was written, so it is worth looking again
-   * @param task the task to perform, unless it was abandoned or already taken
-   */
-  record Claim<T>(boolean changed, Optional<OpenTask<T>> task) {
-    static <T> Claim<T> nothing() {
-      return new Claim<>(false, Optional.empty());
-    }
-  }
-
   /** A result, and what to log about it once it is committed. */
   private record Noted<R>(R result, List<Runnable> notes) {
     void log() {
@@ -309,7 +351,15 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   }
 
   private <R> R atomically(String instanceId, Function<Draft, R> change) {
-    Noted<R> made = instances.update(instanceId, changing(change));
+    return announced(instances.update(instanceId, changing(change)));
+  }
+
+  /** As {@link #atomically(String, Function)}, for a change that is about one task. */
+  private <R> R atomically(String instanceId, UUID taskId, Function<Draft, R> change) {
+    return announced(instances.update(instanceId, taskId, changing(change)));
+  }
+
+  private <R> R announced(Noted<R> made) {
     instances.afterCommit(() -> {
       made.log();
       listeners.forEach(Runnable::run);
@@ -317,15 +367,11 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     return made.result();
   }
 
-  private <R> Function<Snapshot<S, T>, Instances.Made<S, E, T, Noted<R>>> changing(
-      Function<Draft, R> change) {
-    return before -> {
-      Draft draft = new Draft(before);
+  private <R> Instances.Step<S, E, T, Noted<R>> changing(Function<Draft, R> change) {
+    return (instanceId, before, task) -> {
+      Draft draft = new Draft(instanceId, before, task);
       R result = change.apply(draft);
-      return new Instances.Made<>(
-          new Noted<>(result, draft.notes),
-          draft.changed() ? draft.after() : before,
-          draft.happened);
+      return draft.made(new Noted<>(result, draft.notes));
     };
   }
 
@@ -369,9 +415,11 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
           open.instanceId(),
           trace ->
               atomically(
-                  open.instanceId(), draft -> draft.tracedBy(trace).finished(open, outcome)));
+                  open.instanceId(),
+                  open.id(),
+                  draft -> draft.tracedBy(trace).finished(open, outcome)));
     } else {
-      atomically(open.instanceId(), draft -> draft.finished(open, outcome));
+      atomically(open.instanceId(), open.id(), draft -> draft.finished(open, outcome));
     }
   }
 
@@ -390,26 +438,29 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
   /** Records an attempt that had no answer. */
   void failed(OpenTask<T> open, Exception cause) {
-    atomically(open.instanceId(), draft -> draft.failed(open, cause));
+    atomically(open.instanceId(), open.id(), draft -> draft.failed(open, cause));
   }
 
   /** One change being worked out. Thrown away if the instance moves on before it commits. */
   private final class Draft {
-    private final Snapshot<S, T> before;
-    // Milliseconds, because that is all some databases keep.
-    private final Instant now = clock.instant().truncatedTo(ChronoUnit.MILLIS);
+    private final String instanceId;
+    private final SavedInstance before;
+    private final Instant now = now();
     private final List<Recorded<E>> happened = new ArrayList<>();
+    private final List<OpenTask<T>> created = new ArrayList<>();
     private final List<Runnable> notes = new ArrayList<>();
-    private final Map<UUID, OpenTask<T>> tasks;
-    private Optional<Snapshot.Saved<S>> saved;
-    private int created;
+    // The one task the change is about. No other is read, and none but new ones are written.
+    private Optional<OpenTask<T>> task;
+    private Optional<Snapshot.Saved<S>> toSave = Optional.empty();
+    // Both are worked out by latest(), which not every change needs.
     private S current;
+    private int savedAt;
     private Optional<String> trace = Optional.empty();
 
-    Draft(Snapshot<S, T> before) {
+    Draft(String instanceId, SavedInstance before, Optional<OpenTask<T>> task) {
+      this.instanceId = instanceId;
       this.before = before;
-      this.saved = before.saved();
-      this.tasks = new LinkedHashMap<>(before.tasks());
+      this.task = task;
     }
 
     /** Says which trace any task created from now on belongs to. */
@@ -418,16 +469,17 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       return this;
     }
 
-    boolean changed() {
-      return !happened.isEmpty() || !tasks.equals(before.tasks());
-    }
-
-    Snapshot<S, T> after() {
-      return new Snapshot<>(before.instanceId(), before.events() + happened.size(), saved, tasks);
+    <R> Instances.Made<S, E, T, R> made(R result) {
+      return new Instances.Made<>(result, happened, toSave, created, task);
     }
 
     S latest() {
-      return current == null ? stateOf(before) : current;
+      if (current == null) {
+        Snapshot<S> snapshot = instances.snapshot(instanceId, before);
+        current = stateOf(snapshot);
+        savedAt = snapshot.saved().map(Snapshot.Saved::events).orElse(0);
+      }
+      return current;
     }
 
     /** Applied before writing: an event the state cannot take fails this, not every later read. */
@@ -439,8 +491,9 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       }
       current = state;
       int events = before.events() + happened.size();
-      if (snapshots.save(state, events - saved.map(Snapshot.Saved::events).orElse(0))) {
-        saved = Optional.of(new Snapshot.Saved<>(state, events));
+      if (snapshots.save(state, events - savedAt)) {
+        savedAt = events;
+        toSave = Optional.of(new Snapshot.Saved<>(state, events));
       }
       return Receipt.ACCEPTED;
     }
@@ -449,24 +502,10 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       S latest = latest();
       Decision<E, T> decision = decider.decide(latest, command, now);
       if (decision.ignored()) {
-        current = latest;
         return Receipt.IGNORED;
       }
       happen(latest, decision.events());
-      for (T cancelled : decision.cancelled()) {
-        tasks
-            .values()
-            .removeIf(
-                open -> !isUnderWay(open) && open.task().filter(cancelled::equals).isPresent());
-        // One that is under way may still have an answer, but gets no other chance.
-        tasks.replaceAll((id, open) ->
-            open.task().filter(cancelled::equals).isPresent()
-                ? open.now(Status.CANCELLED, open.attemptsMade(), open.actionableAt())
-                : open);
-      }
-      for (Decision.Planned<T> planned : decision.tasks()) {
-        create(planned);
-      }
+      decision.tasks().forEach(this::create);
       return Receipt.ACCEPTED;
     }
 
@@ -479,10 +518,10 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
             case Decision.When.At(Instant moment) ->
                 moment.isBefore(now) ? now : moment.truncatedTo(ChronoUnit.MILLIS);
           };
-      put(
+      created.add(
           OpenTask.create(
-              before.instanceId(),
-              created++,
+              instanceId,
+              created.size(),
               planned.task(),
               handler.policyFor(planned.task()),
               now,
@@ -490,107 +529,86 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
               trace));
     }
 
-    Receipt reply(UUID taskId, C command) {
-      OpenTask<T> open = tasks.get(taskId);
+    Receipt reply(C command) {
       // Any attempt may have asked the question, whether it is still running or has since failed.
-      if (open == null || open.attemptsMade() == 0 || !now.isBefore(open.deadline())) {
+      if (task.filter(open -> open.attemptsMade() > 0 && now.isBefore(open.deadline())).isEmpty()) {
         return Receipt.IGNORED;
       }
-      // Gone before the step, so the command may ask for the same task again, or cancel it.
-      tasks.remove(open.id());
       Receipt receipt = step(command);
-      if (receipt == Receipt.IGNORED) {
-        put(open);
+      if (receipt == Receipt.ACCEPTED) {
+        task = Optional.empty();
       }
       return receipt;
     }
 
-    /** Marks a task running before it is performed, so a crash leaves something to find. */
-    Claim<T> claim(UUID taskId) {
-      OpenTask<T> open = tasks.get(taskId);
-      if (!isDue(open)) {
-        return Claim.nothing();
-      }
-      if (settled(open)) {
-        return new Claim<>(true, Optional.empty());
-      }
-      OpenTask<T> claimed =
-          open.now(
-              Status.RUNNING,
-              open.attemptsMade() + 1,
-              beforeDeadline(open, open.policy().attemptTimeout()));
-      put(claimed);
-      return new Claim<>(true, Optional.of(claimed));
+    /** Says whether there was anything to do about a task with no attempt left to make. */
+    boolean settle() {
+      Optional<OpenTask<T>> spent =
+          task.filter(open -> !open.actionableAt().isAfter(now))
+              .filter(open -> isExpired(open) || open.attemptsMade() >= maxAttempts(open));
+      spent.ifPresent(this::settle);
+      return spent.isPresent();
     }
 
-    /** Whether there was anything to do about a due task short of performing it. */
-    boolean settle(UUID taskId) {
-      OpenTask<T> open = tasks.get(taskId);
-      return isDue(open) && settled(open);
-    }
-
-    private boolean isDue(OpenTask<T> open) {
-      return open != null && !open.actionableAt().isAfter(now);
-    }
-
-    private boolean settled(OpenTask<T> open) {
-      if (open.status() == Status.CANCELLED) {
-        callOff(open);
-        return true;
+    private void settle(OpenTask<T> open) {
+      if (open.content() instanceof Content.Unreadable<T>(var _, var cause)
+          && (!isExpired(open) || cause instanceof TransientCodecException)) {
+        lookAgain(open, cause);
+        return;
       }
-      boolean expired = !now.isBefore(open.deadline());
-      if (!expired && open.content() instanceof Content.Unreadable<T>(var _, Exception cause)) {
-        lookAgain(open, "it", cause);
-        return true;
-      }
-      // Before the work and not after it, when it would be too late to leave it to somebody else.
+      // Before saying it is abandoned, or there would be nobody who could be told.
       try {
-        current = stateOf(before);
+        latest();
       } catch (InvalidPayloadException | UnsupportedFormatException e) {
-        lookAgain(open, "what has happened to its instance", e);
-        return true;
+        lookAgain(open, e);
+        return;
       }
-      if (expired) {
-        abandon(open, expired(open));
-        return true;
-      }
-      if (open.attemptsMade() >= open.policy().maxAttempts()) {
-        abandon(open, new AbandonedTask.Lost<>(open.task().orElseThrow()));
-        return true;
-      }
-      return false;
+      abandon(
+          open,
+          isExpired(open) ? expired(open) : new AbandonedTask.Lost<>(open.task().orElseThrow()));
     }
 
-    /** Leaves a task for a version of the application that can read what this one cannot. */
-    private void lookAgain(OpenTask<T> open, String what, Exception cause) {
-      Instant next =
-          now.isBefore(open.deadline()) ? beforeDeadline(open, LOOK_AGAIN) : now.plus(LOOK_AGAIN);
-      put(open.now(open.status(), open.attemptsMade(), next));
+    private boolean isExpired(OpenTask<T> open) {
+      return !now.isBefore(open.deadline());
+    }
+
+    private int maxAttempts(OpenTask<T> open) {
+      return open.policy().maxAttempts();
+    }
+
+    boolean handBack(OpenTask<T> open, RuntimeException obstacle) {
+      if (!stillOurs(open)) {
+        return false;
+      }
+      lookAgain(open.now(Status.PENDING, open.attemptsMade() - 1, now), obstacle);
+      return true;
+    }
+
+    /** Leaves a task for a version of the application that can do what this one cannot. */
+    private void lookAgain(OpenTask<T> open, RuntimeException obstacle) {
+      Instant soon = now.plus(LOOK_AGAIN);
+      Instant next = isExpired(open) || soon.isBefore(open.deadline()) ? soon : open.deadline();
+      task = Optional.of(open.now(open.status(), open.attemptsMade(), next));
       notes.add(() ->
           LOG.error(
-              "leaving task {} of {}/{} alone, because {} cannot be read; looking again at {}: {}",
+              "leaving task {} of {}/{} alone, because this server could not read it or its"
+                  + " instance; looking again at {}",
               open.id(),
               name,
               open.instanceId(),
-              what,
               next,
-              cause.getMessage()));
+              Trouble.loggable(obstacle)));
     }
 
-    void putOff(UUID taskId) {
-      tasks.computeIfPresent(
-          taskId, (id, open) -> open.now(open.status(), open.attemptsMade(), now.plus(LOOK_AGAIN)));
-    }
-
-    private Instant beforeDeadline(OpenTask<T> open, Duration wait) {
-      Instant then = now.plus(wait);
-      return then.isBefore(open.deadline()) ? then : open.deadline();
+    boolean putOff() {
+      task = task.map(open -> open.now(open.status(), open.attemptsMade(), now.plus(LOOK_AGAIN)));
+      return true;
     }
 
     private AbandonedTask<T> expired(OpenTask<T> open) {
       return switch (open.content()) {
-        case Content.Readable<T>(T task) -> new AbandonedTask.Expired<>(task);
-        case Content.Unreadable<T>(byte[] body, Exception cause) ->
+        case Content.Readable<T>(T readable) -> new AbandonedTask.Expired<>(readable);
+        case Content.Unreadable<T>(byte[] body, RuntimeException cause) ->
             new AbandonedTask.Unreadable<>(body, cause);
       };
     }
@@ -600,20 +618,12 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       return switch (outcome) {
         case TaskOutcome.Finished<C>(Optional<C> command) -> answered(open, command);
         case TaskOutcome.AwaitingReply<C>(Optional<C> command) when stillOurs(open) -> {
-          // The task is dealt with first, so the command may cancel it.
-          if (isCancelled(open)) {
-            callOff(open);
-          } else {
-            put(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
-          }
+          task = Optional.of(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
           yield command.map(this::step).orElse(Receipt.ACCEPTED);
         }
         case TaskOutcome.Failed<C>(C command, Exception cause) when stillOurs(open) -> {
-          boolean over = !again(open, cause);
           Receipt receipt = step(command);
-          if (over) {
-            giveUp(open, cause);
-          }
+          tryAgainOrAbandon(open, cause);
           yield receipt;
         }
         case TaskOutcome.AwaitingReply<C> _, TaskOutcome.Failed<C> _ -> Receipt.IGNORED;
@@ -625,8 +635,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
      * never have one.
      */
     private Receipt answered(OpenTask<T> open, Optional<C> command) {
-      // Gone before the step, so the command may ask for the same task again.
-      if (tasks.remove(open.id()) == null) {
+      if (task.isEmpty()) {
         notes.add(() ->
             LOG.warn(
                 "attempt {} at {} of {}/{} finished after the task was over, so its answer was"
@@ -637,6 +646,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
                 open.instanceId()));
         return Receipt.IGNORED;
       }
+      task = Optional.empty();
       return command.map(this::step).orElse(Receipt.ACCEPTED);
     }
 
@@ -644,61 +654,32 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       if (!stillOurs(open)) {
         return Receipt.IGNORED;
       }
-      if (!again(open, cause)) {
-        giveUp(open, cause);
-      }
+      tryAgainOrAbandon(open, cause);
       return Receipt.ACCEPTED;
     }
 
-    /** The last attempt has failed, which only matters if somebody still wants the task. */
-    private void giveUp(OpenTask<T> open, Exception cause) {
-      if (isCancelled(open)) {
-        callOff(open);
-      } else {
-        abandon(open, new AbandonedTask.Failed<>(open.task().orElseThrow(), cause));
-      }
-    }
-
-    /** The rules cancelled it, so there is nothing to tell them. */
-    private void callOff(OpenTask<T> open) {
-      tasks.remove(open.id());
-      notes.add(() ->
-          LOG.info(
-              "{} of {}/{} was cancelled after {} attempts, the last with no answer",
-              open.describe(),
-              name,
-              open.instanceId(),
-              open.attemptsMade()));
-    }
-
-    /**
-     * Queues another attempt. False when there are none left, no time for one, or it is cancelled.
-     */
-    private boolean again(OpenTask<T> open, Exception cause) {
-      if (isCancelled(open)) {
-        return false;
-      }
+    private void tryAgainOrAbandon(OpenTask<T> open, Exception cause) {
       Instant next = now.plus(open.policy().backoff().pauseAfter(open.attemptsMade(), random));
-      if (open.attemptsMade() >= open.policy().maxAttempts() || !next.isBefore(open.deadline())) {
-        return false;
+      if (open.attemptsMade() >= maxAttempts(open) || !next.isBefore(open.deadline())) {
+        abandon(open, new AbandonedTask.Failed<>(open.task().orElseThrow(), cause));
+        return;
       }
-      put(open.now(Status.PENDING, open.attemptsMade(), next));
+      task = Optional.of(open.now(Status.PENDING, open.attemptsMade(), next));
       notes.add(() ->
           LOG.warn(
               "attempt {} of {} at {} failed for {}/{}; trying again at {}",
               open.attemptsMade(),
-              open.policy().maxAttempts(),
+              maxAttempts(open),
               open.describe(),
               name,
               open.instanceId(),
               next,
               Trouble.loggable(cause)));
-      return true;
     }
 
     private void abandon(OpenTask<T> open, AbandonedTask<T> abandoned) {
       tracedBy(open.traceContext());
-      tasks.remove(open.id());
+      task = Optional.empty();
       notes.add(() -> observations.abandoned(open, abandoned));
       notes.add(() ->
           LOG.warn(
@@ -714,23 +695,11 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       handler.onAbandoned(abandoned, contextOf(open)).ifPresent(this::step);
     }
 
-    private void put(OpenTask<T> open) {
-      tasks.put(open.id(), open);
-    }
-
     /** False when the attempt outlived its timeout and another has the task, or it is over. */
     private boolean stillOurs(OpenTask<T> open) {
-      OpenTask<T> latest = tasks.get(open.id());
-      return latest != null && isUnderWay(latest) && latest.attemptsMade() == open.attemptsMade();
-    }
-
-    private boolean isUnderWay(OpenTask<T> open) {
-      return open.status() == Status.RUNNING || open.status() == Status.CANCELLED;
-    }
-
-    /** Whether it was cancelled since {@code open} was claimed. */
-    private boolean isCancelled(OpenTask<T> open) {
-      return tasks.get(open.id()).status() == Status.CANCELLED;
+      return task.filter(latest -> latest.status() == Status.RUNNING)
+          .filter(latest -> latest.attemptsMade() == open.attemptsMade())
+          .isPresent();
     }
   }
 }

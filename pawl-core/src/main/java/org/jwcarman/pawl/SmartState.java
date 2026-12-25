@@ -43,11 +43,11 @@ public interface SmartState<S extends SmartState<S, C, E, T>, C, E, T> {
 
   /** Something happened. Chain the tasks it calls for. */
   default Decision<E, T> happened(E event) {
-    return Decision.of(event);
+    return Decision.happened(event);
   }
 
   /** Nothing happened: a late answer, a repeat, or a command that makes no sense here. */
   default Decision<E, T> ignore() {
-    return Decision.nothing();
+    return Decision.ignore();
   }
 }

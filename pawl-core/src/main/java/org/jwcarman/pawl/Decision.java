@@ -21,10 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * What a command came to: events to record, tasks to perform, and tasks to call off. All of it is
- * saved together or not at all.
+ * What a command came to: events to record, and tasks to perform. All of it is saved together or
+ * not at all.
  */
-public record Decision<E, T>(List<E> events, List<Planned<T>> tasks, List<T> cancelled) {
+public record Decision<E, T>(List<E> events, List<Planned<T>> tasks) {
 
   /** A task, and the soonest it may be performed. */
   public record Planned<T>(T task, When when) {}
@@ -41,18 +41,17 @@ public record Decision<E, T>(List<E> events, List<Planned<T>> tasks, List<T> can
   public Decision {
     events = List.copyOf(events);
     tasks = List.copyOf(tasks);
-    cancelled = List.copyOf(cancelled);
-    if (events.isEmpty() && !(tasks.isEmpty() && cancelled.isEmpty())) {
+    if (events.isEmpty() && !tasks.isEmpty()) {
       throw new IllegalArgumentException("a task must be explained by an event");
     }
   }
 
-  static <E, T> Decision<E, T> of(E event) {
-    return new Decision<>(List.of(event), List.of(), List.of());
+  static <E, T> Decision<E, T> happened(E event) {
+    return new Decision<>(List.of(event), List.of());
   }
 
-  static <E, T> Decision<E, T> nothing() {
-    return new Decision<>(List.of(), List.of(), List.of());
+  static <E, T> Decision<E, T> ignore() {
+    return new Decision<>(List.of(), List.of());
   }
 
   public boolean ignored() {
@@ -60,7 +59,7 @@ public record Decision<E, T>(List<E> events, List<Planned<T>> tasks, List<T> can
   }
 
   public Decision<E, T> and(E event) {
-    return new Decision<>(plus(events, event), tasks, cancelled);
+    return new Decision<>(plus(events, event), tasks);
   }
 
   public Decision<E, T> perform(T task) {
@@ -75,7 +74,7 @@ public record Decision<E, T>(List<E> events, List<Planned<T>> tasks, List<T> can
     return decision;
   }
 
-  /** A durable timer is just a task that is not due yet. */
+  /** A task that is not due until {@code delay} has gone by. */
   public Decision<E, T> performAfter(Duration delay, T task) {
     return plan(task, delay.isPositive() ? new When.After(delay) : new When.Immediate());
   }
@@ -85,16 +84,8 @@ public record Decision<E, T>(List<E> events, List<Planned<T>> tasks, List<T> can
     return plan(task, new When.At(moment));
   }
 
-  /**
-   * Calls off an equal task that is not running: one not yet started, or one waiting for a reply.
-   * Best effort. A task already running cannot be recalled, so its answer may still arrive.
-   */
-  public Decision<E, T> cancel(T task) {
-    return new Decision<>(events, tasks, plus(cancelled, task));
-  }
-
   private Decision<E, T> plan(T task, When when) {
-    return new Decision<>(events, plus(tasks, new Planned<>(task, when)), cancelled);
+    return new Decision<>(events, plus(tasks, new Planned<>(task, when)));
   }
 
   private static <X> List<X> plus(List<X> list, X item) {

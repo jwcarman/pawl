@@ -19,14 +19,21 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 /**
  * Where the instances of one state machine are kept. Used from many threads at once.
  *
- * <p>The contract is one operation: work out a change against the latest instance and write all of
- * it or none. How rivals are kept apart is the store's business. One that can lock makes them wait;
- * one that can only compare and set runs the change again. So a change must be safe to run twice.
+ * <p>There are two ways to write. An update works out a change against the latest instance, and
+ * perhaps one of its tasks, and writes all of it or none. How rivals are kept apart is the store's
+ * business. One that can lock makes them wait; one that can only compare and set runs the change
+ * again. So a change must be safe to run twice.
+ *
+ * <p>The other is {@link #claim}, which marks due tasks as running and touches nothing else. It
+ * takes no notice of anybody changing their instances. But an update that was given a task must not
+ * write if the task has been claimed since: either the claim passes over it until the update is
+ * over, or the update is worked out again.
  *
  * <p>A store keeps bodies as the bytes it is given and knows nothing of what is in them. Moments
  * come in whole milliseconds.
@@ -37,6 +44,9 @@ public interface Store {
 
   /** The instance as last committed, or {@link SavedInstance#EMPTY} if there is none. */
   SavedInstance load(String instanceId);
+
+  /** An instance's tasks that are not over, by when they were created and then by position. */
+  List<SavedTask> tasks(String instanceId);
 
   /**
    * What has happened to an instance, oldest first. May be called while working out a change.
@@ -56,22 +66,42 @@ public interface Store {
   <R> R update(String instanceId, Function<SavedInstance, Change<R>> change);
 
   /**
-   * As {@link #update}, but never waits long for a rival. Empty if one is changing the instance
-   * now, and then nothing is written.
+   * As {@link #update(String, Function)}, for a change that is about one of the instance's tasks.
+   *
+   * @param change is given the task as it now is, or nothing if it is over or is not this
+   *     instance's
    */
-  <R> Optional<R> tryUpdate(String instanceId, Function<SavedInstance, Change<R>> change);
+  <R> R update(
+      String instanceId,
+      UUID taskId,
+      BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change);
 
   /**
-   * Committed tasks actionable at {@code now} or before, in that order. Fails inside a caller's
-   * transaction, because claiming a task and performing it must not wait on somebody else's commit.
+   * As {@link #update(String, UUID, BiFunction)}, but never waits long for a rival. Empty if one is
+   * changing the instance now, and then nothing is written.
    */
-  List<Due> due(Instant now, int skip, int limit);
+  <R> Optional<R> tryUpdate(
+      String instanceId,
+      UUID taskId,
+      BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change);
 
   /**
-   * As {@link #due}, but only tasks with no attempt left to make: the deadline has passed, or every
-   * attempt has been made. Dealing with these takes no work, so they need not wait behind the rest.
+   * Takes committed tasks to be performed, soonest first: those actionable at {@code now} or before
+   * that have an attempt left to make and time to make it. Each is running when this returns, with
+   * one more attempt made, and is actionable again when that attempt is out of time. Nobody else is
+   * given the same attempt.
+   *
+   * <p>Fails inside a caller's transaction, because performing a task must not wait on somebody
+   * else's commit.
    */
-  List<Due> spent(Instant now, int skip, int limit);
+  List<Claimed> claim(Instant now, int limit);
+
+  /**
+   * Committed tasks actionable at {@code now} or before with no attempt left to make, soonest
+   * first: the deadline has passed, or every attempt has been made. Fails inside a caller's
+   * transaction, as {@link #claim} does.
+   */
+  List<Spent> spent(Instant now, int skip, int limit);
 
   /** The first moment after {@code now} that a task becomes actionable. */
   Optional<Instant> nextDue(Instant now);
@@ -82,6 +112,9 @@ public interface Store {
    */
   void afterCommit(Runnable action);
 
-  /** Says where to look. The instance itself decides whether the work is still there. */
-  record Due(String instanceId, UUID taskId) {}
+  /** A task to perform, as it is now that it is running. */
+  record Claimed(String instanceId, SavedTask task) {}
+
+  /** Says where to look. The task itself decides whether there is still anything to do. */
+  record Spent(String instanceId, UUID taskId) {}
 }

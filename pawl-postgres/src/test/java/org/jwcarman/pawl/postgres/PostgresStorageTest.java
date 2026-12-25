@@ -24,7 +24,6 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -72,7 +71,10 @@ class PostgresStorageTest extends StoreContract {
         .isThrownBy(() -> store.update("a", before -> adding("one")))
         .withMessageContaining("transaction manager");
     assertThatIllegalStateException()
-        .isThrownBy(() -> store.tryUpdate("a", before -> adding("one")))
+        .isThrownBy(() -> store.tryUpdate("a", UUID.randomUUID(), (before, task) -> adding("one")))
+        .withMessageContaining("transaction manager");
+    assertThatIllegalStateException()
+        .isThrownBy(() -> store.claim(Instant.EPOCH, 1))
         .withMessageContaining("transaction manager");
     assertThat(storage().open(name).events("a", 0)).isEmpty();
   }
@@ -117,6 +119,6 @@ class PostgresStorageTest extends StoreContract {
     return new Change<>(
         body,
         Optional.of(
-            new Change.Write(List.of(event), Optional.empty(), List.of(), Map.of(), List.of())));
+            new Change.Write(List.of(event), Optional.empty(), List.of(), Optional.empty())));
   }
 }

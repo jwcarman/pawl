@@ -1,5 +1,5 @@
 ---
-description: How to write decide and apply, plan tasks and timers, and cancel work that no longer matters.
+description: How to write decide and apply, plan tasks for now or for later, and deal with work that no longer matters.
 ---
 # Writing the Rules
 
@@ -47,15 +47,23 @@ A decision can hold more:
 | `.and(event)` | another event in the same step |
 | `.perform(task)` | a task, as soon as this is saved |
 | `.performAll(tasks)` | several |
-| `.performAfter(delay, task)` | a task that is not due yet, which is all a durable timer is |
+| `.performAfter(delay, task)` | a task that is not due until then |
 | `.performAt(moment, task)` | the same, for a moment rather than a delay |
-| `.cancel(task)` | calls off an equal task |
 
 A task must be explained by an event, so a decision with tasks and no event is refused.
 
-A cancelled task is not attempted again, and `onAbandoned` is not told. An attempt that is already running
-cannot be recalled, though, and its answer still counts: if the card was charged after all, the rules need
-to know. Say what that means in the state the cancelling led to, or ignore it.
+## Work that no longer matters
+
+A task cannot be called off. It may already be running, or have charged the card and not said so yet. What
+you can rely on is the state. Record that the order was cancelled, and let `decide` say what each answer
+means from then on: a charge that went through after all needs a refund, and the rest can be ignored.
+
+Do the same for a task that is due later. When its time comes, have it ask before it does anything that
+cannot be undone:
+
+1. The task's handler returns `tell(new Remind())` and does nothing else.
+2. `decide` ignores that if somebody has answered. If not, it asks for the real work with
+   `.perform(new SendReminder())`.
 
 ## Time
 

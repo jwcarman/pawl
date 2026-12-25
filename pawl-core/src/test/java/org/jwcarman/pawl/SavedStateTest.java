@@ -82,8 +82,7 @@ class SavedStateTest {
     var counters = new Counters();
     counters.original().tell("a", new Command.Add(5));
     var changed = counters.doubling();
-    var claim = changed.claim(changed.due(0).getFirst());
-    assertThat(claim.changed()).isTrue();
+    assertThat(changed.claim(1)).hasSize(1);
     assertThat(changed.state("a")).isEqualTo(10);
   }
 

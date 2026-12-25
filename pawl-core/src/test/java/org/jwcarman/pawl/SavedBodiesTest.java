@@ -37,7 +37,7 @@ import org.jwcarman.pawl.store.SavedTask;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class SavedBodiesTest {
 
-  private static final Exception CAUSE = new IllegalStateException("unreadable");
+  private static final RuntimeException CAUSE = new IllegalStateException("unreadable");
   private static final UUID ID = UUID.randomUUID();
 
   private static SavedTask task(byte[] body) {

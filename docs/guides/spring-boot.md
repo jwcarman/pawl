@@ -59,7 +59,7 @@ the application and closes it before the database.
 
 | Property | Default | What it is |
 |---|---|---|
-| `pawl.poll-interval` | `1s` | How late a timer, a retry, or a task left by another server may be noticed |
+| `pawl.poll-interval` | `1s` | How late a delayed task, a retry, or a task left by another server may be noticed |
 
 ## Changing it
 

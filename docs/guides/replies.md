@@ -64,5 +64,5 @@ public TaskPolicy policyFor(Task task) {
 Asking can fail like anything else, and is retried. An answer to an earlier attempt still counts if it
 arrives between attempts, because that attempt may have asked before it failed.
 
-To send reminders meanwhile, plan a timer when the question is asked, and `cancel` it when the answer
-comes.
+To send reminders meanwhile, use `performAfter` to ask for one when the question is asked. If the answer has
+come by the time it is due, [ignore it](writing-rules.md#work-that-no-longer-matters).

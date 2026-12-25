@@ -84,7 +84,7 @@ class TransformTest {
         Stream.of(
                 instance.state().stream().map(SavedState::body),
                 store.events(instanceId, 0).stream().map(SavedEvent::body),
-                instance.tasks().stream().map(SavedTask::body))
+                store.tasks(instanceId).stream().map(SavedTask::body))
             .flatMap(body -> body)
             .toList();
     assertThat(bodies).as("a state, an event and a task").hasSize(3);
@@ -191,6 +191,34 @@ class TransformTest {
     }
   }
 
+  /** A codec may fail in any way. Only one that says it will pass is waited for. */
+  @Test
+  void a_task_that_cannot_be_read_for_any_other_reason_is_abandoned_at_its_deadline() {
+    AtomicBoolean broken = new AtomicBoolean();
+    var notebooks =
+        notebooks(
+            new Codec<>() {
+              @Override
+              public byte[] encode(byte[] bytes) {
+                return bytes;
+              }
+
+              @Override
+              public byte[] decode(byte[] bytes) {
+                if (broken.get() && new String(bytes, StandardCharsets.UTF_8).contains("name")) {
+                  throw new IllegalStateException("broken");
+                }
+                return bytes;
+              }
+            });
+    notebooks.tell("a", "do ship");
+    broken.set(true);
+    time.advance(Duration.ofDays(7));
+    notebooks.runDue();
+    assertThat(jobs.abandoned).singleElement().isInstanceOf(AbandonedTask.Unreadable.class);
+    assertThat(notebooks.openTasks("a")).isEmpty();
+  }
+
   /** As when the keys are kept by a service, and it is away. */
   @Nested
   class A_transform_that_is_out_of_order {
@@ -238,6 +266,19 @@ class TransformTest {
       assertThat(jobs.attempts).extracting(TaskContext::attempt).containsExactly(1);
       assertThat(jobs.abandoned).isEmpty();
       assertThat(notebooks.state("a").notes()).containsExactly("do ship", "done ship");
+    }
+
+    @Test
+    void does_not_pass_for_a_task_that_cannot_be_read() {
+      var notebooks = notebooks(keptElsewhere);
+      notebooks.tell("a", "do ship");
+      time.advance(Duration.ofDays(7));
+      away.set(true);
+      notebooks.runDue();
+      assertThat(jobs.abandoned).isEmpty();
+      away.set(false);
+      time.elapse(Duration.ofMinutes(1), notebooks);
+      assertThat(jobs.abandoned).singleElement().isInstanceOf(AbandonedTask.Expired.class);
     }
 
     /** The work was done, but its answer could not be saved, so it has to be done again. */

@@ -15,22 +15,16 @@
  */
 package org.jwcarman.pawl.store;
 
-import java.util.List;
 import java.util.Optional;
 
 /**
- * An instance as it is kept, without its events.
+ * An instance as it is kept, without its events or its tasks.
  *
  * @param events how many events it has
  * @param state the last state saved, if one has been
- * @param tasks those that are not over, by when they were created and then by position
  */
-public record SavedInstance(int events, Optional<SavedState> state, List<SavedTask> tasks) {
+public record SavedInstance(int events, Optional<SavedState> state) {
 
   /** One that nothing has happened to. */
-  public static final SavedInstance EMPTY = new SavedInstance(0, Optional.empty(), List.of());
-
-  public SavedInstance {
-    tasks = List.copyOf(tasks);
-  }
+  public static final SavedInstance EMPTY = new SavedInstance(0, Optional.empty());
 }

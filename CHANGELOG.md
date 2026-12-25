@@ -14,10 +14,9 @@ Nothing has been released yet. This is what the first release would hold.
   `apply` says which state that leads to. Write them on the states themselves (`SmartState`) or in one
   place (`Decider`).
 - **Durable tasks.** Each step's events and tasks are saved together, then the tasks are performed at
-  least once each, with retries, backoff, timeouts and timers. A task that runs out of attempts or time
+  least once each, with retries, backoff, timeouts and delays. A task that runs out of attempts or time
   goes to `onAbandoned`, with the ids of the instance and the task. Unless told otherwise a task is worth
   pursuing for a week, so one that comes due while every server is down is still performed.
-- **Cancelling.** A cancelled task is not tried again. An attempt already under way may still answer.
 - **Replies that arrive later**, by instance id and task id. The first answer wins.
 - **`pawl-postgres`** keeps state machines beside the application's own tables and joins its
   transactions. It is made of three tables, created by a Liquibase changelog in the jar.

@@ -29,9 +29,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiFunction;
 import java.util.function.Function;
-import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.jwcarman.codec.CodecFactory;
@@ -60,8 +61,9 @@ final class Shelf implements Storage {
   private Optional<String> retraced = Optional.empty();
   private final Map<String, Books> machines = new HashMap<>();
   private final Set<String> busy = new HashSet<>();
-  private final AtomicInteger failingLooks = new AtomicInteger();
   private final AtomicInteger failingClaims = new AtomicInteger();
+  private final AtomicInteger failingTries = new AtomicInteger();
+  private final AtomicInteger failingSettlements = new AtomicInteger();
   private final Set<byte[]> spoiled = Collections.newSetFromMap(new IdentityHashMap<>());
 
   /** Each builder is one more server, or the same one restarted: they share what is saved. */
@@ -77,7 +79,7 @@ final class Shelf implements Storage {
   }
 
   synchronized void spoilTasks() {
-    kept().flatMap(kept -> kept.instance().tasks().stream()).forEach(t -> spoiled.add(t.body()));
+    kept().flatMap(kept -> kept.tasks().stream()).forEach(t -> spoiled.add(t.body()));
   }
 
   synchronized void spoilStates() {
@@ -105,14 +107,19 @@ final class Shelf implements Storage {
     busy.addAll(instanceIds);
   }
 
-  /** Has the next few looks for work fail, as when a database is away. */
-  void failNextLooks(int looks) {
-    failingLooks.set(looks);
-  }
-
-  /** Has the next few attempts to take a task fail. */
+  /** Has the next few attempts to claim tasks fail, as when a database is away. */
   void failNextClaims(int claims) {
     failingClaims.set(claims);
+  }
+
+  /** Has the next few attempts to change an instance without waiting fail. */
+  void failNextTries(int tries) {
+    failingTries.set(tries);
+  }
+
+  /** Has the next few attempts to say what became of a task fail. */
+  void failNextSettlements(int settlements) {
+    failingSettlements.set(settlements);
   }
 
   private static void failIfAsked(AtomicInteger left) {
@@ -129,8 +136,8 @@ final class Shelf implements Storage {
     return spoiled.contains(body) ? RUBBISH.getBytes(StandardCharsets.UTF_8) : body;
   }
 
-  private record Kept(SavedInstance instance, List<SavedEvent> events) {
-    static final Kept NOTHING = new Kept(SavedInstance.EMPTY, List.of());
+  private record Kept(SavedInstance instance, List<SavedEvent> events, List<SavedTask> tasks) {
+    static final Kept NOTHING = new Kept(SavedInstance.EMPTY, List.of(), List.of());
   }
 
   /** Compares and sets, so a change may run more than once. */
@@ -150,10 +157,14 @@ final class Shelf implements Storage {
             instance.events(),
             instance
                 .state()
-                .map(state -> new SavedState(state.revision(), state.events(), read(state.body()))),
-            instance.tasks().stream()
-                .map(task -> copy(task, read(task.body()), task.progress()))
-                .toList());
+                .map(
+                    state -> new SavedState(state.revision(), state.events(), read(state.body()))));
+      }
+    }
+
+    private SavedTask seen(SavedTask task) {
+      synchronized (Shelf.this) {
+        return copy(task, read(task.body()), task.progress());
       }
     }
 
@@ -176,6 +187,11 @@ final class Shelf implements Storage {
     }
 
     @Override
+    public List<SavedTask> tasks(String instanceId) {
+      return latest(instanceId).tasks().stream().map(this::seen).toList();
+    }
+
+    @Override
     public List<SavedEvent> events(String instanceId, int skip) {
       synchronized (Shelf.this) {
         return latest(instanceId).events().stream()
@@ -187,44 +203,69 @@ final class Shelf implements Storage {
 
     @Override
     public <R> R update(String instanceId, Function<SavedInstance, Change<R>> change) {
-      while (true) {
-        Kept before = latest(instanceId);
-        Change<R> made = change.apply(seen(before.instance()));
-        if (made.write().isEmpty() || replaced(instanceId, before, made.write().get())) {
-          return made.result();
-        }
-      }
+      return changed(instanceId, null, (instance, _) -> change.apply(instance));
     }
 
     @Override
-    public <R> Optional<R> tryUpdate(String instanceId, Function<SavedInstance, Change<R>> change) {
-      failIfAsked(failingClaims);
+    public <R> R update(
+        String instanceId,
+        UUID taskId,
+        BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change) {
+      failIfAsked(failingSettlements);
+      return changed(instanceId, taskId, change);
+    }
+
+    @Override
+    public <R> Optional<R> tryUpdate(
+        String instanceId,
+        UUID taskId,
+        BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change) {
+      failIfAsked(failingTries);
       synchronized (Shelf.this) {
         if (busy.contains(instanceId)) {
           return Optional.empty();
         }
       }
-      return Optional.of(update(instanceId, change));
+      return Optional.of(changed(instanceId, taskId, change));
     }
 
-    private boolean replaced(String instanceId, Kept before, Change.Write write) {
+    private <R> R changed(
+        String instanceId,
+        UUID taskId,
+        BiFunction<SavedInstance, Optional<SavedTask>, Change<R>> change) {
+      while (true) {
+        Kept before = latest(instanceId);
+        Optional<SavedTask> task =
+            before.tasks().stream().filter(it -> it.id().equals(taskId)).findFirst();
+        Change<R> made = change.apply(seen(before.instance()), task.map(this::seen));
+        if (made.write().isEmpty() || replaced(instanceId, before, task, made.write().get())) {
+          return made.result();
+        }
+      }
+    }
+
+    private boolean replaced(
+        String instanceId, Kept before, Optional<SavedTask> answered, Change.Write write) {
       synchronized (Shelf.this) {
         if (latest(instanceId) != before) {
           return false;
         }
         List<SavedEvent> events = new ArrayList<>(before.events());
         events.addAll(write.happened());
-        List<SavedTask> tasks = new ArrayList<>();
-        for (SavedTask task : before.instance().tasks()) {
-          if (!write.over().contains(task.id())) {
-            SavedTask.Progress progress = write.progressed().get(task.id());
-            tasks.add(progress == null ? task : copy(task, task.body(), progress));
-          }
-        }
+        List<SavedTask> tasks = new ArrayList<>(before.tasks());
+        write.answered().ifPresent(fate -> settle(tasks, answered.orElseThrow(), fate));
         tasks.addAll(write.created());
         Optional<SavedState> state = write.state().or(before.instance()::state);
-        instances.put(instanceId, new Kept(new SavedInstance(events.size(), state, tasks), events));
+        instances.put(instanceId, new Kept(new SavedInstance(events.size(), state), events, tasks));
         return true;
+      }
+    }
+
+    private void settle(List<SavedTask> tasks, SavedTask task, Change.Fate fate) {
+      switch (fate) {
+        case Change.Fate.Over() -> tasks.remove(task);
+        case Change.Fate.Progressed(var progress) ->
+            tasks.set(tasks.indexOf(task), copy(task, task.body(), progress));
       }
     }
 
@@ -245,34 +286,53 @@ final class Shelf implements Storage {
     }
 
     private static List<Waiting> waiting(String instanceId, Kept kept) {
-      return kept.instance().tasks().stream().map(task -> new Waiting(instanceId, task)).toList();
+      return kept.tasks().stream().map(task -> new Waiting(instanceId, task)).toList();
     }
 
     @Override
-    public List<Due> due(Instant now, int skip, int limit) {
-      failIfAsked(failingLooks);
-      return due(now, skip, limit, _ -> true);
+    public List<Claimed> claim(Instant now, int limit) {
+      failIfAsked(failingClaims);
+      synchronized (Shelf.this) {
+        return due(now)
+            .filter(waiting -> !isSpent(waiting.task(), now))
+            .limit(limit)
+            .map(waiting -> running(waiting, now))
+            .toList();
+      }
+    }
+
+    private Claimed running(Waiting waiting, Instant now) {
+      SavedTask task = waiting.task();
+      Instant timeout = now.plus(task.limits().attemptTimeout());
+      var progress =
+          new SavedTask.Progress(
+              SavedTask.Status.RUNNING,
+              task.progress().attemptsMade() + 1,
+              timeout.isBefore(task.deadline()) ? timeout : task.deadline());
+      Kept kept = latest(waiting.instanceId());
+      List<SavedTask> tasks = new ArrayList<>(kept.tasks());
+      settle(tasks, task, new Change.Fate.Progressed(progress));
+      instances.put(waiting.instanceId(), new Kept(kept.instance(), kept.events(), tasks));
+      return new Claimed(waiting.instanceId(), copy(task, read(task.body()), progress));
     }
 
     @Override
-    public List<Due> spent(Instant now, int skip, int limit) {
-      return due(
-          now,
-          skip,
-          limit,
-          task ->
-              !now.isBefore(task.deadline())
-                  || task.progress().attemptsMade() >= task.limits().maxAttempts());
-    }
-
-    private List<Due> due(Instant now, int skip, int limit, Predicate<SavedTask> wanted) {
-      return waiting().stream()
-          .filter(waiting -> !waiting.at().isAfter(now))
-          .filter(waiting -> wanted.test(waiting.task()))
+    public List<Spent> spent(Instant now, int skip, int limit) {
+      return due(now)
+          .filter(waiting -> isSpent(waiting.task(), now))
           .skip(skip)
           .limit(limit)
-          .map(task -> new Due(task.instanceId(), task.task().id()))
+          .map(waiting -> new Spent(waiting.instanceId(), waiting.task().id()))
           .toList();
+    }
+
+    private Stream<Waiting> due(Instant now) {
+      return waiting().stream().filter(waiting -> !waiting.at().isAfter(now));
+    }
+
+    private static boolean isSpent(SavedTask task, Instant now) {
+      return !now.isBefore(task.deadline())
+          || task.progress().attemptsMade() >= task.limits().maxAttempts();
     }
 
     @Override

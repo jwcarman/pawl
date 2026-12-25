@@ -35,11 +35,11 @@ final class Errands
   enum Kind {
     /** Three tasks in a row, whose handler throws, breaks or is too slow now and then. */
     CHAIN,
-    /** A timer. */
+    /** A task that is due later. */
     TIMER,
     /** A question somebody answers later, or never. */
     QUESTION,
-    /** A task that keeps failing until it is cancelled. */
+    /** A task that asks to be done again each time, until the errand is cancelled. */
     NAG,
     /** A task that always fails. */
     DOOMED,
@@ -64,6 +64,8 @@ final class Errands
 
     record Cancel() implements Command {}
 
+    record NagAgain() implements Command {}
+
     record GiveUp(String why) implements Command {}
   }
 
@@ -80,6 +82,8 @@ final class Errands
     record Noted(int n) implements Event {}
 
     record Cancelled() implements Event {}
+
+    record Nagged() implements Event {}
 
     record GivenUp(String why) implements Event {}
   }
@@ -115,6 +119,7 @@ final class Errands
         notes.add(n);
         yield new Errand(was.kind, was.steps, notes, was.over);
       }
+      case Event.Nagged _ -> was;
       case Event.Rang _, Event.Answered _, Event.Cancelled _, Event.GivenUp _ ->
           new Errand(was.kind, was.steps, was.notes, true);
     };
@@ -135,7 +140,12 @@ final class Errands
       case Command.Answer(var by) -> happened(new Event.Answered(by));
       case Command.Note(int n) -> happened(new Event.Noted(n));
       case Command.Cancel _ ->
-          errand.kind == null || errand.over ? ignore() : happened(new Event.Cancelled()).cancel(new Task.Nag());
+          errand.kind == null || errand.over ? ignore() : happened(new Event.Cancelled());
+      // How work that is due later is called off: it comes due, and finds that nobody wants it.
+      case Command.NagAgain _ ->
+          errand.over
+              ? ignore()
+              : happened(new Event.Nagged()).performAfter(NAG_EVERY, new Task.Nag());
       case Command.GiveUp(var why) -> happened(new Event.GivenUp(why));
     };
   }
@@ -156,6 +166,8 @@ final class Errands
   private Errands() {}
 
   static final Errands RULES = new Errands();
+
+  static final Duration NAG_EVERY = Duration.ofMillis(200);
 
   static final Duration ATTEMPT_TIMEOUT = Duration.ofSeconds(2);
 }

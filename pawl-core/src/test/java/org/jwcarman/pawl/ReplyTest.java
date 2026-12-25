@@ -121,9 +121,10 @@ class ReplyTest {
 
   @Test
   void a_task_never_attempted_has_asked_nothing() {
-    var engine = Notebook.servers(time).get().taskHandler(jobs).engine();
+    Shelf shelf = new Shelf();
+    var engine = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
     engine.tell("a", "do ask");
-    String taskId = engine.due(0).getFirst().taskId().toString();
+    String taskId = shelf.open("test").tasks("a").getFirst().id().toString();
     assertThat(engine.reply("a", taskId, "yes")).isEqualTo(Receipt.IGNORED);
     assertThat(engine.openTasks("a")).hasSize(1);
   }

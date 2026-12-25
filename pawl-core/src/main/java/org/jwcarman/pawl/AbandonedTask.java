@@ -37,7 +37,8 @@ public sealed interface AbandonedTask<T> {
 
   /**
    * The deadline passed and the saved task still could not be read, so nobody knows what it was. It
-   * waits that long because a newer version of the application may be able to read it.
+   * waits that long because a newer version of the application may be able to read it, and longer
+   * while its codec fails with a {@link org.jwcarman.codec.TransientCodecException}.
    *
    * @param body the task as it was saved
    */

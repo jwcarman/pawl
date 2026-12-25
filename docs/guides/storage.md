@@ -56,16 +56,20 @@ transactions.executeWithoutResult(status -> {
 Either both are saved or neither is, and no task starts until you commit. Tasks themselves are
 performed outside any transaction, so a slow one holds no locks.
 
-Two commands for the same instance take turns. Different instances do not wait for each other.
+Two commands for the same instance take turns. Different instances do not wait for each other. The answer
+to a task waits its turn too, so keep a transaction that calls `tell` or `reply` short.
 
 ## Several servers
 
 Run as many copies as you like against one database. Each performs up to ten tasks at once for each
 state machine, or what you give `tasksAtOnce`. A server starts the tasks it saves straight away, and
-looks once a second for timers, retries and work other servers left behind. Change that with
+looks once a second for tasks that have come due, retries and work other servers left behind. Change that with
 `Pawl.pollEvery`.
 
-Deadlines and timers are compared with each server's own clock, so keep the clocks in step.
+A server takes as many due tasks as it has room for in one statement, and passes over any that somebody else
+is taking or answering. So servers share a backlog without waiting for each other.
+
+Deadlines and due times are compared with each server's own clock, so keep the clocks in step.
 
 ## Snapshots
 

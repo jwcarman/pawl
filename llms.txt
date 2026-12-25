@@ -11,8 +11,8 @@ The API and the tables will change without notice; check the
 - `decide` and `apply` are pure: no I/O, no clock (use the `now` passed to `decide`), no randomness.
   Work in the outside world is a task, performed by the `TaskHandler`.
 - A `Decision` is built from `happened(event)`, then `.perform(task)`, `.performAfter(duration, task)`,
-  `.performAt(instant, task)` or `.cancel(task)`; `ignore()` means nothing happened. A task planned or
-  cancelled without an event is refused with `IllegalArgumentException`.
+  or `.performAt(instant, task)`; `ignore()` means nothing happened. A task without an event is refused
+  with `IllegalArgumentException`. A task cannot be called off: let `decide` ignore what comes of it.
 - Commands are imperative (`Approve`), events are past tense (`PurchaseApproved`). Write each as a
   sealed interface of records.
 - `Pawl.on(storage, codecs)` takes a `CodecFactory`, usually `new JacksonCodecFactory(jsonMapper)` from
@@ -57,7 +57,7 @@ The API and the tables will change without notice; check the
 
 ## Writing state machines
 
-- [Writing the Rules](https://jwcarman.org/pawl/guides/writing-rules/index.md): `decide` and `apply`, planning tasks and timers, cancelling
+- [Writing the Rules](https://jwcarman.org/pawl/guides/writing-rules/index.md): `decide` and `apply`, planning tasks for now or later, work that no longer matters
 - [Tasks](https://jwcarman.org/pawl/guides/tasks/index.md): retries, timeouts, idempotency keys, abandoned tasks
 - [Replies](https://jwcarman.org/pawl/guides/replies/index.md): answers that arrive later, and checking who gives them
 - [Testing](https://jwcarman.org/pawl/guides/testing/index.md): testing without a database or any waiting

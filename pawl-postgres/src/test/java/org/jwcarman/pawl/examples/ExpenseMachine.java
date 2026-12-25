@@ -29,8 +29,8 @@ import org.jwcarman.pawl.examples.ExpenseMachine.Task;
 /**
  * Waiting on people: ask, remind, escalate, and stop asking once somebody answers.
  *
- * <p>Uses durable timers for the reminders, and cancels both the timer and the question when they
- * stop mattering, so nobody is chased about a claim that is already settled.
+ * <p>A reminder is a task that is due later. It is not called off when somebody answers: it comes
+ * due, finds that the claim is settled and is ignored, so nobody is chased.
  */
 public final class ExpenseMachine implements Decider<State, Command, Event, Task> {
 
@@ -110,7 +110,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
     /** Waits until this person answers. */
     record AskApprover(String approver, Claim claim) implements Task {}
 
-    /** A timer: performing it means nothing more than saying the time has come. */
+    /** Due later: performing it means nothing more than asking whether to remind them. */
     record RemindLater(int level, int reminder) implements Task {}
 
     record SendReminder(String approver, Claim claim) implements Task {}
@@ -139,12 +139,11 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
       case State.Waiting waiting ->
           switch (command) {
             case Command.Approve(String by) when by.equals(waiting.approver()) ->
-                stopAsking(happened(new Event.Approved(by)), waiting)
-                    .perform(new Task.PayEmployee(waiting.claim()));
+                happened(new Event.Approved(by)).perform(new Task.PayEmployee(waiting.claim()));
             case Command.Deny(String by, String reason) when by.equals(waiting.approver()) ->
-                stopAsking(happened(new Event.Denied(by, reason)), waiting);
+                happened(new Event.Denied(by, reason));
             case Command.ExpireApproval(String by) when by.equals(waiting.approver()) ->
-                stopAsking(happened(new Event.ApprovalExpired(by)), waiting);
+                happened(new Event.ApprovalExpired(by));
             case Command.Remind(int level, int reminder)
                 when level == waiting.level() && reminder == waiting.reminders() + 1 ->
                 chase(waiting, reminder);
@@ -170,9 +169,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
     boolean enough = reminder > REMINDERS_BEFORE_ESCALATING;
     if (enough && !waiting.lastApprover()) {
       return ask(
-          stopAsking(happened(new Event.Asked(waiting.level() + 1)), waiting),
-          waiting.claim(),
-          waiting.level() + 1);
+          happened(new Event.Asked(waiting.level() + 1)), waiting.claim(), waiting.level() + 1);
     }
     // There is nobody above the last approver, so they are reminded until they answer.
     return happened(new Event.Reminded(reminder))
@@ -183,11 +180,6 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
   private Decision<Event, Task> ask(Decision<Event, Task> so, Claim claim, int level) {
     return so.perform(new Task.AskApprover(claim.approvers().get(level), claim))
         .performAfter(REMIND_EVERY, new Task.RemindLater(level, 1));
-  }
-
-  private Decision<Event, Task> stopAsking(Decision<Event, Task> so, State.Waiting waiting) {
-    return so.cancel(new Task.AskApprover(waiting.approver(), waiting.claim()))
-        .cancel(new Task.RemindLater(waiting.level(), waiting.reminders() + 1));
   }
 
   @Override

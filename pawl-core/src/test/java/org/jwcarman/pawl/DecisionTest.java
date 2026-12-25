@@ -30,11 +30,11 @@ import org.jwcarman.pawl.Decision.When;
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
 class DecisionTest {
 
-  private final Decision<String, String> happened = Decision.of("placed");
+  private final Decision<String, String> happened = Decision.happened("placed");
 
   @Test
   void nothing_happened_when_there_are_no_events() {
-    assertThat(Decision.nothing().ignored()).isTrue();
+    assertThat(Decision.ignore().ignored()).isTrue();
     assertThat(happened.ignored()).isFalse();
   }
 
@@ -63,8 +63,7 @@ class DecisionTest {
 
   @Test
   void a_task_with_no_event_is_refused() {
-    Decision<String, String> nothing = Decision.nothing();
+    Decision<String, String> nothing = Decision.ignore();
     assertThatIllegalArgumentException().isThrownBy(() -> nothing.perform("ship"));
-    assertThatIllegalArgumentException().isThrownBy(() -> nothing.cancel("ship"));
   }
 }

@@ -60,7 +60,7 @@ implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) inst
   not at all.
 - **Tasks that finish.** Each is retried with pauses until it works, runs out of attempts or runs out
   of time. Your rules are told which.
-- **Waiting that costs nothing.** A timer or an unanswered question is a row in a table, not a
+- **Waiting that costs nothing.** A task due next month or an unanswered question is a row in a table, not a
   thread.
 - **Rules you can test.** They take a state, a command and the time, so a ten-day wait is tested in
   milliseconds, without a database.

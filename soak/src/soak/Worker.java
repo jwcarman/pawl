@@ -94,14 +94,8 @@ final class Worker implements TaskHandler<Task, Command> {
             .backoff(Backoff.doubling(Duration.ofMillis(200)).upTo(Duration.ofSeconds(5)))
             .within(Duration.ofMinutes(2));
     return switch (task) {
-      case Task.Step _, Task.Alarm _ -> patient;
+      case Task.Step _, Task.Alarm _, Task.Nag _ -> patient;
       case Task.Ask _ -> patient.within(Duration.ofSeconds(20));
-      case Task.Nag _ ->
-          new TaskPolicy(
-              100_000,
-              Errands.ATTEMPT_TIMEOUT,
-              Backoff.fixed(Duration.ofMillis(200)),
-              Duration.ofMinutes(4));
       case Task.Doomed _, Task.Poison _ ->
           new TaskPolicy(
               3,
@@ -140,7 +134,10 @@ final class Worker implements TaskHandler<Task, Command> {
         }
         // Long enough that many are cancelled with an attempt under way.
         Thread.sleep(150);
-        throw new IOException("not yet");
+        if (luck < 20) {
+          throw new IOException("bad luck");
+        }
+        yield TaskOutcome.tell(new Command.NagAgain());
       }
       case Task.Doomed _, Task.Poison _ -> throw new IOException("never");
     };

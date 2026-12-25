@@ -61,7 +61,7 @@ var policy =
 
 | Setting | Means | Unless told otherwise |
 |---|---|---|
-| `retrying(n)` | attempts in total, counting the first and any lost in a crash | |
+| `retrying(n)` | attempts in total, counting the first and any lost in a crash or while the database was away | |
 | `attemptTimeout` | how long one attempt may stay silent before it is presumed lost | a minute |
 | `backoff` | the pause between attempts, each shortened by up to a fifth at random | a second, doubling up to a minute |
 | `within` | how long the whole task is worth pursuing, from when it is first due | a week |

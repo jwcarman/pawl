@@ -17,6 +17,7 @@ package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import java.io.IOException;
@@ -149,6 +150,46 @@ class BrokenCodeTest {
     assertThat(handler.toldOfSpoil).hasValue(1);
   }
 
+  /** Rules that can no longer apply what has happened, as after a bad release. */
+  @ParameterizedTest
+  @EnumSource
+  void nothing_is_attempted_while_the_rules_cannot_say_what_has_happened(Failure failure) {
+    var time = new VirtualTime(Instant.EPOCH);
+    var handler = new Breaking(failure);
+    notebooks(time, handler).tell("a", "do ship");
+    var broken =
+        shelf
+            .servers(
+                time,
+                new Decider<Notebook, String, String, Job>() {
+                  @Override
+                  public Notebook initial() {
+                    return new Notebook();
+                  }
+
+                  @Override
+                  public Notebook apply(Notebook state, String event) {
+                    failure.happen();
+                    return state;
+                  }
+
+                  @Override
+                  public Decision<String, Job> decide(Notebook state, String command, Instant now) {
+                    return ignore();
+                  }
+                })
+            .get()
+            .snapshots(Snapshots.<Notebook>everyStep().revision(2))
+            .taskHandler(handler)
+            .engine();
+    assertThatThrownBy(broken::runDue).isInstanceOf(RuntimeException.class);
+    assertThat(handler.performed).hasValue(0);
+    time.advance(Duration.ofMinutes(1));
+    var mended = notebooks(time, handler);
+    mended.runDue();
+    assertThat(mended.state("a").notes()).containsExactly("do ship", "done");
+  }
+
   /** A test that drives the state machine itself should fail for the same reason its code did. */
   @Test
   void somebody_running_it_by_hand_sees_what_broke() {
@@ -157,5 +198,21 @@ class BrokenCodeTest {
     notebooks.tell("a", "do spoil");
     time.advance(Duration.ofDays(7));
     assertThatIllegalStateException().isThrownBy(notebooks::runDue).withMessage("broken");
+  }
+
+  @Test
+  void a_task_that_cannot_be_handed_back_gives_up_its_place() {
+    var handler = new Breaking(Failure.EXCEPTION);
+    var time = new VirtualTime(Instant.EPOCH);
+    var notebooks = notebooks(time, handler);
+    notebooks.tell("a", "do ship");
+    shelf.spoilTasks();
+    shelf.failNextSettlements(1);
+    try (var _ = Worker.start(notebooks, OFTEN, 1)) {
+      await().until(() -> shelf.open("test").tasks("a").getFirst().progress().attemptsMade() == 1);
+      notebooks.tell("b", "do ship");
+      await().until(() -> notebooks.state("b").notes().contains("done"));
+    }
+    assertThat(handler.performed).hasValue(1);
   }
 }

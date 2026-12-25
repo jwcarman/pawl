@@ -55,7 +55,8 @@ An event that was once saved must stay readable, so keep old event types and han
 During a deployment, an old server may find a task that only the new version understands. It leaves the
 task alone, logs an error, and looks again every minute, so a newer server can take it.
 
-If nobody can read it by its deadline, `onAbandoned` is told it was `Unreadable`.
+If nobody can read it by its deadline, `onAbandoned` is told it was `Unreadable`. A codec that fails with
+`TransientCodecException`, as when a key service is away, is waited for even then.
 
 The same goes for a task the old server can read but whose instance has an event it cannot. It does not
 start work whose answer it could not save, and does not abandon the task at its deadline either: that waits

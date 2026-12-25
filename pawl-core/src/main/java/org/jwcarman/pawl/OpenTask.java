@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Objects;
@@ -58,7 +59,7 @@ record OpenTask<T>(
     }
 
     /** Perhaps saved by a newer version of the application than this one. */
-    record Unreadable<T>(byte[] body, Exception cause) implements Content<T> {
+    record Unreadable<T>(byte[] body, RuntimeException cause) implements Content<T> {
 
       @Override
       public Optional<T> known() {
@@ -98,12 +99,20 @@ record OpenTask<T>(
         instanceId,
         position,
         new Content.Readable<>(task),
-        new Limits(policy.maxAttempts(), policy.attemptTimeout(), policy.backoff()),
+        new Limits(
+            policy.maxAttempts(),
+            // No attempt may outlive the task, so a longer one than that means nothing.
+            shorter(policy.attemptTimeout(), policy.totalTimeout()),
+            policy.backoff()),
         now,
         due,
         due.plus(policy.totalTimeout()),
         traceContext,
         new Progress(Status.PENDING, 0, due));
+  }
+
+  private static Duration shorter(Duration one, Duration other) {
+    return one.compareTo(other) < 0 ? one : other;
   }
 
   Optional<T> task() {

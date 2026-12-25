@@ -114,8 +114,8 @@ public final class Pawl {
   }
 
   /**
-   * How late a timer, a retry, or a task left by another server may be noticed. Tasks this server
-   * saves are started at once. A second, unless told otherwise.
+   * How late a delayed task, a retry, or a task left by another server may be noticed. Tasks this
+   * server saves are started at once. A second, unless told otherwise.
    */
   public Pawl pollEvery(Duration interval) {
     if (interval.toMillis() < 1) {

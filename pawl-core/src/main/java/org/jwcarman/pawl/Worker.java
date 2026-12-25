@@ -23,9 +23,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
-import java.util.function.BooleanSupplier;
-import java.util.function.IntFunction;
-import java.util.function.Predicate;
 import org.jwcarman.pawl.store.Store;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,7 +30,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Performs an engine's tasks in the background, several at a time.
  *
- * <p>Tasks this process commits are started at once. Polling finds the rest: timers and retries
+ * <p>Tasks this process commits are started at once. Polling finds the rest: tasks and retries
  * coming due, and tasks left by other processes. Any number of processes may each run a worker.
  */
 final class Worker implements AutoCloseable {
@@ -62,7 +59,7 @@ final class Worker implements AutoCloseable {
   }
 
   /**
-   * @param pollInterval how late a timer, a retry or another process's task may be noticed
+   * @param pollInterval how late a delayed task, a retry or another process's task may be noticed
    * @param atOnce the most tasks to perform at the same time, not counting any out of time
    */
   static Worker start(Engine<?, ?, ?, ?> engine, Duration pollInterval, int atOnce) {
@@ -94,67 +91,48 @@ final class Worker implements AutoCloseable {
     // long queue would be searched again each time a task finished.
     if (System.nanoTime() - nextSettling >= 0) {
       nextSettling = System.nanoTime() + pollInterval.toNanos();
-      each(engine::spent, () -> true, due -> settle(engine, due));
+      engine.eachSpent(() -> closing, spent -> settle(engine, spent));
     }
     // Finishing a task frees a slot and wakes the loop, so nothing is lost by stopping for want of
     // one.
-    each(engine::due, slots::tryAcquire, due -> start(engine, due));
-  }
-
-  /**
-   * Acts on every task found, for as long as acting changes anything.
-   *
-   * @param ready asked before each one. Stops for good when it says no.
-   * @param act says whether anything changed, so that what is found has moved up
-   */
-  private void each(
-      IntFunction<List<Store.Due>> find, BooleanSupplier ready, Predicate<Store.Due> act) {
-    int skip = 0;
-    while (!closing) {
-      List<Store.Due> page = find.apply(skip);
-      boolean progress = false;
-      for (Store.Due due : page) {
-        if (closing || !ready.getAsBoolean()) {
-          return;
-        }
-        progress |= act.test(due);
-      }
-      if (progress) {
-        skip = 0;
-      } else if (page.size() == Engine.PAGE) {
-        skip += page.size();
-      } else {
-        return;
-      }
+    boolean more = true;
+    while (more && !closing) {
+      more = startSome(engine);
     }
   }
 
-  private static boolean settle(Engine<?, ?, ?, ?> engine, Store.Due due) {
+  private static boolean settle(Engine<?, ?, ?, ?> engine, Store.Spent spent) {
     try {
-      return engine.settleOrPutOff(due);
+      return engine.settleOrPutOff(spent);
     } catch (RuntimeException e) {
-      Trouble.report(LOG, "abandon", due.taskId(), "it will be tried again", e);
+      Trouble.report(LOG, "abandon", spent.taskId(), "it will be tried again", e);
       return false;
     }
   }
 
-  /** Holds one slot on entry, and gives it back unless there is something to perform. */
-  private <T> boolean start(Engine<?, ?, ?, T> engine, Store.Due due) {
-    boolean performing = false;
+  /** Starts as many tasks as there are slots for. Says whether there may be more to start. */
+  private <T> boolean startSome(Engine<?, ?, ?, T> engine) {
+    int free = slots.drainPermits();
+    int started = 0;
     try {
-      Engine.Claim<T> claim = engine.claimOrPutOff(due);
-      if (claim.task().isPresent()) {
-        perform(engine, claim.task().get());
-        performing = true;
+      List<OpenTask<T>> claimed = free == 0 ? List.of() : engine.claim(free);
+      for (OpenTask<T> open : claimed) {
+        started += start(engine, open) ? 1 : 0;
       }
-      return claim.changed();
-    } catch (RuntimeException e) {
-      Trouble.report(LOG, "start", due.taskId(), "it will be tried again", e);
-      return false;
+      return claimed.size() == Engine.PAGE;
     } finally {
-      if (!performing) {
-        slots.release();
-      }
+      slots.release(free - started);
+    }
+  }
+
+  /** One that cannot be started must not hold up the others that were claimed with it. */
+  private <T> boolean start(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
+    try {
+      perform(engine, open);
+      return true;
+    } catch (RuntimeException e) {
+      Trouble.report(LOG, "start", open.id(), "it will be presumed lost", e);
+      return false;
     }
   }
 
@@ -191,7 +169,13 @@ final class Worker implements AutoCloseable {
   }
 
   private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
-    engine.observe(open, attempt -> Trouble.contain(whatCameOf(engine, open, attempt)));
+    engine
+        .obstacleTo(open)
+        .ifPresentOrElse(
+            obstacle -> engine.handBack(open, obstacle),
+            () ->
+                engine.observe(
+                    open, attempt -> Trouble.contain(whatCameOf(engine, open, attempt))));
   }
 
   /** Makes the attempt. What it came to is saved when the result is run. */

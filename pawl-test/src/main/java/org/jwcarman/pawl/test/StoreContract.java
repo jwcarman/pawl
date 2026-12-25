@@ -24,7 +24,6 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -111,16 +110,27 @@ public abstract class StoreContract {
         List.of(bodies).stream().map(StoreContract::event).toList(),
         Optional.empty(),
         List.of(),
-        Map.of(),
-        List.of());
+        Optional.empty());
   }
 
   private static Change.Write creating(SavedTask... tasks) {
-    return new Change.Write(List.of(), Optional.empty(), List.of(tasks), Map.of(), List.of());
+    return new Change.Write(
+        List.of(event("created")), Optional.empty(), List.of(tasks), Optional.empty());
   }
 
   private static Change.Write saving(SavedState state) {
-    return new Change.Write(List.of(), Optional.of(state), List.of(), Map.of(), List.of());
+    return new Change.Write(
+        List.of(event("saved")), Optional.of(state), List.of(), Optional.empty());
+  }
+
+  /** What becomes of a task, and nothing else. */
+  private static Change.Write settling(Change.Fate fate) {
+    return new Change.Write(List.of(), Optional.empty(), List.of(), Optional.of(fate));
+  }
+
+  private static void settle(Store store, String instanceId, UUID taskId, Change.Fate fate) {
+    store.update(
+        instanceId, taskId, (before, task) -> new Change<>("", Optional.of(settling(fate))));
   }
 
   private static void write(Store store, String instanceId, Change.Write write) {
@@ -131,17 +141,22 @@ public abstract class StoreContract {
     return events.stream().map(event -> new String(event.body(), StandardCharsets.UTF_8)).toList();
   }
 
-  private static List<UUID> ids(SavedInstance instance) {
-    return instance.tasks().stream().map(SavedTask::id).toList();
+  private static List<UUID> ids(List<SavedTask> tasks) {
+    return tasks.stream().map(SavedTask::id).toList();
   }
 
-  private static List<UUID> found(List<Store.Due> due) {
-    return due.stream().map(Store.Due::taskId).toList();
+  private static List<UUID> claimed(List<Store.Claimed> claimed) {
+    return claimed.stream().map(Store.Claimed::task).map(SavedTask::id).toList();
+  }
+
+  private static List<UUID> found(List<Store.Spent> spent) {
+    return spent.stream().map(Store.Spent::taskId).toList();
   }
 
   @Test
   void an_instance_nobody_has_changed_is_empty() {
     assertThat(store().load("a")).isEqualTo(SavedInstance.EMPTY);
+    assertThat(store().tasks("a")).isEmpty();
     assertThat(store().events("a", 0)).isEmpty();
   }
 
@@ -212,10 +227,20 @@ public abstract class StoreContract {
   void a_task_comes_back_as_it_was_created() {
     SavedTask task = task(3, NOON, NOON.plusMillis(1));
     write(store(), "a", creating(task));
-    assertThat(store().load("a").tasks())
-        .singleElement()
-        .usingRecursiveComparison()
-        .isEqualTo(task);
+    assertThat(store().tasks("a")).singleElement().usingRecursiveComparison().isEqualTo(task);
+  }
+
+  private static SavedTask with(SavedTask task, SavedTask.Progress progress) {
+    return new SavedTask(
+        task.id(),
+        task.position(),
+        task.body(),
+        task.limits(),
+        task.createdAt(),
+        task.firstDue(),
+        task.deadline(),
+        task.traceContext(),
+        progress);
   }
 
   @Test
@@ -224,28 +249,14 @@ public abstract class StoreContract {
     SavedTask task = due(NOON);
     SavedTask other = task(1, NOON, NOON);
     write(store, "a", creating(task, other));
-    var running =
-        new SavedTask.Progress(SavedTask.Status.RUNNING, 1, NOON.plus(Duration.ofMinutes(1)));
-    write(
-        store,
-        "a",
-        new Change.Write(
-            List.of(), Optional.empty(), List.of(), Map.of(task.id(), running), List.of()));
-    assertThat(store.load("a").tasks())
+    var waiting =
+        new SavedTask.Progress(
+            SavedTask.Status.AWAITING_REPLY, 1, NOON.plus(Duration.ofMinutes(1)));
+    settle(store, "a", task.id(), new Change.Fate.Progressed(waiting));
+    assertThat(store.tasks("a"))
         .usingRecursiveComparison()
-        .isEqualTo(
-            List.of(
-                new SavedTask(
-                    task.id(),
-                    task.position(),
-                    task.body(),
-                    task.limits(),
-                    task.createdAt(),
-                    task.firstDue(),
-                    task.deadline(),
-                    task.traceContext(),
-                    running),
-                other));
+        .isEqualTo(List.of(with(task, waiting), other));
+    assertThat(store.load("a").events()).as("nothing else has happened").isEqualTo(1);
   }
 
   @Test
@@ -254,12 +265,83 @@ public abstract class StoreContract {
     SavedTask over = due(NOON);
     SavedTask open = task(1, NOON, NOON);
     write(store, "a", creating(over, open));
-    write(
-        store,
+    settle(store, "a", over.id(), new Change.Fate.Over());
+    assertThat(ids(store.tasks("a"))).containsExactly(open.id());
+    assertThat(claimed(store.claim(NOON, 10))).containsExactly(open.id());
+  }
+
+  @Test
+  void an_answer_is_saved_with_all_that_it_leads_to() {
+    Store store = store();
+    SavedTask answered = due(NOON);
+    SavedTask next = task(1, NOON, NOON);
+    SavedState state = new SavedState(1, 2, bytes("answered"));
+    write(store, "a", creating(answered));
+    store.update(
         "a",
-        new Change.Write(List.of(), Optional.empty(), List.of(), Map.of(), List.of(over.id())));
-    assertThat(ids(store.load("a"))).containsExactly(open.id());
-    assertThat(found(store.due(NOON, 0, 10))).containsExactly(open.id());
+        answered.id(),
+        (before, task) ->
+            new Change<>(
+                "",
+                Optional.of(
+                    new Change.Write(
+                        List.of(event("answered")),
+                        Optional.of(state),
+                        List.of(next),
+                        Optional.of(new Change.Fate.Over())))));
+    assertThat(bodies(store.events("a", 0))).containsExactly("created", "answered");
+    assertThat(store.load("a")).isEqualTo(new SavedInstance(2, Optional.of(state)));
+    assertThat(ids(store.tasks("a"))).containsExactly(next.id());
+  }
+
+  @Test
+  void an_answer_that_cannot_be_worked_out_leaves_its_task() {
+    Store store = store();
+    SavedTask task = due(NOON);
+    write(store, "a", creating(task));
+    assertThatThrownBy(() ->
+            store.update(
+                "a",
+                task.id(),
+                (before, open) -> {
+                  throw new IllegalStateException("broken");
+                }))
+        .hasMessage("broken");
+    assertThat(ids(store.tasks("a"))).containsExactly(task.id());
+  }
+
+  @Test
+  void nothing_can_become_of_a_task_that_a_change_was_not_given() {
+    Store store = store();
+    SavedTask task = due(NOON);
+    UUID id = task.id();
+    write(store, "a", creating(task));
+    write(store, "b", events("one"));
+    var over = new Change.Fate.Over();
+    var write = settling(over);
+    assertThatThrownBy(() -> settle(store, "b", id, over))
+        .isInstanceOf(IllegalArgumentException.class);
+    assertThatThrownBy(() -> write(store, "a", write)).isInstanceOf(IllegalArgumentException.class);
+    assertThat(ids(store.tasks("a"))).containsExactly(id);
+  }
+
+  @Test
+  void a_change_is_given_its_task_as_it_now_is() {
+    Store store = store();
+    SavedTask task = due(NOON);
+    write(store, "a", creating(task));
+    write(store, "b", events("one"));
+    SavedTask running = store.claim(NOON, 1).getFirst().task();
+    assertThat(given(store, "a", task.id())).contains(running);
+    assertThat(given(store, "a", UUID.randomUUID())).isEmpty();
+    assertThat(given(store, "b", task.id())).as("it is not that instance's").isEmpty();
+    assertThat(given(store, "nobody", task.id())).isEmpty();
+    settle(store, "a", task.id(), new Change.Fate.Over());
+    assertThat(given(store, "a", task.id())).isEmpty();
+  }
+
+  private static Optional<SavedTask> given(Store store, String instanceId, UUID taskId) {
+    return store.update(instanceId, taskId, (before, task) -> new Change<>(task, Optional.empty()));
   }
 
   @Test
@@ -269,7 +351,7 @@ public abstract class StoreContract {
     SavedTask second = task(1, NOON, NOON);
     SavedTask first = task(0, NOON, NOON);
     write(store, "a", creating(third, second, first));
-    assertThat(ids(store.load("a"))).containsExactly(first.id(), second.id(), third.id());
+    assertThat(ids(store.tasks("a"))).containsExactly(first.id(), second.id(), third.id());
   }
 
   @Test
@@ -281,7 +363,8 @@ public abstract class StoreContract {
     assertThat(store.load("b")).isEqualTo(SavedInstance.EMPTY);
     assertThat(another.load("a")).isEqualTo(SavedInstance.EMPTY);
     assertThat(another.events("a", 0)).isEmpty();
-    assertThat(another.due(NOON, 0, 10)).isEmpty();
+    assertThat(another.tasks("a")).isEmpty();
+    assertThat(another.claim(NOON, 10)).isEmpty();
     assertThat(another.nextDue(NOON.minusMillis(1))).isEmpty();
   }
 
@@ -295,11 +378,11 @@ public abstract class StoreContract {
   void ids_may_be_200_characters_in_any_language() {
     String id = "\u6CE8\u6587/' \"%_".repeat(25);
     write(store(), id, creating(due(NOON)));
-    assertThat(store().due(NOON, 0, 1)).extracting(Store.Due::instanceId).containsExactly(id);
+    assertThat(store().claim(NOON, 1)).extracting(Store.Claimed::instanceId).containsExactly(id);
   }
 
   @Test
-  void due_tasks_are_found_across_instances_soonest_first() {
+  void due_tasks_are_claimed_across_instances_soonest_first() {
     Store store = store();
     SavedTask soonest = due(NOON.minusMillis(1));
     SavedTask exactly = due(NOON);
@@ -307,10 +390,50 @@ public abstract class StoreContract {
     write(store, "a", creating(later));
     write(store, "b", creating(exactly));
     write(store, "c", creating(soonest));
-    assertThat(store.due(NOON, 0, 10))
-        .containsExactly(new Store.Due("c", soonest.id()), new Store.Due("b", exactly.id()));
-    assertThat(found(store.due(NOON, 0, 1))).containsExactly(soonest.id());
-    assertThat(found(store.due(NOON, 1, 10))).containsExactly(exactly.id());
+    assertThat(store.claim(NOON, 10))
+        .extracting(Store.Claimed::instanceId)
+        .containsExactly("c", "b");
+    assertThat(store.claim(NOON, 10)).as("they have been taken").isEmpty();
+  }
+
+  @Test
+  void no_more_are_claimed_than_were_asked_for() {
+    Store store = store();
+    SavedTask first = due(NOON.minusMillis(1));
+    SavedTask second = due(NOON);
+    write(store, "a", creating(second, first));
+    assertThat(claimed(store.claim(NOON, 1))).containsExactly(first.id());
+    assertThat(claimed(store.claim(NOON, 1))).containsExactly(second.id());
+  }
+
+  @Test
+  void a_claimed_task_is_running_until_its_attempt_is_out_of_time() {
+    Store store = store();
+    SavedTask task = due(NOON);
+    write(store, "a", creating(task));
+    Instant timeout = NOON.plus(task.limits().attemptTimeout());
+    SavedTask running = with(task, new SavedTask.Progress(SavedTask.Status.RUNNING, 1, timeout));
+    assertThat(store.claim(NOON, 1))
+        .usingRecursiveComparison()
+        .isEqualTo(List.of(new Store.Claimed("a", running)));
+    assertThat(store.tasks("a")).usingRecursiveComparison().isEqualTo(List.of(running));
+    assertThat(store.load("a").events()).as("nothing has happened to it").isEqualTo(1);
+    assertThat(store.claim(timeout.minusMillis(1), 1)).isEmpty();
+    assertThat(store.claim(timeout, 1))
+        .extracting(claimed -> claimed.task().progress())
+        .containsExactly(
+            new SavedTask.Progress(
+                SavedTask.Status.RUNNING, 2, timeout.plus(task.limits().attemptTimeout())));
+  }
+
+  @Test
+  void no_attempt_is_given_longer_than_the_task_has() {
+    Store store = store();
+    Instant deadline = NOON.plusMillis(700);
+    write(store, "a", creating(at(due(NOON), 1, deadline)));
+    assertThat(store.claim(NOON, 1))
+        .extracting(claimed -> claimed.task().progress().actionableAt())
+        .containsExactly(deadline);
   }
 
   private static SavedTask at(SavedTask task, int attemptsMade, Instant deadline) {
@@ -340,10 +463,13 @@ public abstract class StoreContract {
     write(store, "c", creating(lastAttemptLeft));
     write(store, "d", creating(stillRunning));
     assertThat(store.spent(NOON, 0, 10))
-        .containsExactly(new Store.Due("b", expired.id()), new Store.Due("a", lost.id()));
+        .containsExactly(new Store.Spent("b", expired.id()), new Store.Spent("a", lost.id()));
     assertThat(found(store.spent(NOON, 0, 1))).containsExactly(expired.id());
     assertThat(found(store.spent(NOON, 1, 10))).containsExactly(lost.id());
     assertThat(storage().open(name + "-2").spent(NOON, 0, 10)).isEmpty();
+    assertThat(claimed(store.claim(NOON, 10)))
+        .as("only what is not spent can be claimed")
+        .containsExactly(lastAttemptLeft.id());
   }
 
   @Test
@@ -376,38 +502,193 @@ public abstract class StoreContract {
     assertThat(store().events("a", 0)).hasSize(100);
   }
 
+  /** Holds an instance, and one of its tasks if it is given one, until told to let go. */
+  private final class Rival {
+    private final CountDownLatch changing = new CountDownLatch(1);
+    private final CountDownLatch finish = new CountDownLatch(1);
+    private final Future<SavedTask.Progress> change;
+
+    Rival(Store store, UUID taskId) throws InterruptedException {
+      change =
+          threads.submit(() ->
+              store.update(
+                  "a",
+                  taskId,
+                  (before, task) -> {
+                    changing.countDown();
+                    StoreContract.await(finish);
+                    return new Change<>(
+                        task.map(SavedTask::progress).orElse(null),
+                        Optional.of(
+                            new Change.Write(
+                                List.of(event("rival")),
+                                Optional.empty(),
+                                List.of(),
+                                task.map(it -> new Change.Fate.Over()))));
+                  }));
+      changing.await();
+    }
+
+    /** What its task was when it was changed. */
+    SavedTask.Progress finish() throws Exception {
+      finish.countDown();
+      return change.get(10, TimeUnit.SECONDS);
+    }
+  }
+
+  private <R> R soon(Callable<R> work) throws Exception {
+    return threads.submit(work).get(10, TimeUnit.SECONDS);
+  }
+
   @Test
   void trying_does_not_wait_for_a_rival() throws Exception {
     Store store = store();
-    CountDownLatch changing = new CountDownLatch(1);
-    CountDownLatch finish = new CountDownLatch(1);
-    Future<String> rival =
-        threads.submit(() ->
-            store.update(
-                "a",
-                before -> {
-                  changing.countDown();
-                  await(finish);
-                  return new Change<>("rival", Optional.of(events("rival")));
-                }));
-    changing.await();
-    Future<Optional<String>> tried =
-        threads.submit(
-            () -> store.tryUpdate("a", before -> new Change<>("us", Optional.of(events("us")))));
+    UUID nothing = UUID.randomUUID();
+    Rival rival = new Rival(store, nothing);
     // Some stores give up and some get in first. Neither may wait, or lose what it wrote.
-    boolean gotIn = tried.get(10, TimeUnit.SECONDS).isPresent();
-    finish.countDown();
-    rival.get();
+    boolean gotIn =
+        soon(() ->
+                store.tryUpdate(
+                    "a", nothing, (before, task) -> new Change<>("us", Optional.of(events("us")))))
+            .isPresent();
+    rival.finish();
     assertThat(bodies(store.events("a", 0)))
         .isEqualTo(gotIn ? List.of("us", "rival") : List.of("rival"));
   }
 
   @Test
   void trying_succeeds_when_there_is_no_rival() {
-    Optional<String> tried =
-        store().tryUpdate("a", before -> new Change<>("us", Optional.of(events("us"))));
-    assertThat(tried).contains("us");
-    assertThat(store().load("a").events()).isEqualTo(1);
+    Store store = store();
+    SavedTask task = due(NOON);
+    write(store, "a", creating(task));
+    Optional<UUID> tried =
+        store.tryUpdate(
+            "a",
+            task.id(),
+            (before, given) ->
+                new Change<>(
+                    given.orElseThrow().id(), Optional.of(settling(new Change.Fate.Over()))));
+    assertThat(tried).contains(task.id());
+    assertThat(store.tasks("a")).isEmpty();
+  }
+
+  @Test
+  void a_task_can_be_claimed_while_its_instance_is_being_changed() throws Exception {
+    Store store = store();
+    SavedTask task = due(NOON);
+    write(store, "a", creating(task));
+    Rival rival = new Rival(store, UUID.randomUUID());
+    assertThat(claimed(soon(() -> store.claim(NOON, 1)))).containsExactly(task.id());
+    rival.finish();
+    assertThat(store.tasks("a"))
+        .extracting(kept -> kept.progress().status())
+        .containsExactly(SavedTask.Status.RUNNING);
+  }
+
+  /** Or somebody would perform a task that has just been answered, or lose count of attempts. */
+  @Test
+  void a_task_is_not_claimed_between_being_read_and_being_written() throws Exception {
+    Store store = store();
+    SavedTask task = due(NOON);
+    SavedTask other = due(NOON);
+    write(store, "a", creating(task));
+    write(store, "b", creating(other));
+    Rival rival = new Rival(store, task.id());
+    // Some stores skip it, and some claim it and have the rival look again.
+    boolean gotIn = claimed(soon(() -> store.claim(NOON, 10))).contains(task.id());
+    SavedTask.Progress seen = rival.finish();
+    assertThat(seen.attemptsMade()).isEqualTo(gotIn ? 1 : 0);
+    assertThat(store.tasks("a")).isEmpty();
+    assertThat(store.tasks("b"))
+        .as("nobody waits for the other")
+        .extracting(kept -> kept.progress().attemptsMade())
+        .containsExactly(1);
+  }
+
+  @Test
+  void no_attempt_is_given_to_two_servers() throws Exception {
+    int tasks = 200;
+    for (int i = 0; i < tasks; i++) {
+      write(store(), "m" + i % 20, creating(due(NOON)));
+    }
+    Callable<List<UUID>> server =
+        () -> {
+          List<UUID> mine = new ArrayList<>();
+          List<Store.Claimed> batch = store().claim(NOON, 7);
+          while (!batch.isEmpty()) {
+            assertThat(batch).hasSizeLessThanOrEqualTo(7);
+            mine.addAll(claimed(batch));
+            batch = store().claim(NOON, 7);
+          }
+          return mine;
+        };
+    List<UUID> all = new ArrayList<>();
+    for (Future<List<UUID>> done : threads.invokeAll(Collections.nCopies(8, server))) {
+      all.addAll(done.get());
+    }
+    // A server may stop while others hold the last few, but nobody is given what another has.
+    assertThat(all).doesNotHaveDuplicates().hasSize(tasks);
+  }
+
+  /** Late failures, retries and claims, all at the same few tasks. */
+  @Test
+  void attempts_are_counted_once_each_however_many_servers_there_are() throws Exception {
+    for (int i = 0; i < 5; i++) {
+      SavedTask task = due(NOON);
+      write(store(), "m" + i, creating(patient(task)));
+    }
+    Callable<List<String>> server =
+        () -> {
+          List<String> attempts = new ArrayList<>();
+          for (int i = 0; i < 40; i++) {
+            for (Store.Claimed claimed : store().claim(NOON, 2)) {
+              attempts.add(claimed.task().id() + "/" + claimed.task().progress().attemptsMade());
+              again(claimed);
+            }
+          }
+          return attempts;
+        };
+    List<String> all = new ArrayList<>();
+    for (Future<List<String>> done : threads.invokeAll(Collections.nCopies(8, server))) {
+      all.addAll(done.get());
+    }
+    assertThat(all).isNotEmpty().doesNotHaveDuplicates();
+    int counted = 0;
+    for (int i = 0; i < 5; i++) {
+      counted += store().tasks("m" + i).getFirst().progress().attemptsMade();
+    }
+    assertThat(counted).isEqualTo(all.size());
+  }
+
+  private static SavedTask patient(SavedTask task) {
+    return new SavedTask(
+        task.id(),
+        task.position(),
+        task.body(),
+        new SavedTask.Limits(1_000_000, Duration.ofMinutes(1), task.limits().backoff()),
+        task.createdAt(),
+        task.firstDue(),
+        task.deadline(),
+        task.traceContext(),
+        task.progress());
+  }
+
+  /** Has a task due again at once, if the attempt is still the latest. */
+  private void again(Store.Claimed claimed) {
+    int attempt = claimed.task().progress().attemptsMade();
+    store()
+        .update(
+            claimed.instanceId(),
+            claimed.task().id(),
+            (before, task) ->
+                new Change<>(
+                    "",
+                    task.filter(it -> it.progress().attemptsMade() == attempt)
+                        .map(it ->
+                            settling(
+                                new Change.Fate.Progressed(
+                                    new SavedTask.Progress(
+                                        SavedTask.Status.PENDING, attempt, NOON))))));
   }
 
   private static void await(CountDownLatch latch) {
