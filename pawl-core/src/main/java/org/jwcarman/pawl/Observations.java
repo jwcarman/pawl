@@ -98,7 +98,7 @@ record Observations(ObservationRegistry registry, String stateMachine) {
       case TaskOutcome.Finished<?> _ -> attempt.lowCardinalityKeyValue(OUTCOME, "finished");
       case TaskOutcome.AwaitingReply<?> _ ->
           attempt.lowCardinalityKeyValue(OUTCOME, "awaiting_reply");
-      case TaskOutcome.Failed<?>(var _, Exception cause) -> failed(attempt, cause);
+      case TaskOutcome.Failed<?>(_, Exception cause) -> failed(attempt, cause);
     }
   }
 
