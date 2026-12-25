@@ -102,6 +102,8 @@ plugins:
           - guides/testing.md: testing without a database or any waiting
         Operating:
           - guides/spring-boot.md: the starter, its beans, its one property, and Liquibase
+          - guides/native-images.md: building a GraalVM native image with the starter
+          - guides/observability.md: the metrics and traces pawl reports, and how traces are linked
           - guides/storage.md: the Postgres tables, transactions, several servers, snapshots, other stores
           - guides/changing.md: changing rules and types while instances are part way through
 
@@ -120,4 +122,5 @@ nav:
       - Spring Boot: guides/spring-boot.md
       - Storage: guides/storage.md
       - Metrics and Traces: guides/observability.md
+      - Native Images: guides/native-images.md
       - Changing a Running State Machine: guides/changing.md

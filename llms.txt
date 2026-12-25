@@ -41,6 +41,8 @@ The API and the tables will change without notice; check the
 - Metrics and traces go to a Micrometer `ObservationRegistry`: the application's bean with the Spring starter,
   otherwise `Pawl.on(…).observations(registry)`, with `PawlTracing` ahead of Micrometer's tracing handlers to have
   traces linked. Do not wrap `tell` or `perform` in spans of your own.
+- Native images work with the Spring starter. Declare beans with their real types,
+  `StateMachine<State, Command, Event>` and not `StateMachine<?, ?, ?>`, so that what is saved is found.
 - Test with `PawlFixture` from `pawl-test`, not with sleeps or mocks. For the rules:
   `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().events(…).tasks(…).state(s)`.
   For the task handler too: `PawlFixture.with(codecs).running(pawl -> …start())`, where tasks are performed only by

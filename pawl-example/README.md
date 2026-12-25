@@ -71,3 +71,7 @@ what came of them:
 ```
 sum by (pawl_task_type, pawl_outcome) (pawl_task_milliseconds_count)
 ```
+
+## Run it as a native image
+
+[The guide](https://jwcarman.org/pawl/guides/native-images/) shows how to build and test one.

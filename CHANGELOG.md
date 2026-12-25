@@ -28,6 +28,7 @@ Nothing has been released yet. This is what the first release would hold.
   put off, and a reply, have a trace of their own with a link to where they came from.
 - **`PawlFixture`**, in `pawl-test`: given, when, then for state machines, with no database and no waiting. It
   also checks that every event, state and task can be read back, and that replay leads to the same state.
+- **Native images**: the Spring Boot starter registers the states, events and tasks that your state machines save.
 - **`pawl-spring-boot-starter`** gives a Spring Boot application a `Pawl` on its own database.
 - **`pawl-test`** has an in-memory store, a clock that moves when told to, and a contract test for new
   stores.
