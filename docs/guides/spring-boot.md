@@ -18,6 +18,8 @@ Add the starter and your Postgres driver:
 </dependency>
 ```
 
+For MySQL, from 0.2.0, add `pawl-mysql-spring-boot-starter` and `com.mysql:mysql-connector-j` instead.
+
 Then declare each state machine as a bean, made from the `Pawl` the starter provides:
 
 ```java

@@ -1,9 +1,9 @@
 # pawl
 
-> pawl keeps durable state machines in the application's own Postgres: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
+> pawl keeps durable state machines in the application's own Postgres or MySQL: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
 
 Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
-a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. The
+a Postgres driver; any other adds `pawl-postgres`. From 0.2.0, on MySQL these are `pawl-mysql-spring-boot-starter` and `pawl-mysql`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. The
 current version is `0.1.0`. Until 1.0, a new minor version may change the API and the tables; check the
 [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
 
@@ -63,7 +63,7 @@ current version is `0.1.0`. Until 1.0, a new minor version may change the API an
 
 ## Operating
 
-- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
+- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres and MySQL tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
 - [Metrics and Traces](https://jwcarman.org/pawl/guides/observability/index.md): what is reported, its tags, and traces that carry on after a restart
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
 

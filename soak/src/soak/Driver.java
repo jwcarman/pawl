@@ -37,7 +37,6 @@ import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.Recorded;
 import org.jwcarman.pawl.TestableStateMachine;
-import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -105,7 +104,7 @@ final class Driver {
     this.jdbc = JdbcClient.create(pool);
     var manager = new JdbcTransactionManager(pool);
     this.transactions = new TransactionTemplate(manager);
-    var pawl = Pawl.on(new PostgresStorage(pool, manager), Worker.JSON)
+    var pawl = Pawl.on(Ledger.storage(url, pool), Worker.JSON)
             .observations(telemetry.registry())
             .testable();
     this.machine = TestableStateMachine.of(Worker.builder(pawl, new Worker(ledger, "driver"), 1).start());
@@ -284,13 +283,12 @@ final class Driver {
       try {
         record Question(String task, String instance) {}
         var questions =
-            jdbc.sql(
-                    "delete from soak_question where task in (select task from soak_question where"
-                        + " asked < now() - interval '100 milliseconds' limit 100)"
-                        + " returning task, instance")
+            jdbc.sql("select task, instance from soak_question where asked < ? limit 100")
+                .param(ledger.time(Instant.now().minusMillis(100)))
                 .query((row, n) -> new Question(row.getString(1), row.getString(2)))
                 .list();
         for (Question question : questions) {
+          jdbc.sql("delete from soak_question where task = ?").param(question.task()).update();
           Watched watched = open.get(question.instance());
           // One in six is never answered.
           if (watched != null && ThreadLocalRandom.current().nextInt(6) != 0) {
@@ -430,7 +428,7 @@ final class Driver {
     var attempts =
         jdbc.sql("select task, attempt, at from soak_attempt where instance = ? order by at")
             .param(id)
-            .query((r, n) -> new Attempt(r.getString(1), r.getInt(2), r.getTimestamp(3).toInstant()))
+            .query((r, n) -> new Attempt(r.getString(1), r.getInt(2), ledger.time(r, 3)))
             .list();
     List<Event> after = events.subList(1, events.size());
     expect(id, events.getFirst().equals(new Event.Started(watched.kind)), "a wrong start", events);
@@ -554,9 +552,11 @@ final class Driver {
     }
     zero("tasks left", "select count(*) from pawl_task");
     zero(
-        "instances only one of us knows",
-        "select count(*) from pawl_instance p full join soak_instance s on s.id = p.instance_id"
-            + " where s.id is null or p.instance_id is null");
+        "instances only Pawl knows",
+        "select count(*) from pawl_instance where instance_id not in (select id from soak_instance)");
+    zero(
+        "instances only the driver knows",
+        "select count(*) from soak_instance where id not in (select instance_id from pawl_instance)");
     zero(
         "instances whose events do not add up",
         "select count(*) from pawl_instance p where events <> (select count(*) from pawl_event e"
@@ -573,14 +573,7 @@ final class Driver {
   private void print(long started) {
     String database;
     try {
-      database =
-          jdbc.sql(
-                  "select 'tasks=' || (select count(*) from pawl_task) || ' overdue=' || (select"
-                      + " count(*) from pawl_task where actionable_at < now() - interval '30 s')"
-                      + " || ' connections=' || (select count(*) from pg_stat_activity)"
-                      + " || ' mb=' || pg_database_size(current_database()) / 1000000")
-              .query(String.class)
-              .single();
+      database = ledger.size();
     } catch (RuntimeException _) {
       database = "database=away";
     }

@@ -53,6 +53,12 @@
         </dependency>
         <dependency>
             <groupId>org.jwcarman.pawl</groupId>
+            <artifactId>pawl-mysql</artifactId>
+            <version>${project.version}</version>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.jwcarman.pawl</groupId>
             <artifactId>pawl-postgres</artifactId>
             <version>${project.version}</version>
             <optional>true</optional>

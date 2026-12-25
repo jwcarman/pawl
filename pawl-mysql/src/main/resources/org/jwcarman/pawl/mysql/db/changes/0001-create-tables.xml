@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+    logicalFilePath="org/jwcarman/pawl/mysql/db/changes/0001-create-tables.xml">
+
+  <!-- The path is what Liquibase knows these by, however they are included, so it never changes. -->
+
+  <!-- Names and ids are compared exactly, so "a" and "A" are two instances. Every time is UTC. -->
+
+  <changeSet id="pawl-create-pawl_instance" author="pawl">
+    <!-- state is the last one saved. A shortcut: it can always be rebuilt from the events.
+         state_events is how many events led to it, and revision that of the application's rules that
+         saved it. Nothing here reads created_at and updated_at: they are for finding old instances. -->
+    <sql>
+      CREATE TABLE pawl_instance (
+        state_machine VARCHAR(200) NOT NULL,
+        instance_id VARCHAR(200) NOT NULL,
+        events INT NOT NULL,
+        state LONGBLOB,
+        state_events INT,
+        revision INT,
+        created_at DATETIME(6) NOT NULL,
+        updated_at DATETIME(6) NOT NULL,
+        PRIMARY KEY (state_machine, instance_id)
+      ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin
+    </sql>
+  </changeSet>
+
+  <changeSet id="pawl-create-pawl_event" author="pawl">
+    <sql>
+      CREATE TABLE pawl_event (
+        state_machine VARCHAR(200) NOT NULL,
+        instance_id VARCHAR(200) NOT NULL,
+        seq INT NOT NULL,
+        at DATETIME(3) NOT NULL,
+        body LONGBLOB NOT NULL,
+        PRIMARY KEY (state_machine, instance_id, seq)
+      ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin
+    </sql>
+  </changeSet>
+
+  <changeSet id="pawl-create-pawl_task" author="pawl">
+    <!-- id is random, and also what the application knows the task by. position is its place among
+         the tasks saved by the same step. max_attempts to max_backoff_ms are the policy, as it was
+         when the task was saved. first_due_at is later than created_at if it was put off on purpose.
+         trace_context is the trace that asked for it, as headers, a line each. Only status (PENDING,
+         RUNNING or AWAITING_REPLY), attempts_made and actionable_at change. -->
+    <!-- The indexes are what due tasks are found by, in the order they are taken; what tasks with no
+         attempt left to make are found by, however many others are due; and what an instance's tasks
+         are found by. -->
+    <sql>
+      CREATE TABLE pawl_task (
+        id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+        state_machine VARCHAR(200) NOT NULL,
+        instance_id VARCHAR(200) NOT NULL,
+        position INT NOT NULL,
+        body LONGBLOB NOT NULL,
+        max_attempts INT NOT NULL,
+        attempt_timeout_ms BIGINT NOT NULL,
+        backoff_ms BIGINT NOT NULL,
+        backoff_multiplier DOUBLE NOT NULL,
+        max_backoff_ms BIGINT NOT NULL,
+        created_at DATETIME(3) NOT NULL,
+        first_due_at DATETIME(3) NOT NULL,
+        deadline DATETIME(3) NOT NULL,
+        trace_context TEXT,
+        status VARCHAR(20) NOT NULL,
+        attempts_made INT NOT NULL,
+        actionable_at DATETIME(3) NOT NULL,
+        last_attempt_over_at DATETIME(3)
+          AS (CASE WHEN attempts_made >= max_attempts THEN actionable_at END) VIRTUAL,
+        INDEX ix_pawl_task_due (state_machine, actionable_at, created_at, position),
+        INDEX ix_pawl_task_deadline (state_machine, deadline),
+        INDEX ix_pawl_task_last_attempt (state_machine, last_attempt_over_at),
+        INDEX ix_pawl_task_instance (state_machine, instance_id)
+      ) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_bin
+    </sql>
+  </changeSet>
+
+</databaseChangeLog>

@@ -36,6 +36,8 @@ To give the version once, import `pawl-bom` in your `dependencyManagement`, with
 `codec-jackson` saves everything as JSON. [Something else](storage.md#something-other-than-json) can take its
 place.
 
+On MySQL, [use `pawl-mysql`](storage.md#mysql) in place of `pawl-postgres`.
+
 With Spring Boot, use [the starter](spring-boot.md) in place of both `pawl-postgres` and `codec-jackson`.
 
 Pawl has three tables of its own. [Storage](storage.md#the-tables) says how to create them.

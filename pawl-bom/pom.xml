@@ -47,7 +47,17 @@
             </dependency>
             <dependency>
                 <groupId>org.jwcarman.pawl</groupId>
+                <artifactId>pawl-jdbc</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.pawl</groupId>
                 <artifactId>pawl-postgres</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.pawl</groupId>
+                <artifactId>pawl-mysql</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -58,6 +68,11 @@
             <dependency>
                 <groupId>org.jwcarman.pawl</groupId>
                 <artifactId>pawl-spring-boot-starter</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.pawl</groupId>
+                <artifactId>pawl-mysql-spring-boot-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

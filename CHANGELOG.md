@@ -6,6 +6,11 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **MySQL.** `pawl-mysql` keeps state machines in MySQL 8.4 or later, as `pawl-postgres` does in Postgres, and
+  `pawl-mysql-spring-boot-starter` sets it up in a Spring Boot application.
+
 ### Changed
 
 - Fewer round trips to Postgres: an instance and its first new event are saved in one statement, and the

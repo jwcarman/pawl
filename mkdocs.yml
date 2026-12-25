@@ -89,8 +89,8 @@ plugins:
         An application writes pure rules (decide and apply) and a TaskHandler; pawl saves each step's
         events and tasks in one transaction, then performs the tasks at least once each, with
         retries, timeouts, delayed tasks and replies that arrive later. Maven coordinates:
-        `org.jwcarman.pawl`; modules `pawl-core`, `pawl-postgres`,
-        `pawl-spring-boot-starter` and `pawl-test`. Until 1.0, a new
+        `org.jwcarman.pawl`; modules `pawl-core`, `pawl-postgres`, `pawl-mysql`,
+        `pawl-spring-boot-starter`, `pawl-mysql-spring-boot-starter` and `pawl-test`. Until 1.0, a new
         minor version may change the API and the tables.
       sections:
         Start here:
@@ -104,7 +104,7 @@ plugins:
           - guides/spring-boot.md: the starter, its beans, its one property, and Liquibase
           - guides/native-images.md: building a GraalVM native image with the starter
           - guides/observability.md: the metrics and traces pawl reports, and how traces are linked
-          - guides/storage.md: the Postgres tables, transactions, several servers, snapshots, other stores
+          - guides/storage.md: the Postgres and MySQL tables, transactions, several servers, snapshots, other stores
           - guides/changing.md: changing rules and types while instances are part way through
 
 extra_css:

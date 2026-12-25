@@ -21,7 +21,6 @@ import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.store.Store;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -35,7 +34,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public final class PostgresStorage implements Storage {
 
   private final JdbcOperations operations;
-  private final JdbcClient jdbc;
   private final TransactionTemplate transactions;
 
   /**
@@ -45,7 +43,6 @@ public final class PostgresStorage implements Storage {
   public PostgresStorage(DataSource dataSource, PlatformTransactionManager transactions) {
     this.operations =
         new JdbcTemplate(Objects.requireNonNull(dataSource, "dataSource must not be null"));
-    this.jdbc = JdbcClient.create(operations);
     this.transactions =
         new TransactionTemplate(
             Objects.requireNonNull(transactions, "transactions must not be null"));
@@ -54,6 +51,6 @@ public final class PostgresStorage implements Storage {
 
   @Override
   public Store open(String stateMachine) {
-    return new PostgresStore(stateMachine, operations, jdbc, transactions);
+    return new PostgresStore(stateMachine, operations, transactions);
   }
 }

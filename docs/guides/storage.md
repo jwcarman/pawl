@@ -1,9 +1,10 @@
 ---
-description: Pawl's Postgres tables, how it joins your transactions, snapshots, compression and encryption, other formats, and writing another store.
+description: Pawl's tables in Postgres or MySQL, how it joins your transactions, snapshots, compression and encryption, other formats, and writing another store.
 ---
 # Storage
 
-`pawl-postgres` keeps state machines in Postgres, beside your own tables.
+`pawl-postgres` keeps state machines in Postgres, beside your own tables. [`pawl-mysql`](#mysql) does the same in
+MySQL.
 
 ```java
 var pawl =
@@ -58,6 +59,26 @@ performed outside any transaction, so a slow one holds no locks.
 
 Two commands for the same instance take turns. Different instances do not wait for each other. The answer
 to a task waits its turn too, so keep a transaction that calls `tell` or `reply` short.
+
+## MySQL
+
+!!! note "From 0.2.0"
+
+    `pawl-mysql` is not in 0.1.0.
+
+Use `pawl-mysql` and `MySqlStorage` in place of `pawl-postgres` and `PostgresStorage`, and include
+`org/jwcarman/pawl/mysql/db/changelog.xml` if you run the changelog yourself. Everything else on this page is the
+same. Add one of the two modules, not both.
+
+- It needs MySQL 8.4 or later. MariaDB is a different database, and is not supported.
+- Names of state machines and ids of instances can have up to 200 characters. They are compared exactly, so `a` and
+  `A` are two instances.
+- Times are saved in UTC, whatever the time zones of the server and the driver.
+- Your transactions can use MySQL's default isolation, `REPEATABLE READ`. If your transaction has already read
+  something, `tell` still works from the latest state. `READ COMMITTED` holds fewer locks, so prefer it if many
+  of your transactions call `tell` or `reply`.
+- A command that waits more than `innodb_lock_wait_timeout` for its turn, 50 seconds unless you change it, fails
+  and saves nothing.
 
 ## Several servers
 

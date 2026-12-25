@@ -47,9 +47,12 @@
         <module>pawl-bom</module>
         <module>pawl-core</module>
         <module>pawl-test</module>
+        <module>pawl-jdbc</module>
         <module>pawl-postgres</module>
+        <module>pawl-mysql</module>
         <module>pawl-autoconfigure</module>
         <module>pawl-spring-boot-starter</module>
+        <module>pawl-mysql-spring-boot-starter</module>
         <module>pawl-example</module>
     </modules>
 
