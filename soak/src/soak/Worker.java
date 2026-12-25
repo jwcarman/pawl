@@ -56,7 +56,10 @@ final class Worker implements TaskHandler<Task, Command> {
   public static void main(String[] args) throws Exception {
     var ledger = new Ledger(args[0], 8);
     var pool = Ledger.pool(args[0], 20);
-    var pawl = Pawl.on(new PostgresStorage(pool, new JdbcTransactionManager(pool)), JSON);
+    var telemetry = Telemetry.of(args[1]);
+    var pawl =
+        Pawl.on(new PostgresStorage(pool, new JdbcTransactionManager(pool)), JSON)
+            .observations(telemetry.registry());
     var machine =
         builder(pawl, new Worker(ledger, args[1]), Integer.parseInt(args[2]))
             .tasksAtOnce(AT_ONCE)
@@ -68,6 +71,7 @@ final class Worker implements TaskHandler<Task, Command> {
                   machine.close();
                   pool.close();
                   ledger.close();
+                  telemetry.close();
                   System.out.println("closed");
                 }));
     System.out.println("started");

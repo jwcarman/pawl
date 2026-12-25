@@ -19,9 +19,11 @@
 # stuck. Three workers share one Postgres. "steady" is never stopped, so that a leak shows; the
 # other two are killed or closed every minute or two, and Postgres is restarted or killed as well.
 #
-#   ./mvnw -pl pawl-postgres -am test-compile
-#   soak/soak.sh here SECONDS [PER_SECOND] [POSTGRES_TROUBLE_EVERY]
+#   soak/soak.sh here SECONDS [PER_SECOND] [POSTGRES_TROUBLE_EVERY] [lgtm]
 #   soak/soak.sh HOST SECONDS  ...      copies it all to that host first, and leaves it running there
+#
+# With lgtm, metrics and traces go to a Grafana that only that machine can reach, on SOAK_GRAFANA or
+# port 3000. It is left running, to look at afterwards: docker rm -f -v pawl-soak-lgtm
 #
 # In the run's directory: result.txt when it is over, driver.log with a line of numbers every 30
 # seconds and every PROBLEM, steady.mem, chaos.log, and the workers' logs.
@@ -32,7 +34,7 @@ if [ "$1" != run ]; then
   host=$1; shift
   bundle=target/bundle
   rm -rf target; mkdir -p $bundle/lib $bundle/classes
-  (cd .. && ./mvnw -q -pl pawl-postgres -am test-compile dependency:build-classpath \
+  (cd .. && ./mvnw -q -pl pawl-example -am test-compile dependency:build-classpath \
     -Dmdep.includeScope=test -Dmdep.outputFile="$PWD/soak/target/cp.txt")
   tr ':' '\n' < target/cp.txt | grep '\.jar$' | while read -r jar; do cp "$jar" $bundle/lib/; done
   cp -R ../pawl-core/target/classes/. ../pawl-postgres/target/classes/. $bundle/classes/
@@ -47,7 +49,7 @@ if [ "$1" != run ]; then
   exit
 fi
 
-seconds=$2 rate=${3:-25} trouble=${4:-900}
+seconds=$2 rate=${3:-25} trouble=${4:-900} lgtm=${5:-}
 java=java
 [ -x ~/.local/share/mise/installs/java/liberica-25.0.5.1+5/bin/java ] &&
   export PATH=~/.local/share/mise/installs/java/liberica-25.0.5.1+5/bin:$PATH
@@ -63,6 +65,13 @@ trap stop EXIT
 note() { echo "$(date -u +%FT%TZ) $*" >> chaos.log; }
 docker run -d --name "$db" -p "127.0.0.1:$port:5432" -e POSTGRES_USER=soak -e POSTGRES_PASSWORD=soak \
   -e POSTGRES_DB=soak postgres:17-alpine -c max_connections=200 > /dev/null
+if [ "$lgtm" = lgtm ]; then
+  # Not named after this run, so the next one replaces it.
+  docker rm -f -v pawl-soak-lgtm > /dev/null 2>&1 || true
+  docker run -d --name pawl-soak-lgtm --memory 8g -p "127.0.0.1:${SOAK_GRAFANA:-3000}:3000" \
+    -p "127.0.0.1:${SOAK_OTLP_PORT:-4318}:4318" grafana/otel-lgtm:0.44.0 > /dev/null
+  export SOAK_OTLP=http://127.0.0.1:${SOAK_OTLP_PORT:-4318}
+fi
 until docker exec "$db" pg_isready -q -h localhost -U soak; do sleep 0.5; done
 
 run() { "$java" -Xmx${heap:-256m} -XX:+HeapDumpOnOutOfMemoryError -Dlogback.configurationFile=logback.xml "${@:2}" >> "$1.log" 2>&1 & }

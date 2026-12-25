@@ -96,21 +96,25 @@ final class Driver {
   private final List<Instant> outages = Collections.synchronizedList(new ArrayList<>());
   private volatile boolean finished;
 
-  private Driver(String url) throws Exception {
+  private Driver(String url, Telemetry telemetry) throws Exception {
     this.ledger = new Ledger(url, 10);
     ledger.create();
     var pool = Ledger.pool(url, 30);
     this.jdbc = JdbcClient.create(pool);
     var manager = new JdbcTransactionManager(pool);
     this.transactions = new TransactionTemplate(manager);
-    var pawl = Pawl.on(new PostgresStorage(pool, manager), Worker.JSON).testable();
+    var pawl = Pawl.on(new PostgresStorage(pool, manager), Worker.JSON)
+            .observations(telemetry.registry())
+            .testable();
     this.machine = TestableStateMachine.of(Worker.builder(pawl, new Worker(ledger, "driver"), 1).start());
   }
 
   public static void main(String[] args) throws Exception {
-    var driver = new Driver(args[0]);
+    var telemetry = Telemetry.of("driver");
+    var driver = new Driver(args[0], telemetry);
     System.out.println("ready");
     long problems = driver.run(Long.parseLong(args[1]), Integer.parseInt(args[2]));
+    telemetry.close();
     System.exit(problems == 0 ? 0 : 1);
   }
 
