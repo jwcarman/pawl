@@ -14,22 +14,24 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 923159896, hierarchicalHash: 37064d58}
-- {name: org.jwcarman.pawl.Engine$Claim, hash: 266142674, hierarchicalHash: 46e3512a}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 780969004, hierarchicalHash: 6592f184}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 1061188226, hierarchicalHash: 7646bfda}
+- {name: org.jwcarman.pawl.Engine, hash: 60313362, hierarchicalHash: 3984f12}
+- {name: org.jwcarman.pawl.Engine$Claim, hash: 1521288195, hierarchicalHash: '5e455315'}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 1865405292, hierarchicalHash: 72c8227e}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 2698015418, hierarchicalHash: a468c1cc}
 - {name: org.jwcarman.pawl.Ids, hash: 3847440819, hierarchicalHash: e55349b3}
-- {name: org.jwcarman.pawl.Instances, hash: 34748680, hierarchicalHash: '2123908'}
-- {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: 955a7322}
-- {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: d99085cd}
-- {name: org.jwcarman.pawl.Observations, hash: 4194424664, hierarchicalHash: fa01d758}
-- {name: org.jwcarman.pawl.OpenTask, hash: 3237333901, hierarchicalHash: c0f5cb8d}
-- {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 1a53f585b}
-- {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3773623187, hierarchicalHash: 1c5367861}
-- {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3869077873, hierarchicalHash: 1cae6fe3f}
+- {name: org.jwcarman.pawl.Instances, hash: 2923580941, hierarchicalHash: ae424e0d}
+- {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: 1418a8827}
+- {name: org.jwcarman.pawl.Instances$Made, hash: 3615378629, hierarchicalHash: 185c09ad2}
+- {name: org.jwcarman.pawl.Observations, hash: 3770852510, hierarchicalHash: e0c2a49e}
+- {name: org.jwcarman.pawl.OpenTask, hash: 2553940964, hierarchicalHash: 983a0be4}
+- {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 17c8398b2}
+- {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 4058442655, hierarchicalHash: 1d630786d}
+- {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 331379081, hierarchicalHash: f809fe57}
 - {name: org.jwcarman.pawl.Pawl, hash: 3322953154, hierarchicalHash: c6103dc2}
+- {name: org.jwcarman.pawl.PawlTracing, hash: 3141022468, hierarchicalHash: bb383304}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
+- {name: org.jwcarman.pawl.ReplyObservation, hash: 1771469183, hierarchicalHash: 95ce6afe}
 - {name: org.jwcarman.pawl.RunningStateMachine, hash: 2750487078, hierarchicalHash: a3f11a26}
 - {name: org.jwcarman.pawl.SmartState, hash: 3083937894, hierarchicalHash: b7d12866}
 - {name: org.jwcarman.pawl.SmartStateDecider, hash: 1018942991, hierarchicalHash: 3cbbd60f}
@@ -42,6 +44,7 @@ classPath:
 - {name: org.jwcarman.pawl.Surroundings, hash: 300336013, hierarchicalHash: 11e6c38d}
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
 - {name: org.jwcarman.pawl.TaskHandler, hash: 2826300451, hierarchicalHash: a875ec23}
+- {name: org.jwcarman.pawl.TaskObservation, hash: 2591842283, hierarchicalHash: 12b2c543f}
 - {name: org.jwcarman.pawl.TaskOutcome, hash: 3509228793, hierarchicalHash: d12a94f9}
 - {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2164642036, hierarchicalHash: 1523065ed}
 - {name: org.jwcarman.pawl.TaskOutcome$Failed, hash: 1037109770, hierarchicalHash: 10efb9f03}
@@ -57,19 +60,19 @@ classPath:
 - {name: org.jwcarman.pawl.store.SavedEvent, hash: 84793499, hierarchicalHash: 50dd89b}
 - {name: org.jwcarman.pawl.store.SavedInstance, hash: 2401127368, hierarchicalHash: 8f1e4bc8}
 - {name: org.jwcarman.pawl.store.SavedState, hash: 3869230180, hierarchicalHash: e69fc464}
-- {name: org.jwcarman.pawl.store.SavedTask, hash: 2135443567, hierarchicalHash: 7f48486f}
-- {name: org.jwcarman.pawl.store.SavedTask$Limits, hash: 1928377202, hierarchicalHash: f238fbe1}
-- {name: org.jwcarman.pawl.store.SavedTask$Progress, hash: 108387139, hierarchicalHash: 85be23b2}
-- {name: org.jwcarman.pawl.store.SavedTask$Status, hash: 823405703, hierarchicalHash: b05c74f6}
+- {name: org.jwcarman.pawl.store.SavedTask, hash: 4173692244, hierarchicalHash: f8c57d54}
+- {name: org.jwcarman.pawl.store.SavedTask$Limits, hash: 3758404557, hierarchicalHash: 1d8ca3121}
+- {name: org.jwcarman.pawl.store.SavedTask$Progress, hash: 1986124702, hierarchicalHash: 16f2758f2}
+- {name: org.jwcarman.pawl.store.SavedTask$Status, hash: 2015309052, hierarchicalHash: 170e4aa50}
 - {name: org.jwcarman.pawl.store.Storage, hash: 2915060162, hierarchicalHash: adc049c2}
 - {name: org.jwcarman.pawl.store.Store, hash: 1723044201, hierarchicalHash: 66b39169}
 - {name: org.jwcarman.pawl.store.Store$Due, hash: 3723457253, hierarchicalHash: 144a3044e}
 - {name: org.jwcarman.pawl.test.MemoryStorage, hash: 1311761306, hierarchicalHash: 4e2fe39a}
-- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore, hash: 2493770569, hierarchicalHash: e2d3cee3}
-- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 3460325338, hierarchicalHash: 162e44b23}
+- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore, hash: 2313747714, hierarchicalHash: d818e09c}
+- {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 3460325338, hierarchicalHash: 158295cdc}
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Placed, hash: 1416896657,
-  hierarchicalHash: e9180bda}
-- {name: org.jwcarman.pawl.test.MemoryStorageTest, hash: 3976693296, hierarchicalHash: 14fd8dada}
+  hierarchicalHash: de5d1d93}
+- {name: org.jwcarman.pawl.test.MemoryStorageTest, hash: 3976693296, hierarchicalHash: ee520da5}
 - {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
 - {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 4079463625, hierarchicalHash: 116ea68bc}
 - {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 1425334459, hierarchicalHash: 78b79cae}
@@ -88,7 +91,7 @@ classPath:
 - {name: org.jwcarman.pawl.test.PawlFixtureTest$Remarks, hash: 1734674849, hierarchicalHash: e3c41619}
 - {name: org.jwcarman.pawl.test.PawlFixtureTest$Survey, hash: 3595960267, hierarchicalHash: 152b50c43}
 - {name: org.jwcarman.pawl.test.PawlFixtureTest$The_rules, hash: 2693123239, hierarchicalHash: 11ce4d91f}
-- {name: org.jwcarman.pawl.test.StoreContract, hash: 1657885866, hierarchicalHash: 62d154aa}
+- {name: org.jwcarman.pawl.test.StoreContract, hash: 21661557, hierarchicalHash: 14a8775}
 - {name: org.jwcarman.pawl.test.VirtualTime, hash: 3134191546, hierarchicalHash: bacff7ba}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest, hash: 1909684587, hierarchicalHash: 71d3796b}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest$Alarm, hash: 4186916974, hierarchicalHash: 16b62c1d9}
@@ -338,13 +341,13 @@ files:
       method: progressed
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;Lorg/jwcarman/pawl/store/Change$Write;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [46]
+      indexes: [50]
       status: KILLED
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_task_that_progresses_keeps_everything_else()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 140
+    - line: 141
       method: due
       methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -354,7 +357,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 140
+    - line: 141
       method: lambda$due$0
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -364,7 +367,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 145
+    - line: 146
       method: spent
       methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -372,8 +375,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
-      coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest]
-    - line: 150
+      coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
+    - line: 151
       method: lambda$spent$0
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/store/SavedTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -382,7 +385,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 150
+    - line: 151
       method: lambda$spent$0
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/store/SavedTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -391,7 +394,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 151
+    - line: 152
       method: lambda$spent$0
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/store/SavedTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -400,7 +403,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 151
+    - line: 152
       method: lambda$spent$0
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/store/SavedTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_IF
@@ -409,7 +412,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 155
+    - line: 156
       method: due
       methodDesc: (Ljava/time/Instant;IILjava/util/function/Predicate;)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -419,7 +422,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 156
+    - line: 157
       method: lambda$due$1
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/test/MemoryStorage$MemoryStore$Placed;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -429,7 +432,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 156
+    - line: 157
       method: lambda$due$1
       methodDesc: (Ljava/time/Instant;Lorg/jwcarman/pawl/test/MemoryStorage$MemoryStore$Placed;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -439,7 +442,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 157
+    - line: 158
       method: lambda$due$2
       methodDesc: (Ljava/util/function/Predicate;Lorg/jwcarman/pawl/test/MemoryStorage$MemoryStore$Placed;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -449,7 +452,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 157
+    - line: 158
       method: lambda$due$2
       methodDesc: (Ljava/util/function/Predicate;Lorg/jwcarman/pawl/test/MemoryStorage$MemoryStore$Placed;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -459,7 +462,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 160
+    - line: 161
       method: lambda$due$3
       methodDesc: (Lorg/jwcarman/pawl/test/MemoryStorage$MemoryStore$Placed;)Lorg/jwcarman/pawl/store/Store$Due;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -469,7 +472,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 166
+    - line: 167
       method: lambda$nextDue$0
       methodDesc: (Ljava/time/Instant;Ljava/time/Instant;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -479,7 +482,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 166
+    - line: 167
       method: lambda$nextDue$0
       methodDesc: (Ljava/time/Instant;Ljava/time/Instant;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -489,7 +492,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 166
+    - line: 167
       method: nextDue
       methodDesc: (Ljava/time/Instant;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -499,7 +502,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 171
+    - line: 172
       method: afterCommit
       methodDesc: (Ljava/lang/Runnable;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -509,7 +512,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 175
+    - line: 176
       method: tasks
       methodDesc: ()Ljava/util/stream/Stream;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -519,7 +522,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 177
+    - line: 178
       method: lambda$tasks$0
       methodDesc: (Ljava/util/Map$Entry;)Ljava/util/stream/Stream;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -529,7 +532,7 @@ files:
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest, org.jwcarman.pawl.test.PawlFixtureTest,
         org.jwcarman.pawl.test.VirtualTimeTest]
-    - line: 178
+    - line: 179
       method: lambda$tasks$1
       methodDesc: (Ljava/util/Map$Entry;Lorg/jwcarman/pawl/store/SavedTask;)Lorg/jwcarman/pawl/test/MemoryStorage$MemoryStore$Placed;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -981,26 +984,26 @@ files:
       method: task
       methodDesc: (ILjava/time/Instant;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [69]
+      indexes: [80]
       status: KILLED
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:tasks_are_in_the_order_they_were_created()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 97
+    - line: 98
       method: task
       methodDesc: (ILjava/time/Instant;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [42]
+      indexes: [49]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 97
+    - line: 98
       method: task
       methodDesc: (ILjava/time/Instant;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [42]
+      indexes: [49]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 104
+    - line: 106
       method: due
       methodDesc: (Ljava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1009,7 +1012,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:the_next_moment_is_after_now()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 108
+    - line: 110
       method: events
       methodDesc: ([Ljava/lang/String;)Lorg/jwcarman/pawl/store/Change$Write;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1018,7 +1021,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:what_one_store_writes_another_of_the_same_name_reads()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 117
+    - line: 119
       method: creating
       methodDesc: ([Lorg/jwcarman/pawl/store/SavedTask;)Lorg/jwcarman/pawl/store/Change$Write;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1027,7 +1030,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:tasks_are_in_the_order_they_were_created()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 121
+    - line: 123
       method: saving
       methodDesc: (Lorg/jwcarman/pawl/store/SavedState;)Lorg/jwcarman/pawl/store/Change$Write;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1036,7 +1039,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:any_bytes_can_be_kept()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 125
+    - line: 127
       method: lambda$write$0
       methodDesc: (Lorg/jwcarman/pawl/store/Change$Write;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1045,7 +1048,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:what_one_store_writes_another_of_the_same_name_reads()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 129
+    - line: 131
       method: bodies
       methodDesc: (Ljava/util/List;)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1054,7 +1057,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:what_one_store_writes_another_of_the_same_name_reads()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 129
+    - line: 131
       method: lambda$bodies$0
       methodDesc: (Lorg/jwcarman/pawl/store/SavedEvent;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1063,7 +1066,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:what_one_store_writes_another_of_the_same_name_reads()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 133
+    - line: 135
       method: ids
       methodDesc: (Lorg/jwcarman/pawl/store/SavedInstance;)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1072,7 +1075,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:tasks_are_in_the_order_they_were_created()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 137
+    - line: 139
       method: found
       methodDesc: (Ljava/util/List;)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1081,14 +1084,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:due_tasks_are_found_across_instances_soonest_first()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 143
+    - line: 145
       method: an_instance_nobody_has_changed_is_empty
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [19]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 148
+    - line: 150
       method: lambda$a_change_that_writes_nothing_leaves_nothing$0
       methodDesc: (Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1097,7 +1100,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_change_that_writes_nothing_leaves_nothing()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 156
+    - line: 158
       method: a_change_that_fails_leaves_nothing
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1106,7 +1109,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_change_that_fails_leaves_nothing()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 170
+    - line: 172
       method: events_are_kept_in_order_across_changes
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1115,7 +1118,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:events_are_kept_in_order_across_changes()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 171
+    - line: 173
       method: events_are_kept_in_order_across_changes
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1124,14 +1127,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:events_are_kept_in_order_across_changes()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 175
+    - line: 177
       method: events_are_kept_in_order_across_changes
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [91]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 182
+    - line: 184
       method: events_can_be_read_while_working_out_a_change
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1140,7 +1143,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:events_can_be_read_while_working_out_a_change()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 186
+    - line: 188
       method: lambda$events_can_be_read_while_working_out_a_change$0
       methodDesc: (Lorg/jwcarman/pawl/store/Store;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1149,7 +1152,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:events_can_be_read_while_working_out_a_change()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 195
+    - line: 197
       method: a_state_stays_until_another_is_saved
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1158,14 +1161,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_state_stays_until_another_is_saved()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 196
+    - line: 198
       method: a_state_stays_until_another_is_saved
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [44]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 198
+    - line: 200
       method: a_state_stays_until_another_is_saved
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1174,7 +1177,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_state_stays_until_another_is_saved()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 205
+    - line: 207
       method: any_bytes_can_be_kept
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1183,7 +1186,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:any_bytes_can_be_kept()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 212
+    - line: 214
       method: a_task_comes_back_as_it_was_created
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1192,7 +1195,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_task_comes_back_as_it_was_created()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 224
+    - line: 226
       method: a_task_that_progresses_keeps_everything_else
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1201,7 +1204,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_task_that_progresses_keeps_everything_else()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 227
+    - line: 229
       method: a_task_that_progresses_keeps_everything_else
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1210,7 +1213,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_task_that_progresses_keeps_everything_else()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 253
+    - line: 256
       method: a_task_that_is_over_is_gone
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1219,7 +1222,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_task_that_is_over_is_gone()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 254
+    - line: 257
       method: a_task_that_is_over_is_gone
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1228,7 +1231,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:a_task_that_is_over_is_gone()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 268
+    - line: 271
       method: tasks_are_in_the_order_they_were_created
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1237,35 +1240,35 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:tasks_are_in_the_order_they_were_created()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 275
+    - line: 278
       method: instances_and_state_machines_are_kept_apart
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [17]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 276
+    - line: 279
       method: instances_and_state_machines_are_kept_apart
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [30]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 280
+    - line: 283
       method: instances_and_state_machines_are_kept_apart
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [65]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 281
+    - line: 284
       method: instances_and_state_machines_are_kept_apart
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [74]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 287
+    - line: 290
       method: what_one_store_writes_another_of_the_same_name_reads
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1274,7 +1277,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:what_one_store_writes_another_of_the_same_name_reads()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 294
+    - line: 297
       method: ids_may_be_200_characters_in_any_language
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1283,14 +1286,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:ids_may_be_200_characters_in_any_language()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 304
+    - line: 307
       method: due_tasks_are_found_across_instances_soonest_first
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [36]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 305
+    - line: 308
       method: due_tasks_are_found_across_instances_soonest_first
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1299,7 +1302,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:due_tasks_are_found_across_instances_soonest_first()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 306
+    - line: 309
       method: due_tasks_are_found_across_instances_soonest_first
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1308,16 +1311,16 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:due_tasks_are_found_across_instances_soonest_first()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 314
+    - line: 317
       method: at
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;ILjava/time/Instant;)Lorg/jwcarman/pawl/store/SavedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [43]
+      indexes: [47]
       status: KILLED
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 334
+    - line: 338
       method: spent_tasks_are_those_due_with_no_attempt_left_to_make
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1326,7 +1329,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 335
+    - line: 339
       method: spent_tasks_are_those_due_with_no_attempt_left_to_make
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1335,28 +1338,28 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 336
+    - line: 340
       method: spent_tasks_are_those_due_with_no_attempt_left_to_make
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [86]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 337
+    - line: 341
       method: spent_tasks_are_those_due_with_no_attempt_left_to_make
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [98]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 342
+    - line: 346
       method: spent_tasks_are_those_due_with_no_attempt_left_to_make
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [180]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 348
+    - line: 352
       method: the_next_moment_is_after_now
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1365,7 +1368,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:the_next_moment_is_after_now()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 356
+    - line: 360
       method: with_no_transaction_there_is_no_commit_to_wait_for
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1374,7 +1377,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:with_no_transaction_there_is_no_commit_to_wait_for()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 365
+    - line: 369
       method: lambda$rivals_never_lose_a_change$0
       methodDesc: ()Ljava/lang/Integer;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1383,7 +1386,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:rivals_never_lose_a_change()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 366
+    - line: 370
       method: lambda$rivals_never_lose_a_change$1
       methodDesc: (Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1392,21 +1395,21 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:rivals_never_lose_a_change()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 382
+    - line: 386
       method: lambda$trying_does_not_wait_for_a_rival$0
       methodDesc: (Lorg/jwcarman/pawl/store/Store;Ljava/util/concurrent/CountDownLatch;Ljava/util/concurrent/CountDownLatch;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
       indexes: [10]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 385
+    - line: 389
       method: lambda$trying_does_not_wait_for_a_rival$1
       methodDesc: (Ljava/util/concurrent/CountDownLatch;Ljava/util/concurrent/CountDownLatch;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [4]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 386
+    - line: 390
       method: lambda$trying_does_not_wait_for_a_rival$1
       methodDesc: (Ljava/util/concurrent/CountDownLatch;Ljava/util/concurrent/CountDownLatch;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1415,7 +1418,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 387
+    - line: 391
       method: lambda$trying_does_not_wait_for_a_rival$1
       methodDesc: (Ljava/util/concurrent/CountDownLatch;Ljava/util/concurrent/CountDownLatch;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1424,14 +1427,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 389
+    - line: 393
       method: trying_does_not_wait_for_a_rival
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [35]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 392
+    - line: 396
       method: lambda$trying_does_not_wait_for_a_rival$2
       methodDesc: (Lorg/jwcarman/pawl/store/Store;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1440,7 +1443,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 392
+    - line: 396
       method: lambda$trying_does_not_wait_for_a_rival$3
       methodDesc: (Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1449,14 +1452,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 395
+    - line: 399
       method: trying_does_not_wait_for_a_rival
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [58]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 398
+    - line: 402
       method: trying_does_not_wait_for_a_rival
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -1465,14 +1468,14 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 398
+    - line: 402
       method: trying_does_not_wait_for_a_rival
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [75]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 404
+    - line: 408
       method: lambda$trying_succeeds_when_there_is_no_rival$0
       methodDesc: (Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1481,7 +1484,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_succeeds_when_there_is_no_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 411
+    - line: 415
       method: await
       methodDesc: (Ljava/util/concurrent/CountDownLatch;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1490,7 +1493,7 @@ files:
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
-    - line: 413
+    - line: 417
       method: await
       methodDesc: (Ljava/util/concurrent/CountDownLatch;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
