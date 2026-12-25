@@ -120,11 +120,11 @@ public abstract class JdbcStore implements Store {
   protected abstract List<Claimed> take(Instant now, int limit);
 
   /**
-   * A query for tasks that have made every attempt, soonest first: the instance, the task and when
-   * the last attempt ran out of time. Given the state machine, the time by which that must have
-   * been, a time the deadline must be after, and how many to find.
+   * As {@link #spent}, outside any transaction.
+   *
+   * @param now as the database takes it
    */
-  protected abstract String spentByAttempts();
+  protected abstract List<Spent> findSpent(Object now, int skip, int limit);
 
   /** A time, as the database takes it. */
   protected abstract Object moment(Instant instant);
@@ -382,24 +382,12 @@ public abstract class JdbcStore implements Store {
   @Override
   public List<Spent> spent(Instant now, int skip, int limit) {
     requireNoCaller();
-    // Two searches, each in the order of its own index, so that neither reads more than it returns
-    // however much is due. No task is found by both.
-    return jdbc.sql(
-            """
-            SELECT instance_id, id FROM (
-              (SELECT instance_id, id, deadline AS since FROM pawl_task
-               WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
-               ORDER BY deadline, id LIMIT ?)
-              UNION ALL
-              (%s)
-            ) spent
-            ORDER BY since, id LIMIT ? OFFSET ?
-            """
-                .formatted(spentByAttempts()))
-        .params(name, moment(now), moment(now), skip + limit)
-        .params(name, moment(now), moment(now), skip + limit, limit, skip)
-        .query((row, n) -> new Spent(row.getString("instance_id"), id(row)))
-        .list();
+    return findSpent(moment(now), skip, limit);
+  }
+
+  /** Where to look, from its instance_id and id. */
+  protected final Spent spent(ResultSet row) throws SQLException {
+    return new Spent(row.getString("instance_id"), id(row));
   }
 
   private static void requireNoCaller() {

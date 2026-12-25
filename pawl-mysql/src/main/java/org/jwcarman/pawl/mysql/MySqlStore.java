@@ -67,6 +67,24 @@ final class MySqlStore extends JdbcStore {
       """
           .formatted(TASK_COLUMNS);
 
+  /**
+   * Two searches, each in the order of its own index, so that neither reads more than it returns
+   * however much is due. No task is found by both.
+   */
+  private static final String SPENT =
+      """
+      SELECT instance_id, id FROM (
+        (SELECT instance_id, id, deadline AS since FROM pawl_task
+         WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
+         ORDER BY deadline, id LIMIT ?)
+        UNION ALL
+        (SELECT instance_id, id, last_attempt_over_at FROM pawl_task
+         WHERE state_machine = ? AND last_attempt_over_at <= ? AND deadline > ?
+         ORDER BY last_attempt_over_at, id LIMIT ?)
+      ) spent
+      ORDER BY since, id LIMIT ? OFFSET ?
+      """;
+
   /** What MySQL says of a row somebody else has locked, to those who will not wait. */
   private static final int LOCKED = 3572;
 
@@ -230,12 +248,13 @@ final class MySqlStore extends JdbcStore {
   }
 
   @Override
-  protected String spentByAttempts() {
-    return """
-    SELECT instance_id, id, last_attempt_over_at FROM pawl_task
-    WHERE state_machine = ? AND last_attempt_over_at <= ? AND deadline > ?
-    ORDER BY last_attempt_over_at, id LIMIT ?
-    """;
+  protected List<Spent> findSpent(Object now, int skip, int limit) {
+    return jdbc()
+        .sql(SPENT)
+        .params(name(), now, now, skip + limit)
+        .params(name(), now, now, skip + limit, limit, skip)
+        .query((row, n) -> spent(row))
+        .list();
   }
 
   /** Without a zone, so that neither the driver nor the server converts it. Always UTC. */

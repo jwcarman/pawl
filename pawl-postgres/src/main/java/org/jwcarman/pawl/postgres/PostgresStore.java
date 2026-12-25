@@ -72,6 +72,25 @@ final class PostgresStore extends JdbcStore {
       SELECT state_machine, instance_id, ?, ?, ? FROM written
       """;
 
+  /**
+   * Two searches, each in the order of its own index, so that neither reads more than it returns
+   * however much is due. No task is found by both.
+   */
+  private static final String SPENT =
+      """
+      SELECT instance_id, id FROM (
+        (SELECT instance_id, id, deadline AS since FROM pawl_task
+         WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
+         ORDER BY deadline, id LIMIT ?)
+        UNION ALL
+        (SELECT instance_id, id, actionable_at FROM pawl_task
+         WHERE state_machine = ? AND actionable_at <= ? AND deadline > ?
+           AND attempts_made >= max_attempts
+         ORDER BY actionable_at, id LIMIT ?)
+      ) spent
+      ORDER BY since, id LIMIT ? OFFSET ?
+      """;
+
   PostgresStore(String name, JdbcOperations operations, TransactionTemplate transactions) {
     super(name, operations, transactions);
   }
@@ -176,13 +195,13 @@ final class PostgresStore extends JdbcStore {
   }
 
   @Override
-  protected String spentByAttempts() {
-    return """
-    SELECT instance_id, id, actionable_at FROM pawl_task
-    WHERE state_machine = ? AND actionable_at <= ? AND deadline > ?
-      AND attempts_made >= max_attempts
-    ORDER BY actionable_at, id LIMIT ?
-    """;
+  protected List<Spent> findSpent(Object now, int skip, int limit) {
+    return jdbc()
+        .sql(SPENT)
+        .params(name(), now, now, skip + limit)
+        .params(name(), now, now, skip + limit, limit, skip)
+        .query((row, n) -> spent(row))
+        .list();
   }
 
   @Override
