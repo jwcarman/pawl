@@ -28,11 +28,11 @@ import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.examples.OrderMachine.Command;
 import org.jwcarman.pawl.examples.OrderMachine.Order;
 import org.jwcarman.pawl.examples.OrderMachine.State;
@@ -82,7 +82,7 @@ class GettingStartedTest {
             .start()) {
       Order order = new Order("o-1", "lamp", 4200);
       assertThat(orders.tell("o-1", new Command.PlaceOrder(order)))
-          .isInstanceOf(Receipt.Accepted.class);
+          .isInstanceOf(TellOutcome.Accepted.class);
       while (!(orders.state("o-1") instanceof State.Shipped)) {
         TimeUnit.MILLISECONDS.sleep(5);
       }

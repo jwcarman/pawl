@@ -20,7 +20,6 @@ import java.time.Clock;
 import javax.sql.DataSource;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.mysql.MySqlStorage;
 import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.jwcarman.pawl.store.Storage;
 import org.springframework.beans.factory.ObjectProvider;
@@ -28,7 +27,6 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnSingleCandidate;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
@@ -81,22 +79,6 @@ public class PawlAutoConfiguration {
     @DependsOnDatabaseInitialization
     PostgresStorage pawlStorage(DataSource dataSource, PlatformTransactionManager transactions) {
       return new PostgresStorage(dataSource, transactions);
-    }
-  }
-
-  /** Only without the other: an application has one of the two modules, for the database it has. */
-  @Configuration(proxyBeanMethods = false)
-  @ConditionalOnClass(MySqlStorage.class)
-  @ConditionalOnMissingClass("org.jwcarman.pawl.postgres.PostgresStorage")
-  @ConditionalOnSingleCandidate(DataSource.class)
-  @ConditionalOnMissingBean(Storage.class)
-  static class MySqlConfiguration {
-
-    /** Waits for whatever makes the tables, so nothing looks for work before they exist. */
-    @Bean
-    @DependsOnDatabaseInitialization
-    MySqlStorage pawlStorage(DataSource dataSource, PlatformTransactionManager transactions) {
-      return new MySqlStorage(dataSource, transactions);
     }
   }
 }

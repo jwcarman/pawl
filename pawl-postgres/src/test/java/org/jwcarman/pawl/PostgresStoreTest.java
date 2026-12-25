@@ -112,7 +112,7 @@ class PostgresStoreTest {
     }
 
     @Test
-    void a_receipt_has_the_state_before_anybody_else_can_see_it() {
+    void the_outcome_has_the_state_before_anybody_else_can_see_it() {
       counters.tell("a", new Command.Add(1));
       caller.executeWithoutResult(status -> {
         assertThat(counters.tell("a", new Command.Add(10)).state()).isEqualTo(11);
@@ -174,7 +174,7 @@ class PostgresStoreTest {
       CountDownLatch commit = new CountDownLatch(1);
       Future<?> slow = slowCaller(told, commit);
       told.await();
-      Future<Receipt<Integer, Event>> rival =
+      Future<TellOutcome<Integer, Event>> rival =
           threads.submit(() -> counters.tell("a", new Command.Add(10)));
       assertThatThrownBy(() -> rival.get(200, TimeUnit.MILLISECONDS))
           .isInstanceOf(TimeoutException.class);
@@ -245,7 +245,7 @@ class PostgresStoreTest {
       try {
         assertThat(
                 threads.submit(() -> counters.reply("a", taskId, new Command.RecordReport())).get())
-            .isInstanceOf(Receipt.Accepted.class);
+            .isInstanceOf(ReplyOutcome.Accepted.class);
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }
@@ -311,7 +311,7 @@ class PostgresStoreTest {
       var later = engine(Clock.offset(Clock.systemUTC(), Duration.ofSeconds(3)));
       caller.executeWithoutResult(status -> {
         assertThat(counters.reply("a", taskId, new Command.RecordReport()))
-            .isInstanceOf(Receipt.Accepted.class);
+            .isInstanceOf(ReplyOutcome.Accepted.class);
         try {
           assertThat(threads.submit(() -> later.claim(1)).get(5, TimeUnit.SECONDS)).isEmpty();
         } catch (Exception e) {
@@ -384,9 +384,9 @@ class PostgresStoreTest {
 
     @Test
     void no_step_is_lost_even_on_an_instances_first() throws Exception {
-      Callable<Receipt<Integer, Event>> add = () -> counters.tell("a", new Command.Add(1));
+      Callable<TellOutcome<Integer, Event>> add = () -> counters.tell("a", new Command.Add(1));
       List<Integer> totals = new ArrayList<>();
-      for (Future<Receipt<Integer, Event>> added :
+      for (Future<TellOutcome<Integer, Event>> added :
           threads.invokeAll(Collections.nCopies(200, add))) {
         totals.add(added.get().state());
       }

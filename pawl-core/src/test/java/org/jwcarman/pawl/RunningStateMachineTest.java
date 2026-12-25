@@ -64,15 +64,15 @@ class RunningStateMachineTest {
   @Test
   void performs_answers_and_remembers() throws Exception {
     try (var notebooks = notebooks(pawl).taskHandler(asking()).tasksAtOnce(2).start()) {
-      assertThat(notebooks.tell("a", "do ship")).isInstanceOf(Receipt.Accepted.class);
+      assertThat(notebooks.tell("a", "do ship")).isInstanceOf(TellOutcome.Accepted.class);
       assertThat(notebooks.tell("a", "nonsense"))
-          .isEqualTo(new Receipt.Ignored<>(new Notebook(List.of("do ship"))));
+          .isEqualTo(new TellOutcome.Ignored<>(new Notebook(List.of("do ship"))));
 
       TaskContext question = asked.take();
       assertThat(notebooks.reply("a", question.taskId(), "shipped"))
-          .isInstanceOf(Receipt.Accepted.class);
+          .isInstanceOf(ReplyOutcome.Accepted.class);
       assertThat(notebooks.reply("a", question.taskId(), "shipped"))
-          .isInstanceOf(Receipt.Ignored.class);
+          .isInstanceOf(ReplyOutcome.NotWaiting.class);
 
       assertThat(notebooks.state("a").notes()).containsExactly("do ship", "shipped");
       assertThat(notebooks.history("a"))

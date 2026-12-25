@@ -145,8 +145,9 @@ class AttemptTest {
     diaries.runDue();
     assertThat(diaries.state("a").heard()).containsExactly("go", "asked dana");
     assertThat(diaries.openTasks("a")).hasSize(1);
-    assertThat(diaries.reply("a", attempts.getFirst().taskId(), "yes").state().heard())
-        .containsExactly("go", "asked dana", "yes");
+    assertThat(diaries.reply("a", attempts.getFirst().taskId(), "yes"))
+        .isInstanceOf(ReplyOutcome.Accepted.class);
+    assertThat(diaries.state("a").heard()).containsExactly("go", "asked dana", "yes");
     assertThat(diaries.openTasks("a")).isEmpty();
   }
 

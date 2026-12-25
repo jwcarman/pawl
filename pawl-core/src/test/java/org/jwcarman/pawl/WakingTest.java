@@ -106,7 +106,7 @@ class WakingTest {
     engine.tell("a", "do it");
     String taskId = engine.claim(1).getFirst().id().toString();
     woken.set(0);
-    assertThat(engine.reply("a", taskId, "note this")).isInstanceOf(Receipt.Accepted.class);
+    assertThat(engine.reply("a", taskId, "note this")).isInstanceOf(ReplyOutcome.Accepted.class);
     assertThat(woken).hasValue(0);
   }
 
@@ -117,7 +117,7 @@ class WakingTest {
     String taskId = engine.claim(1).getFirst().id().toString();
     time.advance(ATTEMPT);
     woken.set(0);
-    assertThat(engine.reply("a", taskId, "nonsense")).isInstanceOf(Receipt.Ignored.class);
+    assertThat(engine.reply("a", taskId, "nonsense")).isInstanceOf(ReplyOutcome.Ignored.class);
     assertThat(woken).hasValue(1);
   }
 }

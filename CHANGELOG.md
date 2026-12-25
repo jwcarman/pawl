@@ -6,16 +6,13 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
-### Added
-
-- **MySQL.** `pawl-mysql` keeps state machines in MySQL 8.4 or later, as `pawl-postgres` does in Postgres, and
-  `pawl-mysql-spring-boot-starter` sets it up in a Spring Boot application.
-
 ### Breaking changes
 
-- `tell` and `reply` return a sealed `Receipt<S, E>` in place of an enum. It has the state the command led to and the
-  events it added, so there is no need to read them back. Replace `receipt == Receipt.ACCEPTED` with
-  `receipt instanceof Receipt.Accepted`, or a `switch` over `Accepted` and `Ignored`.
+- `Receipt` is gone. `tell` returns a sealed `TellOutcome<S, E>`, `Accepted` or `Ignored`, and `reply` a sealed
+  `ReplyOutcome<S, E>`, `Accepted`, `Ignored` or `NotWaiting`. They have the state the command led to and the events
+  it added, so there is no need to read them back. Replace `receipt == Receipt.ACCEPTED` with
+  `outcome instanceof TellOutcome.Accepted`, or with a `switch`. What `reply` called `IGNORED` is now `Ignored` if
+  the state machine had no use for the reply and the task still waits, and `NotWaiting` otherwise.
 
 ### Changed
 

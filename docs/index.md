@@ -73,9 +73,7 @@ implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) inst
 |---|---|
 | `pawl-core` | writing and running state machines |
 | `pawl-postgres` | keeping them in Postgres |
-| `pawl-mysql` | keeping them in MySQL, from 0.2.0 |
-| `pawl-spring-boot-starter` | all of that, set up in a Spring Boot application on Postgres |
-| `pawl-mysql-spring-boot-starter` | the same on MySQL, from 0.2.0 |
+| `pawl-spring-boot-starter` | all of that, set up in a Spring Boot application |
 | `pawl-test` | testing them without a database, and testing new stores |
 
 Start with [Getting Started](guides/getting-started.md).

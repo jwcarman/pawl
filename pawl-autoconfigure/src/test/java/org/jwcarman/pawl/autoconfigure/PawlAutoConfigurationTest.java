@@ -43,7 +43,6 @@ import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
-import org.jwcarman.pawl.mysql.MySqlStorage;
 import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.test.MemoryStorage;
@@ -127,17 +126,9 @@ class PawlAutoConfigurationTest {
   }
 
   @Test
-  void one_with_the_mysql_module_has_it_on_that() {
+  void one_without_the_postgres_module_has_none() {
     withDatabase
         .withClassLoader(new FilteredClassLoader(PostgresStorage.class))
-        .run(context ->
-            assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(MySqlStorage.class));
-  }
-
-  @Test
-  void one_with_neither_module_has_none() {
-    withDatabase
-        .withClassLoader(new FilteredClassLoader(PostgresStorage.class, MySqlStorage.class))
         .run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(Pawl.class));
   }
 

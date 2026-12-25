@@ -34,9 +34,11 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.LockSupport;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.ReplyOutcome;
+import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.TestableStateMachine;
+import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -70,7 +72,7 @@ final class Driver {
     volatile Instant due;
     volatile boolean told;
     volatile boolean startAccepted;
-    volatile Receipt<Errand, Event> reply;
+    volatile ReplyOutcome<Errand, Event> reply;
     volatile boolean replyUnsure;
     /** Whether a reply failed, so that nobody was told what became of it. */
     volatile boolean replyInDoubt;
@@ -104,7 +106,7 @@ final class Driver {
     this.jdbc = JdbcClient.create(pool);
     var manager = new JdbcTransactionManager(pool);
     this.transactions = new TransactionTemplate(manager);
-    var pawl = Pawl.on(Ledger.storage(url, pool), Worker.JSON)
+    var pawl = Pawl.on(new PostgresStorage(pool, manager), Worker.JSON)
             .observations(telemetry.registry())
             .testable();
     this.machine = TestableStateMachine.of(Worker.builder(pawl, new Worker(ledger, "driver"), 1).start());
@@ -175,12 +177,12 @@ final class Driver {
     watched.due = Instant.now().plusMillis(random.nextInt(1_000, 60_000));
     open.put(id, watched);
     try {
-      watched.startAccepted = accepted(tellWith(
+      watched.startAccepted = tellWith(
           "insert into soak_instance values (?)",
           List.of(id),
           id,
           new Command.Start(kind, watched.due),
-          false));
+          false) instanceof TellOutcome.Accepted;
       if (kind == Kind.NAG) {
         pause(random.nextInt(500, 5_000));
         cancel(id);
@@ -197,8 +199,8 @@ final class Driver {
     }
   }
 
-  private static boolean accepted(Receipt<Errand, Event> receipt) {
-    return receipt instanceof Receipt.Accepted;
+  private static boolean accepted(ReplyOutcome<Errand, Event> outcome) {
+    return outcome instanceof ReplyOutcome.Accepted;
   }
 
   /** Several threads at one instance. */
@@ -209,14 +211,14 @@ final class Driver {
       pending.add(
           threads.submit(() -> {
             boolean rollBack = number % 7 == 0;
-            Receipt<Errand, Event> receipt =
+            TellOutcome<Errand, Event> outcome =
                 tellWith(
                     "insert into soak_note values (?, ?)",
                     List.of(watched.id, number),
                     watched.id,
                     new Command.Note(number),
                     rollBack);
-            if (accepted(receipt) && !rollBack) {
+            if (outcome instanceof TellOutcome.Accepted && !rollBack) {
               watched.notesAccepted.add(number);
             }
           }));
@@ -231,21 +233,21 @@ final class Driver {
   }
 
   /** Told in a transaction that also writes a row of the driver's own. Null if nobody can say. */
-  private Receipt<Errand, Event> tellWith(
+  private TellOutcome<Errand, Event> tellWith(
       String sql, List<Object> params, String id, Command command, boolean rollBack) {
     long from = System.nanoTime();
     try {
-      Receipt<Errand, Event> receipt =
+      TellOutcome<Errand, Event> outcome =
           transactions.execute(status -> {
             jdbc.sql(sql).params(params).update();
-            Receipt<Errand, Event> told = machine.tell(id, command);
+            TellOutcome<Errand, Event> told = machine.tell(id, command);
             if (rollBack) {
               status.setRollbackOnly();
             }
             return told;
           });
       tells.add((System.nanoTime() - from) / 1_000);
-      return receipt;
+      return outcome;
     } catch (RuntimeException e) {
       failed(id, e);
       return null;
@@ -283,12 +285,13 @@ final class Driver {
       try {
         record Question(String task, String instance) {}
         var questions =
-            jdbc.sql("select task, instance from soak_question where asked < ? limit 100")
-                .param(ledger.time(Instant.now().minusMillis(100)))
+            jdbc.sql(
+                    "delete from soak_question where task in (select task from soak_question where"
+                        + " asked < now() - interval '100 milliseconds' limit 100)"
+                        + " returning task, instance")
                 .query((row, n) -> new Question(row.getString(1), row.getString(2)))
                 .list();
         for (Question question : questions) {
-          jdbc.sql("delete from soak_question where task = ?").param(question.task()).update();
           Watched watched = open.get(question.instance());
           // One in six is never answered.
           if (watched != null && ThreadLocalRandom.current().nextInt(6) != 0) {
@@ -310,7 +313,7 @@ final class Driver {
     try {
       watched.replyUnsure = true;
       told(watched, machine.reply(watched.id, task, new Command.Answer("person")));
-      Receipt<Errand, Event> again = machine.reply(watched.id, task, new Command.Answer("again"));
+      ReplyOutcome<Errand, Event> again = machine.reply(watched.id, task, new Command.Answer("again"));
       watched.replyUnsure = false;
       if (accepted(again)) {
         problem(watched.id, "a second reply was accepted");
@@ -322,13 +325,13 @@ final class Driver {
   }
 
   /** A task that is performed again asks again, so there can be several replies. One may be used. */
-  private void told(Watched watched, Receipt<Errand, Event> receipt) {
+  private void told(Watched watched, ReplyOutcome<Errand, Event> outcome) {
     synchronized (watched) {
-      if (accepted(watched.reply) && accepted(receipt)) {
+      if (accepted(watched.reply) && accepted(outcome)) {
         problem(watched.id, "two replies were accepted");
       }
       if (!accepted(watched.reply)) {
-        watched.reply = receipt;
+        watched.reply = outcome;
       }
     }
   }
@@ -428,7 +431,7 @@ final class Driver {
     var attempts =
         jdbc.sql("select task, attempt, at from soak_attempt where instance = ? order by at")
             .param(id)
-            .query((r, n) -> new Attempt(r.getString(1), r.getInt(2), ledger.time(r, 3)))
+            .query((r, n) -> new Attempt(r.getString(1), r.getInt(2), r.getTimestamp(3).toInstant()))
             .list();
     List<Event> after = events.subList(1, events.size());
     expect(id, events.getFirst().equals(new Event.Started(watched.kind)), "a wrong start", events);
@@ -463,7 +466,7 @@ final class Driver {
         expect(id, !accepted(watched.reply) || answered, "an accepted reply was lost", events);
         expect(
             id,
-            !(watched.reply instanceof Receipt.Ignored) || !answered || watched.replyInDoubt,
+            watched.reply == null || accepted(watched.reply) || !answered || watched.replyInDoubt,
             "an ignored reply was used",
             events);
       }
@@ -552,11 +555,9 @@ final class Driver {
     }
     zero("tasks left", "select count(*) from pawl_task");
     zero(
-        "instances only Pawl knows",
-        "select count(*) from pawl_instance where instance_id not in (select id from soak_instance)");
-    zero(
-        "instances only the driver knows",
-        "select count(*) from soak_instance where id not in (select instance_id from pawl_instance)");
+        "instances only one of us knows",
+        "select count(*) from pawl_instance p full join soak_instance s on s.id = p.instance_id"
+            + " where s.id is null or p.instance_id is null");
     zero(
         "instances whose events do not add up",
         "select count(*) from pawl_instance p where events <> (select count(*) from pawl_event e"
@@ -573,7 +574,14 @@ final class Driver {
   private void print(long started) {
     String database;
     try {
-      database = ledger.size();
+      database =
+          jdbc.sql(
+                  "select 'tasks=' || (select count(*) from pawl_task) || ' overdue=' || (select"
+                      + " count(*) from pawl_task where actionable_at < now() - interval '30 s')"
+                      + " || ' connections=' || (select count(*) from pg_stat_activity)"
+                      + " || ' mb=' || pg_database_size(current_database()) / 1000000")
+              .query(String.class)
+              .single();
     } catch (RuntimeException _) {
       database = "database=away";
     }

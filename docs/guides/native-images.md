@@ -42,7 +42,7 @@ These are for formats that use reflection, as JSON with Jackson does. Another fo
 ## Settled when it is built
 
 Spring decides which beans there are when the image is built. For Pawl that is whether there is storage on
-Postgres or MySQL, and whether [traces are linked](observability.md#separate-traces-linked). `pawl.poll-interval` is
+Postgres, and whether [traces are linked](observability.md#separate-traces-linked). `pawl.poll-interval` is
 still read when the application starts.
 
 The tables are made when it starts, as always. [Migratory](https://jwcarman.org/migratory/) puts their

@@ -51,14 +51,12 @@ up. [pawl-example](pawl-example) is the same thing as an application you can run
 |---|---|
 | `pawl-core` | Writing and running state machines |
 | `pawl-postgres` | Keeping them in Postgres |
-| `pawl-mysql` | Keeping them in MySQL, from 0.2.0 |
-| `pawl-spring-boot-starter` | All of that, set up in a Spring Boot application on Postgres |
-| `pawl-mysql-spring-boot-starter` | The same on MySQL, from 0.2.0 |
+| `pawl-spring-boot-starter` | All of that, set up in a Spring Boot application |
 | `pawl-test` | Testing them without a database, and testing new stores |
 | `pawl-bom` | One version for all of them |
 | `pawl-example` | An application to try it with, which is not published |
 
-Building it needs JDK 25, and Docker for the database tests: `./mvnw verify`.
+Building it needs JDK 25, and Docker for the Postgres tests: `./mvnw verify`.
 
 ## Acknowledgements
 

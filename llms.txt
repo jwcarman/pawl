@@ -1,9 +1,9 @@
 # pawl
 
-> pawl keeps durable state machines in the application's own Postgres or MySQL: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
+> pawl keeps durable state machines in the application's own Postgres: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
 
 Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
-a Postgres driver; any other adds `pawl-postgres`. From 0.2.0, on MySQL these are `pawl-mysql-spring-boot-starter` and `pawl-mysql`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. The
+a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. The
 current version is `0.1.0`. Until 1.0, a new minor version may change the API and the tables; check the
 [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
 
@@ -29,12 +29,14 @@ current version is `0.1.0`. Until 1.0, a new minor version may change the API an
 - `onAbandoned(abandoned, context)` hears of a task that will not be tried again. Its context has the
   instance and task ids. Return empty only if the state machine is not waiting for the task.
 - After `awaitReply()`, deliver the answer with `reply(instanceId, taskId, command)`. Keep both ids with
-  whoever was asked. The first answer wins, and later ones return `Receipt.Ignored`. A task id is not a
+  whoever was asked. The first answer wins, and later ones return `ReplyOutcome.NotWaiting`. A task id is not a
   secret: the application checks who is replying.
 - The wait for a reply is bounded by the policy's `totalTimeout(duration)`, a week by default. Set it for
   people: `TaskPolicy.retrying(3).totalTimeout(Duration.ofDays(10))`.
-- `tell` and `reply` return a sealed `Receipt<S, E>`: `Accepted(state, events)` or `Ignored(state)`. Use its
-  `state()` rather than calling `state(instanceId)` afterwards. (0.1.0 has an enum, `ACCEPTED` or `IGNORED`.)
+- `tell` returns a sealed `TellOutcome<S, E>`: `Accepted(state, events)` or `Ignored(state)`. Use its `state()`
+  rather than calling `state(instanceId)` afterwards. `reply` returns a sealed `ReplyOutcome<S, E>`:
+  `Accepted(state, events)`, `Ignored(state)` if the rules had no use for the reply and the task still waits, or
+  `NotWaiting()` if no such task is waiting. (0.1.0 has one enum for both, `Receipt.ACCEPTED` or `IGNORED`.)
 - `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
@@ -65,7 +67,7 @@ current version is `0.1.0`. Until 1.0, a new minor version may change the API an
 
 ## Operating
 
-- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres and MySQL tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
+- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
 - [Metrics and Traces](https://jwcarman.org/pawl/guides/observability/index.md): what is reported, its tags, and traces that carry on after a restart
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
 

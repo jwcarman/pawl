@@ -16,21 +16,20 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.jwcarman.codec.InvalidPayloadException;
 
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-class ReceiptTest {
+class OutcomeTest {
 
   private static final Instant NINE = Instant.parse("2026-01-05T09:00:00Z");
 
@@ -50,7 +49,7 @@ class ReceiptTest {
   }
 
   @Nested
-  class For_a_command {
+  class Of_a_command {
 
     @Test
     void that_was_accepted_has_the_new_state_and_only_what_it_added() {
@@ -58,7 +57,7 @@ class ReceiptTest {
       time.advance(Duration.ofMinutes(1));
       assertThat(notebooks.tell("a", "two"))
           .isEqualTo(
-              new Receipt.Accepted<>(
+              new TellOutcome.Accepted<>(
                   noting("one", "two"),
                   List.of(new Recorded<>(NINE.plus(Duration.ofMinutes(1)), "two"))));
     }
@@ -66,14 +65,14 @@ class ReceiptTest {
     @Test
     void that_was_ignored_has_the_state_it_found_and_no_events() {
       notebooks.tell("a", "one");
-      Receipt<Notebook, String> receipt = notebooks.tell("a", "nonsense");
-      assertThat(receipt).isEqualTo(new Receipt.Ignored<>(noting("one")));
-      assertThat(receipt.events()).isEmpty();
+      TellOutcome<Notebook, String> outcome = notebooks.tell("a", "nonsense");
+      assertThat(outcome).isEqualTo(new TellOutcome.Ignored<>(noting("one")));
+      assertThat(outcome.events()).isEmpty();
     }
 
     @Test
     void that_was_ignored_by_a_new_instance_has_the_initial_state() {
-      assertThat(notebooks.tell("a", "nonsense")).isEqualTo(new Receipt.Ignored<>(noting()));
+      assertThat(notebooks.tell("a", "nonsense")).isEqualTo(new TellOutcome.Ignored<>(noting()));
     }
 
     @Test
@@ -88,55 +87,47 @@ class ReceiptTest {
   }
 
   @Nested
-  class For_a_reply {
+  class Of_a_reply {
 
     @Test
     void that_was_accepted_has_the_new_state_and_only_what_it_added() {
       String taskId = asked();
       assertThat(notebooks.reply("a", taskId, "yes"))
           .isEqualTo(
-              new Receipt.Accepted<>(
+              new ReplyOutcome.Accepted<>(
                   noting("do ask", "yes"), List.of(new Recorded<>(NINE, "yes"))));
     }
 
     @Test
-    void that_was_ignored_by_the_rules_has_the_state_it_found() {
+    void that_was_ignored_has_the_state_it_found() {
       String taskId = asked();
       assertThat(notebooks.reply("a", taskId, "nonsense"))
-          .isEqualTo(new Receipt.Ignored<>(noting("do ask")));
+          .isEqualTo(new ReplyOutcome.Ignored<>(noting("do ask")));
     }
 
     @Test
-    void that_came_too_late_has_the_state_it_found() {
-      String taskId = asked();
-      notebooks.reply("a", taskId, "yes");
-      assertThat(notebooks.reply("a", taskId, "yes again"))
-          .isEqualTo(new Receipt.Ignored<>(noting("do ask", "yes")));
-    }
-
-    @Test
-    void to_no_task_at_all_has_the_state_it_found() {
-      notebooks.tell("a", "one");
-      assertThat(notebooks.reply("a", UUID.randomUUID().toString(), "yes"))
-          .isEqualTo(new Receipt.Ignored<>(noting("one")));
-      assertThat(notebooks.reply("a", "not an id", "yes"))
-          .isEqualTo(new Receipt.Ignored<>(noting("one")));
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"nobody", "", "a\0b"})
-    void for_an_instance_nothing_happened_to_has_the_initial_state(String instanceId) {
-      String taskId = asked();
-      assertThat(notebooks.reply(instanceId, taskId, "yes"))
-          .isEqualTo(new Receipt.Ignored<>(noting()));
+    void that_nothing_waits_for_is_known_without_reading_the_instance() {
+      Shelf shelf = new Shelf();
+      var server = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
+      server.tell("a", "do ask");
+      server.runDue();
+      String taskId = jobs.attempts.getLast().taskId();
+      server.reply("a", taskId, "yes");
+      shelf.spoilStates();
+      shelf.spoilEvents(1);
+      assertThatExceptionOfType(InvalidPayloadException.class).isThrownBy(() -> server.state("a"));
+      assertThat(server.reply("a", taskId, "yes again")).isEqualTo(new ReplyOutcome.NotWaiting<>());
+      assertThat(server.reply("a", "not an id", "yes")).isEqualTo(new ReplyOutcome.NotWaiting<>());
     }
   }
 
   @Test
   void keeps_its_events_whatever_becomes_of_the_list_it_was_given() {
     List<Recorded<String>> events = new ArrayList<>(List.of(new Recorded<>(NINE, "one")));
-    var receipt = new Receipt.Accepted<>(noting("one"), events);
+    var told = new TellOutcome.Accepted<>(noting("one"), events);
+    var replied = new ReplyOutcome.Accepted<>(noting("one"), events);
     events.clear();
-    assertThat(receipt.events()).hasSize(1);
+    assertThat(told.events()).hasSize(1);
+    assertThat(replied.events()).hasSize(1);
   }
 }

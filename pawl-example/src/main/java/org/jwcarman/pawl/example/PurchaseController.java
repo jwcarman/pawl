@@ -18,8 +18,8 @@ package org.jwcarman.pawl.example;
 import java.net.URI;
 import java.util.List;
 import java.util.UUID;
-import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.ReplyOutcome;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.example.Purchases.Command;
 import org.jwcarman.pawl.example.Purchases.Event;
@@ -77,8 +77,9 @@ class PurchaseController {
 
   private String answer(String id, String taskId, Command command) {
     return switch (purchases.reply(id, taskId, command)) {
-      case Receipt.Accepted(_, _) -> "Thank you.\n";
-      case Receipt.Ignored(_) -> "This was already settled.\n";
+      case ReplyOutcome.Accepted(_, _) -> "Thank you.\n";
+      case ReplyOutcome.Ignored(_) -> "This no longer needs an answer.\n";
+      case ReplyOutcome.NotWaiting() -> "This was already settled.\n";
     };
   }
 }

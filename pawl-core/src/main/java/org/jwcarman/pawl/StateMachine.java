@@ -35,7 +35,7 @@ public interface StateMachine<S, C, E> extends AutoCloseable {
    * <p>Joins the caller's transaction if there is one, so no task it leads to is performed until
    * the caller commits, and never if the caller does not.
    */
-  Receipt<S, E> tell(String instanceId, C command);
+  TellOutcome<S, E> tell(String instanceId, C command);
 
   /**
    * Answers a task, which ends it. A reply the state machine ignores does not: the task goes on
@@ -45,12 +45,13 @@ public interface StateMachine<S, C, E> extends AutoCloseable {
    * because that attempt may have asked the question before it failed.
    *
    * <p>Safe to call with whatever comes in: a reply that is late, repeated or for a task this
-   * instance does not have is {@link Receipt.Ignored}. It is not a check on who is answering.
+   * instance does not have is {@link ReplyOutcome.NotWaiting}. It is not a check on who is
+   * answering.
    *
    * @param instanceId from {@link TaskContext#instanceId}
    * @param taskId from {@link TaskContext#taskId}
    */
-  Receipt<S, E> reply(String instanceId, String taskId, C command);
+  ReplyOutcome<S, E> reply(String instanceId, String taskId, C command);
 
   /**
    * Where the instance is now. One to which nothing has happened is in the initial state, whether

@@ -31,6 +31,8 @@ import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.postgres.PostgresStorage;
+import org.springframework.jdbc.support.JdbcTransactionManager;
 import soak.Errands.Command;
 import soak.Errands.Errand;
 import soak.Errands.Event;
@@ -56,7 +58,7 @@ final class Worker implements TaskHandler<Task, Command> {
     var pool = Ledger.pool(args[0], 20);
     var telemetry = Telemetry.of(args[1]);
     var pawl =
-        Pawl.on(Ledger.storage(args[0], pool), JSON)
+        Pawl.on(new PostgresStorage(pool, new JdbcTransactionManager(pool)), JSON)
             .observations(telemetry.registry());
     var machine =
         builder(pawl, new Worker(ledger, args[1]), Integer.parseInt(args[2]))
