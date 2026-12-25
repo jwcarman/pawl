@@ -88,32 +88,30 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   }
 
   @Override
-  public Receipt<S, E> tell(String instanceId, C command) {
+  public TellOutcome<S, E> tell(String instanceId, C command) {
     Ids.requireValid("an instance's id", instanceId);
     return observations.tell(
         instanceId,
         trace -> atomically(instanceId, draft -> draft.tracedBy(trace).tell(command)),
-        Receipt.Accepted.class::isInstance);
+        TellOutcome.Accepted.class::isInstance);
   }
 
   @Override
-  public Receipt<S, E> reply(String instanceId, String taskId, C command) {
-    if (!Ids.isValid(instanceId)) {
-      // Nothing can have happened to it, and the database may not even take such an id.
-      return new Receipt.Ignored<>(decider.initial());
-    }
+  public ReplyOutcome<S, E> reply(String instanceId, String taskId, C command) {
+    // The database may not even take an instance id that is not valid.
     return parsed(taskId)
+        .filter(_ -> Ids.isValid(instanceId))
         .map(id -> reply(instanceId, id, command))
-        .orElseGet(() -> new Receipt.Ignored<>(state(instanceId)));
+        .orElseGet(ReplyOutcome.NotWaiting::new);
   }
 
-  private Receipt<S, E> reply(String instanceId, UUID taskId, C command) {
+  private ReplyOutcome<S, E> reply(String instanceId, UUID taskId, C command) {
     return observations.reply(
         instanceId,
         taskId,
         () -> instances.traceOf(instanceId, taskId),
         trace -> atomically(instanceId, taskId, draft -> draft.tracedBy(trace).reply(command)),
-        Receipt.Accepted.class::isInstance);
+        ReplyOutcome.Accepted.class::isInstance);
   }
 
   /** Empty for anything that is not an id, because it may have come from anybody. */
@@ -546,27 +544,22 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
               trace));
     }
 
-    Receipt<S, E> tell(C command) {
-      return receipt(step(command));
+    TellOutcome<S, E> tell(C command) {
+      return step(command)
+          ? new TellOutcome.Accepted<>(latest(), happened)
+          : new TellOutcome.Ignored<>(latest());
     }
 
-    /** With the state, which is worked out now if the change did not need it. */
-    private Receipt<S, E> receipt(boolean accepted) {
-      return accepted
-          ? new Receipt.Accepted<>(latest(), happened)
-          : new Receipt.Ignored<>(latest());
-    }
-
-    Receipt<S, E> reply(C command) {
+    ReplyOutcome<S, E> reply(C command) {
       // Any attempt may have asked the question, whether it is still running or has since failed.
       if (task.filter(open -> open.attemptsMade() > 0 && now.isBefore(open.deadline())).isEmpty()) {
-        return receipt(false);
+        return new ReplyOutcome.NotWaiting<>();
       }
-      boolean accepted = step(command);
-      if (accepted) {
-        task = Optional.empty();
+      if (!step(command)) {
+        return new ReplyOutcome.Ignored<>(latest());
       }
-      return receipt(accepted);
+      task = Optional.empty();
+      return new ReplyOutcome.Accepted<>(latest(), happened);
     }
 
     /** Says whether there was anything to do about a task with no attempt left to make. */

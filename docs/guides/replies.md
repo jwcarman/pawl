@@ -24,17 +24,28 @@ String approve(String signedInUser, String purchaseId, String taskId) {
   }
   return switch (purchases.reply(
       purchaseId, taskId, new Command.Approve())) {
-    case Receipt.Accepted(_, _) -> "Approved, thank you.";
-    case Receipt.Ignored(_) -> "This was already settled.";
+    case ReplyOutcome.Accepted(_, _) -> "Approved, thank you.";
+    case ReplyOutcome.Ignored(_) -> "This no longer needs an answer.";
+    case ReplyOutcome.NotWaiting() -> "This was already settled.";
   };
 }
 ```
 
-In 0.1.0, compare the receipt with `Receipt.ACCEPTED` instead.
+| `reply` returns | What happened | The task |
+|---|---|---|
+| `Accepted(state, events)` | something came of the answer | is over |
+| `Ignored(state)` | the rules had no use for the answer | goes on waiting for one they can use |
+| `NotWaiting()` | the reply is late, repeated, or for a task this instance does not have | was not waiting |
 
-`reply` is safe to call with whatever comes in. A reply that is late, repeated, or for a task this
-instance does not have changes nothing and returns `Receipt.Ignored`. If the rules ignore the command, the
-task goes on waiting for an answer they can use.
+An answer can be ignored because it makes no sense, or because the state machine has moved on and the question no
+longer matters. The state in `Ignored` says which, if the person who answered should be told.
+
+`reply` is safe to call with whatever comes in. Pawl does not keep tasks that are over, so it cannot say
+which kind of `NotWaiting` it was.
+
+!!! note "From 0.2.0"
+
+    In 0.1.0 `reply` returns an enum: `Receipt.ACCEPTED`, or `Receipt.IGNORED` for the other two.
 
 ## Check who is answering
 

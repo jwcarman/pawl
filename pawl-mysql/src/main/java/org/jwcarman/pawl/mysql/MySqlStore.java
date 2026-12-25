@@ -42,7 +42,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * does not exist yet is given a row first, with no events, which goes again if nothing happens.
  *
  * <p>At MySQL's default isolation, a caller who has already read something sees everything as it
- * was then, except in reads that lock. So whatever an update reads, it locks.
+ * was then, except in reads that lock and what it has written itself. So whatever an update reads,
+ * it locks, and events are read again if some are missing.
  */
 final class MySqlStore extends JdbcStore {
 
@@ -90,6 +91,9 @@ final class MySqlStore extends JdbcStore {
 
   /** An instance that is being changed, and how many events it has. */
   private record Changing(String instanceId, int events) {}
+
+  /** An event, and how many the instance had before it. */
+  private record Numbered(int seq, SavedEvent event) {}
 
   private final ScopedValue<Changing> changing = ScopedValue.newInstance();
 
@@ -159,10 +163,30 @@ final class MySqlStore extends JdbcStore {
 
   @Override
   public List<SavedEvent> events(String instanceId, int skip) {
-    if (!changing.isBound() || !changing.get().instanceId().equals(instanceId)) {
-      return super.events(instanceId, skip);
+    if (changing.isBound() && changing.get().instanceId().equals(instanceId)) {
+      return lockedEvents(instanceId, skip, changing.get().events() - 1);
     }
-    // Up to the last there is and no further, or it would lock the start of the next instance too.
+    List<Numbered> seen =
+        jdbc()
+            .sql(
+                """
+                SELECT seq, at, body FROM pawl_event
+                WHERE state_machine = ? AND instance_id = ? AND seq >= ? ORDER BY seq
+                """)
+            .params(name(), instanceId, skip)
+            .query((row, n) -> new Numbered(row.getInt("seq"), event(row)))
+            .list();
+    // A caller who has changed the instance sees their own events, but not those that somebody else
+    // added just before. They hold its lock, so to lock its events too keeps nobody waiting.
+    return seen.isEmpty() || seen.getLast().seq() == skip + seen.size() - 1
+        ? seen.stream().map(Numbered::event).toList()
+        : lockedEvents(instanceId, skip, seen.getLast().seq());
+  }
+
+  /**
+   * Up to the last there is and no further, or it would lock the start of the next instance too.
+   */
+  private List<SavedEvent> lockedEvents(String instanceId, int skip, int last) {
     return jdbc()
         .sql(
             """
@@ -170,7 +194,7 @@ final class MySqlStore extends JdbcStore {
             WHERE state_machine = ? AND instance_id = ? AND seq BETWEEN ? AND ? ORDER BY seq
             FOR SHARE
             """)
-        .params(name(), instanceId, skip, changing.get().events() - 1)
+        .params(name(), instanceId, skip, last)
         .query((row, n) -> event(row))
         .list();
   }

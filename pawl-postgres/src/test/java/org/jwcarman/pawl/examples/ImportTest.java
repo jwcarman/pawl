@@ -36,11 +36,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
-import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.TestableStateMachine;
 import org.jwcarman.pawl.examples.ImportMachine.Command;
 import org.jwcarman.pawl.examples.ImportMachine.Event;
@@ -135,7 +135,7 @@ class ImportTest {
     duringChunkTwo =
         () ->
             assertInstanceOf(
-                Receipt.Accepted.class, imports.tell("i-1", new Command.CancelImport()));
+                TellOutcome.Accepted.class, imports.tell("i-1", new Command.CancelImport()));
     imports.tell("i-1", new Command.StartImport(job));
     imports.runDue();
     State.Finished finished = assertInstanceOf(State.Finished.class, imports.state("i-1"));

@@ -48,13 +48,15 @@ import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.Receipt;
+import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.ReplyOutcome;
 import org.jwcarman.pawl.Snapshots;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TellOutcome;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
@@ -192,7 +194,7 @@ class MySqlTransactionTest {
 
   @Test
   void a_rival_waits_and_then_sees_the_commit() {
-    Future<Receipt<Integer, Integer>> rival =
+    Future<TellOutcome<Integer, Integer>> rival =
         caller.execute(status -> {
           totals.tell("a", 1);
           var waiting = threads.submit(() -> totals.tell("a", 10));
@@ -212,8 +214,8 @@ class MySqlTransactionTest {
     caller.executeWithoutResult(status -> {
       orders(); // what is read from now on is as it was at this moment, unless it is locked
       assertThat(elsewhere(() -> totals.reply("a", taskId, ANSWER)))
-          .isInstanceOf(Receipt.Accepted.class);
-      assertThat(totals.reply("a", taskId, ANSWER)).isInstanceOf(Receipt.Ignored.class);
+          .isInstanceOf(ReplyOutcome.Accepted.class);
+      assertThat(totals.reply("a", taskId, ANSWER)).isInstanceOf(ReplyOutcome.NotWaiting.class);
     });
     assertThat(totals.history("a")).hasSize(2);
   }
@@ -232,6 +234,22 @@ class MySqlTransactionTest {
         assertThat(totals.tell("a", 1000).state()).isEqualTo(1115);
       });
       assertThat(totals.state("a")).isEqualTo(1115);
+    }
+
+    @Test
+    void reads_what_the_others_did_once_the_instance_is_theirs_to_change() {
+      IntStream.range(0, 5).forEach(n -> totals.tell("a", 1));
+      caller.executeWithoutResult(status -> {
+        orders();
+        elsewhere(() -> totals.tell("a", 10));
+        elsewhere(() -> totals.tell("a", 100));
+        assertThat(totals.state("a")).as("as it was then").isEqualTo(5);
+        totals.tell("a", 1000);
+        assertThat(totals.state("a")).isEqualTo(1115);
+        assertThat(totals.history("a"))
+            .extracting(Recorded::event)
+            .containsExactly(1, 1, 1, 1, 1, 10, 100, 1000);
+      });
     }
 
     @Test
@@ -257,9 +275,9 @@ class MySqlTransactionTest {
     void callers_with_work_of_their_own_never_get_in_each_others_way(int isolation)
         throws Exception {
       caller.setIsolationLevel(isolation);
-      List<Callable<Receipt<Integer, Integer>>> work =
+      List<Callable<TellOutcome<Integer, Integer>>> work =
           IntStream.range(0, 400)
-              .<Callable<Receipt<Integer, Integer>>>mapToObj(n ->
+              .<Callable<TellOutcome<Integer, Integer>>>mapToObj(n ->
                   () ->
                       caller.execute(status -> {
                         orders();
@@ -268,11 +286,11 @@ class MySqlTransactionTest {
                         return totals.tell("i" + n % 40, n % 7 == 0 ? NOTHING : 1);
                       }))
               .toList();
-      List<Receipt<Integer, Integer>> receipts = new ArrayList<>();
-      for (Future<Receipt<Integer, Integer>> done : threads.invokeAll(work)) {
-        receipts.add(done.get());
+      List<TellOutcome<Integer, Integer>> outcomes = new ArrayList<>();
+      for (Future<TellOutcome<Integer, Integer>> done : threads.invokeAll(work)) {
+        outcomes.add(done.get());
       }
-      long accepted = receipts.stream().filter(Receipt.Accepted.class::isInstance).count();
+      long accepted = outcomes.stream().filter(TellOutcome.Accepted.class::isInstance).count();
       assertThat(accepted).isEqualTo(342);
       assertThat(orders()).isEqualTo(400);
       assertThat(IntStream.range(0, 40).map(i -> totals.state("i" + i)).sum()).isEqualTo(342);

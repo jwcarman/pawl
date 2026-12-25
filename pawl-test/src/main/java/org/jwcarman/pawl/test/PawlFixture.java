@@ -28,14 +28,15 @@ import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.ReplyOutcome;
 import org.jwcarman.pawl.SmartState;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.TestableStateMachine;
 
 /**
@@ -121,11 +122,11 @@ public final class PawlFixture<S, C, E> {
 
     static final String INSTANCE = "test";
 
-    Receipt<S, E> tell(C command) {
+    TellOutcome<S, E> tell(C command) {
       return machine.tell(INSTANCE, command);
     }
 
-    Receipt<S, E> reply(C command) {
+    ReplyOutcome<S, E> reply(C command) {
       Map<String, Object> waiting = machine.awaitingReply(INSTANCE);
       if (waiting.size() != 1) {
         throw new AssertionError(
@@ -134,7 +135,7 @@ public final class PawlFixture<S, C, E> {
       return replyTo(waiting.keySet().iterator().next(), command);
     }
 
-    Receipt<S, E> reply(Object task, C command) {
+    ReplyOutcome<S, E> reply(Object task, C command) {
       Map<String, Object> waiting = machine.awaitingReply(INSTANCE);
       return waiting.entrySet().stream()
           .filter(entry -> entry.getValue().equals(task))
@@ -145,7 +146,7 @@ public final class PawlFixture<S, C, E> {
                   task + " is not waiting for a reply, but these are: " + waiting.values()));
     }
 
-    private Receipt<S, E> replyTo(String taskId, C command) {
+    private ReplyOutcome<S, E> replyTo(String taskId, C command) {
       return machine.reply(INSTANCE, taskId, command);
     }
 
@@ -174,12 +175,12 @@ public final class PawlFixture<S, C, E> {
 
     /** It was told this. The tasks it asked for are not performed until some time passes. */
     public Given<S, C, E> command(C command) {
-      return accepted(command, scenario.tell(command));
+      return accepted(command, scenario.tell(command) instanceof TellOutcome.Accepted);
     }
 
     /** The only task waiting for a reply was given this one. */
     public Given<S, C, E> reply(C command) {
-      return accepted(command, scenario.reply(command));
+      return accepted(command, scenario.reply(command) instanceof ReplyOutcome.Accepted);
     }
 
     /** This time has passed, and every task due by then was performed. */
@@ -193,8 +194,8 @@ public final class PawlFixture<S, C, E> {
       return new When<>(scenario);
     }
 
-    private Given<S, C, E> accepted(C command, Receipt<S, E> receipt) {
-      if (receipt instanceof Receipt.Ignored) {
+    private Given<S, C, E> accepted(C command, boolean accepted) {
+      if (!accepted) {
         throw new AssertionError("this was ignored, so nothing was given by it: " + command);
       }
       return this;

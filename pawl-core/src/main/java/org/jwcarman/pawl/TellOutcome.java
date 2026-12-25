@@ -26,7 +26,7 @@ import java.util.List;
  * @param <S> states
  * @param <E> events
  */
-public sealed interface Receipt<S, E> {
+public sealed interface TellOutcome<S, E> {
 
   /** Where the command left the instance, or found it if it was ignored. */
   S state();
@@ -39,17 +39,14 @@ public sealed interface Receipt<S, E> {
    *
    * @param events all that came of the command, which can be more than it asked for
    */
-  record Accepted<S, E>(S state, List<Recorded<E>> events) implements Receipt<S, E> {
+  record Accepted<S, E>(S state, List<Recorded<E>> events) implements TellOutcome<S, E> {
     public Accepted {
       events = List.copyOf(events);
     }
   }
 
-  /**
-   * Nothing changed. The state machine had no use for the command, or it was a reply to a task that
-   * is over, was never attempted, or does not belong to that instance.
-   */
-  record Ignored<S, E>(S state) implements Receipt<S, E> {
+  /** Nothing happened, because the state machine had no use for the command. */
+  record Ignored<S, E>(S state) implements TellOutcome<S, E> {
     @Override
     public List<Recorded<E>> events() {
       return List.of();

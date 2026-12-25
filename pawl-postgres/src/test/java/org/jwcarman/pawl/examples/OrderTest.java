@@ -36,12 +36,12 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.Backoff;
-import org.jwcarman.pawl.Receipt;
 import org.jwcarman.pawl.StateMachineBuilder;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
+import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.TestableStateMachine;
 import org.jwcarman.pawl.examples.OrderMachine.Command;
 import org.jwcarman.pawl.examples.OrderMachine.Event;
@@ -185,7 +185,7 @@ class OrderTest {
     var orders = orders(backing);
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
-    var ignored = new Receipt.Ignored<>(new State.Shipped(ORDER, "TRACK-1"));
+    var ignored = new TellOutcome.Ignored<>(new State.Shipped(ORDER, "TRACK-1"));
     assertEquals(ignored, orders.tell("o-1", new Command.CancelOrder()));
     assertEquals(ignored, orders.tell("o-1", new Command.PlaceOrder(ORDER)));
     orders.verify("o-1");
@@ -240,9 +240,9 @@ class OrderTest {
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue(); // charged, but the answer was lost; a retry is pending
     var cancelled = orders.tell("o-1", new Command.CancelOrder());
-    assertInstanceOf(Receipt.Accepted.class, cancelled);
+    assertInstanceOf(TellOutcome.Accepted.class, cancelled);
     assertEquals(
-        new Receipt.Ignored<>(cancelled.state()),
+        new TellOutcome.Ignored<>(cancelled.state()),
         orders.tell("o-1", new Command.CancelOrder()),
         "asking twice changes nothing");
     time.elapse(Duration.ofMinutes(1), orders);

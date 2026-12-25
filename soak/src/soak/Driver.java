@@ -34,7 +34,8 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.LockSupport;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.Receipt;
+import org.jwcarman.pawl.ReplyOutcome;
+import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.Recorded;
 import org.jwcarman.pawl.TestableStateMachine;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -70,7 +71,7 @@ final class Driver {
     volatile Instant due;
     volatile boolean told;
     volatile boolean startAccepted;
-    volatile Receipt<Errand, Event> reply;
+    volatile ReplyOutcome<Errand, Event> reply;
     volatile boolean replyUnsure;
     /** Whether a reply failed, so that nobody was told what became of it. */
     volatile boolean replyInDoubt;
@@ -175,12 +176,12 @@ final class Driver {
     watched.due = Instant.now().plusMillis(random.nextInt(1_000, 60_000));
     open.put(id, watched);
     try {
-      watched.startAccepted = accepted(tellWith(
+      watched.startAccepted = tellWith(
           "insert into soak_instance values (?)",
           List.of(id),
           id,
           new Command.Start(kind, watched.due),
-          false));
+          false) instanceof TellOutcome.Accepted;
       if (kind == Kind.NAG) {
         pause(random.nextInt(500, 5_000));
         cancel(id);
@@ -197,8 +198,8 @@ final class Driver {
     }
   }
 
-  private static boolean accepted(Receipt<Errand, Event> receipt) {
-    return receipt instanceof Receipt.Accepted;
+  private static boolean accepted(ReplyOutcome<Errand, Event> outcome) {
+    return outcome instanceof ReplyOutcome.Accepted;
   }
 
   /** Several threads at one instance. */
@@ -209,14 +210,14 @@ final class Driver {
       pending.add(
           threads.submit(() -> {
             boolean rollBack = number % 7 == 0;
-            Receipt<Errand, Event> receipt =
+            TellOutcome<Errand, Event> outcome =
                 tellWith(
                     "insert into soak_note values (?, ?)",
                     List.of(watched.id, number),
                     watched.id,
                     new Command.Note(number),
                     rollBack);
-            if (accepted(receipt) && !rollBack) {
+            if (outcome instanceof TellOutcome.Accepted && !rollBack) {
               watched.notesAccepted.add(number);
             }
           }));
@@ -231,21 +232,21 @@ final class Driver {
   }
 
   /** Told in a transaction that also writes a row of the driver's own. Null if nobody can say. */
-  private Receipt<Errand, Event> tellWith(
+  private TellOutcome<Errand, Event> tellWith(
       String sql, List<Object> params, String id, Command command, boolean rollBack) {
     long from = System.nanoTime();
     try {
-      Receipt<Errand, Event> receipt =
+      TellOutcome<Errand, Event> outcome =
           transactions.execute(status -> {
             jdbc.sql(sql).params(params).update();
-            Receipt<Errand, Event> told = machine.tell(id, command);
+            TellOutcome<Errand, Event> told = machine.tell(id, command);
             if (rollBack) {
               status.setRollbackOnly();
             }
             return told;
           });
       tells.add((System.nanoTime() - from) / 1_000);
-      return receipt;
+      return outcome;
     } catch (RuntimeException e) {
       failed(id, e);
       return null;
@@ -310,7 +311,7 @@ final class Driver {
     try {
       watched.replyUnsure = true;
       told(watched, machine.reply(watched.id, task, new Command.Answer("person")));
-      Receipt<Errand, Event> again = machine.reply(watched.id, task, new Command.Answer("again"));
+      ReplyOutcome<Errand, Event> again = machine.reply(watched.id, task, new Command.Answer("again"));
       watched.replyUnsure = false;
       if (accepted(again)) {
         problem(watched.id, "a second reply was accepted");
@@ -322,13 +323,13 @@ final class Driver {
   }
 
   /** A task that is performed again asks again, so there can be several replies. One may be used. */
-  private void told(Watched watched, Receipt<Errand, Event> receipt) {
+  private void told(Watched watched, ReplyOutcome<Errand, Event> outcome) {
     synchronized (watched) {
-      if (accepted(watched.reply) && accepted(receipt)) {
+      if (accepted(watched.reply) && accepted(outcome)) {
         problem(watched.id, "two replies were accepted");
       }
       if (!accepted(watched.reply)) {
-        watched.reply = receipt;
+        watched.reply = outcome;
       }
     }
   }
@@ -463,7 +464,7 @@ final class Driver {
         expect(id, !accepted(watched.reply) || answered, "an accepted reply was lost", events);
         expect(
             id,
-            !(watched.reply instanceof Receipt.Ignored) || !answered || watched.replyInDoubt,
+            watched.reply == null || accepted(watched.reply) || !answered || watched.replyInDoubt,
             "an ignored reply was used",
             events);
       }

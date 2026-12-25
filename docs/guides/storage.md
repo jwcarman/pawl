@@ -76,7 +76,8 @@ same. Add one of the two modules, not both.
 - Times are saved in UTC, whatever the time zones of the server and the driver.
 - Your transactions can use MySQL's default isolation, `REPEATABLE READ`. If your transaction has already read
   something, `tell` still works from the latest state. `READ COMMITTED` holds fewer locks, so prefer it if many
-  of your transactions call `tell` or `reply`.
+  of your transactions call `tell` or `reply`. At `REPEATABLE READ`, a reply to a task that is over can also
+  make others wait to save new tasks until you commit.
 - A command that waits more than `innodb_lock_wait_timeout` for its turn, 50 seconds unless you change it, fails
   and saves nothing.
 
