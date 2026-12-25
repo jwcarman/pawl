@@ -90,11 +90,12 @@ plugins:
         events and tasks in one transaction, then performs the tasks at least once each, with
         retries, timeouts, delayed tasks and replies that arrive later. Maven coordinates:
         `org.jwcarman.pawl`; modules `pawl-core`, `pawl-postgres`,
-        `pawl-spring-boot-starter` and `pawl-test`. Until 1.0, a new
+        `pawl-spring-boot-starter`, `pawl-test` and `pawl-bom`. Until 1.0, a new
         minor version may change the API and the tables.
       sections:
         Start here:
           - index.md: what pawl is and its modules
+          - guides/choosing.md: when pawl is a good fit, when it is not, and how it differs from the alternatives
           - guides/getting-started.md: a purchase approval, from the rules to a running state machine
           - guides/writing-rules.md: decide and apply, planning tasks for now or later, work that no longer matters
           - guides/tasks.md: retries, timeouts, idempotency keys, abandoned tasks
@@ -104,7 +105,7 @@ plugins:
           - guides/spring-boot.md: the starter, its beans, its one property, and Liquibase
           - guides/native-images.md: building a GraalVM native image with the starter
           - guides/observability.md: the metrics and traces pawl reports, and how traces are linked
-          - guides/storage.md: the Postgres tables, transactions, several servers, snapshots, other stores
+          - guides/storage.md: the Postgres tables, transactions, several servers, deleting old instances, snapshots, encryption, other stores
           - guides/changing.md: changing rules and types while instances are part way through
 
 extra_css:
@@ -114,6 +115,7 @@ extra_css:
 nav:
   - Home: index.md
   - Guides:
+      - Is Pawl a Good Fit?: guides/choosing.md
       - Getting Started: guides/getting-started.md
       - Writing the Rules: guides/writing-rules.md
       - Tasks: guides/tasks.md
@@ -124,3 +126,4 @@ nav:
       - Metrics and Traces: guides/observability.md
       - Native Images: guides/native-images.md
       - Changing a Running State Machine: guides/changing.md
+  - API: https://jwcarman.org/pawl/api/latest/

@@ -77,4 +77,5 @@ implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) inst
 | `pawl-test` | testing them without a database, and testing new stores |
 | `pawl-bom` | one version for all of them |
 
-Start with [Getting Started](guides/getting-started.md).
+Start with [Getting Started](guides/getting-started.md), or see [whether Pawl is a good fit](guides/choosing.md).
+Every type is described in the [API documentation](https://jwcarman.org/pawl/api/latest/).

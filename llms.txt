@@ -39,6 +39,8 @@ current version is `0.2.0`. Until 1.0, a new minor version may change the API an
   `NotWaiting()` if no such task is waiting.
 - `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
+- There is no create step: every instance id is in the initial state until its first accepted command. An id is
+  yours to choose, 1 to 200 characters, and appears in logs.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
   application with no Liquibase changelog of its own must set `spring.liquibase.enabled=false`.
 - Metrics and traces go to a Micrometer `ObservationRegistry`: the application's bean with the Spring starter,
@@ -55,6 +57,7 @@ current version is `0.2.0`. Until 1.0, a new minor version may change the API an
 
 ## Setup
 
+- [Is Pawl a Good Fit?](https://jwcarman.org/pawl/guides/choosing/index.md): when to use it, when not to, and how it differs from the alternatives
 - [Getting Started](https://jwcarman.org/pawl/guides/getting-started/index.md): a purchase approval, from the rules to a running state machine
 - [Spring Boot](https://jwcarman.org/pawl/guides/spring-boot/index.md): the starter, its beans, its one property, and Liquibase
 
@@ -67,9 +70,10 @@ current version is `0.2.0`. Until 1.0, a new minor version may change the API an
 
 ## Operating
 
-- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
+- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, deleting old instances, snapshots, compression and encryption, formats other than JSON, other stores
 - [Metrics and Traces](https://jwcarman.org/pawl/guides/observability/index.md): what is reported, its tags, and traces that carry on after a restart
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
+- [Native Images](https://jwcarman.org/pawl/guides/native-images/index.md): building a GraalVM native image with the starter
 
 ## Example
 
@@ -77,4 +81,5 @@ current version is `0.2.0`. Until 1.0, a new minor version may change the API an
 
 ## Optional
 
+- [API documentation](https://jwcarman.org/pawl/api/latest/): the Javadoc of every published module
 - [Every page in one file](https://jwcarman.org/pawl/llms-full.txt)

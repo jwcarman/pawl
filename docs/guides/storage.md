@@ -39,8 +39,7 @@ They are created by a Liquibase changelog in the jar. There are two ways to run 
 <include file="org/jwcarman/pawl/postgres/db/changelog.xml"/>
 ```
 
-Instances are kept after they finish. Pawl does not delete them for you yet, but `created_at` and
-`updated_at` on `pawl_instance` say how old each one is, by the database's clock.
+Instances are kept until [you delete them](#deleting-old-instances).
 
 ## Your transactions
 
@@ -59,6 +58,11 @@ performed outside any transaction, so a slow one holds no locks.
 Two commands for the same instance take turns. Different instances do not wait for each other. The answer
 to a task waits its turn too, so keep a transaction that calls `tell` or `reply` short.
 
+Use Postgres's usual isolation level, read committed, unless you need another. Under repeatable read or
+serializable, a transaction that began before somebody else changed the instance cannot see that change. `tell`
+and `reply` then throw a `ConcurrencyFailureException` rather than overwrite it, and the whole transaction
+has to be tried again.
+
 ## Several servers
 
 Run as many copies as you like against one database. Each performs up to ten tasks at once for each
@@ -69,7 +73,41 @@ looks once a second for tasks that have come due, retries and work other servers
 A server takes as many due tasks as it has room for in one statement, and passes over any that somebody else
 is taking or answering. So servers share a backlog without waiting for each other.
 
-Deadlines and due times are compared with each server's own clock, so keep the clocks in step.
+### How many connections
+
+A task uses a connection for a moment before its work and a moment after, and none while your handler is busy.
+Looking for work uses one too. So a state machine never needs more than about `tasksAtOnce` plus one at a
+time, and usually far fewer. Your own requests share the pool, as does every other state machine. If there are
+too few, tasks and requests wait for one another, so allow for both when you raise `tasksAtOnce`.
+
+### Keep the clocks in step
+
+Deadlines and due times are compared with each server's own clock.
+
+## Deleting old instances
+
+Pawl never deletes an instance, because only you know when one is finished with. This deletes the purchases
+that nothing has happened to for a year and that have no task left:
+
+```sql
+WITH gone AS (
+  DELETE FROM pawl_instance i
+  WHERE state_machine = 'purchases'
+    AND updated_at < now() - INTERVAL '1 year'
+    AND NOT EXISTS (
+      SELECT 1 FROM pawl_task t
+      WHERE t.state_machine = i.state_machine
+        AND t.instance_id = i.instance_id)
+  RETURNING state_machine, instance_id)
+DELETE FROM pawl_event e USING gone
+WHERE e.state_machine = gone.state_machine
+  AND e.instance_id = gone.instance_id;
+```
+
+Its history goes too, so copy that first if you must keep it. Always delete from both tables in one statement
+or transaction, because nothing in the database ties them together. An instance with no tasks may still be
+waiting for a command from you, so choose an age that rules that out. An id that has been deleted
+[begins again](writing-rules.md#where-an-instance-begins) if it is used again.
 
 ## Snapshots
 

@@ -7,11 +7,23 @@ A state machine has two rules:
 
 | | Given | Gives | Runs |
 |---|---|---|---|
-| `decide` | a state, a command and the time | events and tasks | once for each command |
+| `decide` | a state, a command and the time | events and tasks | when a command arrives |
 | `apply` | a state and an event | the next state | again, whenever the state is rebuilt |
 
-Both must be pure: no I/O, no clocks and no randomness. `decide` may run twice for one command if two
-arrive together, and `apply` runs again for events that are years old.
+Both must be pure: no I/O, no clocks and no randomness. `apply` runs again for
+events that are years old. `decide` runs once for each command on Postgres, and other commands for the same
+instance wait meanwhile. A store that does not lock, like the one your tests use, may run it again when two
+arrive together.
+
+## Where an instance begins
+
+There is nothing to create. Every id is in the initial state until something happens to it, so the first
+command to be accepted is what saves an instance. `state` therefore answers for an id nobody has used, and
+`history` is empty for it.
+
+The id is yours to choose: an order number, say, or a random one. It must be 1 to 200 characters, not blank,
+and with no control characters, or `tell` throws an `IllegalArgumentException`. It only has to be unique
+within one state machine. Ids appear in logs and are never encrypted, so keep private data out of them.
 
 ## Deciding
 
@@ -112,5 +124,5 @@ is written that way, with reminders and escalation.
 uses smart states, and undoes earlier steps when a later one fails.
 
 A generic class must say what it is made of, because Java forgets what a plain `new` was given. Fill the
-types in with a subclass, such as `new Approvals<Receipt>() {}`. `stateMachine` refuses one that
+types in with a subclass, such as `new Approvals<Invoice>() {}`. `stateMachine` refuses one that
 leaves them out.

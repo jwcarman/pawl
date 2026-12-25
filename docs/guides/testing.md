@@ -34,10 +34,11 @@ instead.
 ## The whole process
 
 To test what performs the tasks as well, give it what your application does to start the state machine. It
-passes you a `Pawl` that keeps everything in memory and has a clock of its own:
+passes you a `Pawl` that keeps everything in memory and has a clock of its own. This one checks that an
+order is tried again when the supplier is down:
 
 ```java
-class PurchaseTest {
+class RetryTest {
 
   private static final Item CHAIR = new Item("chair", "mo@example.com", 240_00);
 
@@ -61,27 +62,6 @@ class PurchaseTest {
   }
 
   @Test
-  void an_approved_purchase_is_ordered() {
-    purchases
-        .given()
-            .command(new Command.RequestPurchase(CHAIR))
-            .timePasses(Duration.ofDays(3))
-            .reply(new Command.Approve())
-        .when()
-            .timePasses(Duration.ZERO)
-        .then()
-            .expectState(new State.Ordered(CHAIR, "C-1"));
-  }
-
-  @Test
-  void a_purchase_nobody_answers_is_denied() {
-    purchases
-        .given().command(new Command.RequestPurchase(CHAIR))
-        .when().timePasses(Duration.ofDays(10))
-        .then().expectState(new State.Denied(CHAIR, "nobody answered"));
-  }
-
-  @Test
   void an_order_is_retried() {
     supplierFailures = 2;
     purchases
@@ -97,7 +77,9 @@ class PurchaseTest {
 }
 ```
 
-In a Spring application that can be the very method that makes your bean:
+[Getting Started](getting-started.md#test-it) tests an approval, and one that nobody answers, the same way.
+
+In a Spring application, what you give `running` can be the very method that makes your bean:
 `running(pawl -> configuration.purchases(pawl, mail, supplier))`.
 
 Tasks are performed only while time passes, each at the moment it comes due. `timePasses(Duration.ZERO)`

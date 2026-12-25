@@ -78,6 +78,9 @@ Add your Postgres driver if you do not have it already. Pawl has three tables of
 
 ## Say what can happen
 
+The code here leaves out its imports. Pawl's own types are in `org.jwcarman.pawl`, apart from
+`PostgresStorage`, in `org.jwcarman.pawl.postgres`, and `PawlFixture`, in `org.jwcarman.pawl.test`.
+
 Three kinds of message, each a sealed interface of records:
 
 ```java
@@ -221,6 +224,20 @@ There is no mail in it, no database and no clock. [Writing the Rules](writing-ru
 
 ## Perform the tasks
 
+The outside world here is a mail server and a supplier. These two interfaces are the application's own,
+and neither is Pawl's or Java's:
+
+```java
+interface Mail {
+  void askToApprove(String manager, Item item, String purchaseId, String taskId)
+      throws IOException;
+}
+
+interface Supplier {
+  String order(Item item, String idempotencyKey) throws IOException;
+}
+```
+
 One class does all the work the rules can ask for:
 
 ```java
@@ -318,6 +335,10 @@ var purchases =
         .start();
 ```
 
+`dataSource` is your own. `transactionManager` is the Spring transaction manager you already use with it. If you
+have none, make one with `new JdbcTransactionManager(dataSource)`: Spring's JDBC module comes with
+`pawl-postgres`. `JacksonCodecFactory` is in `org.jwcarman.codec.jackson`, and `JsonMapper` is Jackson's.
+
 Close it when the application stops: it finishes what is running and starts nothing more.
 
 ## Use it
@@ -330,7 +351,8 @@ purchases.state("p-1");   // Waiting[item=Item[name=chair, …]]
 purchases.history("p-1"); // PurchaseRequested, and when
 ```
 
-`p-1` is your own id for this purchase. When the manager answers, pass the answer on with the two ids
+`p-1` is your own id for this purchase. There is nothing to create first:
+[an instance begins](writing-rules.md#where-an-instance-begins) with its first command. When the manager answers, pass the answer on with the two ids
 the mail carried. [Replies](replies.md) shows how.
 
 ## Test it
@@ -340,8 +362,6 @@ class PurchaseTest {
 
   private static final Item CHAIR = new Item("chair", "mo@example.com", 240_00);
 
-  private int supplierFailures;
-
   private final PawlFixture<State, Command, Event> purchases =
       PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
           .running(pawl ->
@@ -349,15 +369,8 @@ class PurchaseTest {
                   .taskHandler(
                       new PurchaseTasks(
                           (manager, item, purchaseId, taskId) -> {},
-                          (item, idempotencyKey) -> order()))
+                          (item, idempotencyKey) -> "C-1"))
                   .start());
-
-  private String order() throws IOException {
-    if (supplierFailures-- > 0) {
-      throw new IOException("the supplier is down");
-    }
-    return "C-1";
-  }
 
   @Test
   void an_approved_purchase_is_ordered() {
@@ -378,20 +391,6 @@ class PurchaseTest {
         .given().command(new Command.RequestPurchase(CHAIR))
         .when().timePasses(Duration.ofDays(10))
         .then().expectState(new State.Denied(CHAIR, "nobody answered"));
-  }
-
-  @Test
-  void an_order_is_retried() {
-    supplierFailures = 2;
-    purchases
-        .given()
-            .command(new Command.RequestPurchase(CHAIR))
-            .timePasses(Duration.ZERO)
-            .reply(new Command.Approve())
-        .when()
-            .timePasses(Duration.ofMinutes(1))
-        .then()
-            .expectState(new State.Ordered(CHAIR, "C-1"));
   }
 }
 ```

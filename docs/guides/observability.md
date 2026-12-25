@@ -24,6 +24,8 @@ traces.
 | `pawl.task` | attempt at a task | `finished`, `awaiting_reply` or `failed` |
 | `pawl.task.abandoned` | task abandoned | `failed`, `lost`, `expired` or `unreadable` |
 
+A reply that nothing was waiting for counts as `ignored`.
+
 Each is a timer and a span. An abandoned task takes no time, so only its count means anything.
 
 They are tagged with `pawl.state.machine`, the state machine's name. The last two also have

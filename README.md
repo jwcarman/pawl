@@ -24,25 +24,41 @@ You write the rules as plain functions: given a state and a command, what happen
 doing next. Pawl saves both together, then performs the tasks at least once each, through crashes,
 retries, delays and people who take days to answer.
 
-```java
-var pawl =
-    Pawl.on(
-        new PostgresStorage(dataSource, transactionManager),
-        new JacksonCodecFactory(jsonMapper));
+## Start
 
-var orders =
-    pawl.stateMachine("orders", new State.Empty())
-        .taskHandler(new OrderTasks())
-        .start();
+With Spring Boot, on Java 25 and Postgres:
 
-orders.tell("o-1", new Command.PlaceOrder(order));
+```xml
+<dependency>
+  <groupId>org.jwcarman.pawl</groupId>
+  <artifactId>pawl-spring-boot-starter</artifactId>
+  <version>0.2.0</version>
+</dependency>
 ```
 
-[OrderMachine](pawl-postgres/src/test/java/org/jwcarman/pawl/examples/OrderMachine.java) is that
-example in full.
+```java
+@Bean
+StateMachine<State, Command, Event> purchases(Pawl pawl, PurchaseTasks tasks) {
+  return pawl.stateMachine("purchases", new State.New())
+      .taskHandler(tasks)
+      .start();
+}
+```
 
-The [documentation](https://jwcarman.org/pawl/) starts with a purchase approval, built from the rules
-up. [pawl-example](pawl-example) is the same thing as an application you can run, and kill.
+```java
+purchases.tell("p-1", new Command.RequestPurchase(chair));
+```
+
+If you have no Liquibase changelog of your own, set `spring.liquibase.enabled=false` as well. Pawl's tables are
+still created.
+
+[Getting Started](https://jwcarman.org/pawl/guides/getting-started/) builds that purchase approval from the
+rules up, with and without Spring Boot. [pawl-example](pawl-example) is the same thing as an application you
+can run, and kill.
+
+- [Is Pawl a good fit?](https://jwcarman.org/pawl/guides/choosing/)
+- [Documentation](https://jwcarman.org/pawl/)
+- [API documentation](https://jwcarman.org/pawl/api/latest/)
 
 > **Pawl is young.** Until 1.0, a new minor version may change the API and the tables, and may not
 > carry existing data along. The [changelog](CHANGELOG.md) says when.
