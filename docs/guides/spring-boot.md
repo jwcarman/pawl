@@ -50,6 +50,7 @@ the application and closes it before the database.
   [Migratory](https://jwcarman.org/migratory/).
 - Your `CodecFactory` bean, to [save everything with](#how-it-is-saved).
 - Your `Clock` bean, if you have one. Otherwise it is the system clock.
+- Your `ObservationRegistry` bean, if you have one, for [metrics and traces](observability.md).
 
 | Property | Default | What it is |
 |---|---|---|
@@ -95,5 +96,5 @@ Pawl pawl(
 }
 ```
 
-A `Pawl` of your own does not read `pawl.poll-interval` or your `Clock` bean. Give it `pollEvery` and
-`clock` if you need them. [Storage](storage.md#compressing-and-encrypting) has more on what is and is not encrypted.
+A `Pawl` of your own does not use `pawl.poll-interval`, or your `Clock` and `ObservationRegistry` beans.
+Give it `pollEvery`, `clock` and `observations` if you need them. [Storage](storage.md#compressing-and-encrypting) has more on what is and is not encrypted.

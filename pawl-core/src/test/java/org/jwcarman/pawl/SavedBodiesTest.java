@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -47,6 +48,7 @@ class SavedBodiesTest {
         new SavedTask.Limits(1, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
         Instant.EPOCH,
         Instant.EPOCH,
+        Optional.empty(),
         new SavedTask.Progress(SavedTask.Status.PENDING, 0, Instant.EPOCH));
   }
 
@@ -84,7 +86,20 @@ class SavedBodiesTest {
             maxAttempts, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
         created,
         deadline,
+        Optional.empty(),
         new SavedTask.Progress(SavedTask.Status.PENDING, 0, Instant.EPOCH));
+  }
+
+  private static SavedTask traced(SavedTask task) {
+    return new SavedTask(
+        task.id(),
+        task.position(),
+        task.body(),
+        task.limits(),
+        task.createdAt(),
+        task.deadline(),
+        Optional.of("a trace"),
+        task.progress());
   }
 
   /** Each differs from the first in one thing, and not in its bytes. */
@@ -102,7 +117,8 @@ class SavedBodiesTest {
             task(1, 1, Instant.EPOCH, Instant.EPOCH),
             task(0, 2, Instant.EPOCH, Instant.EPOCH),
             task(0, 1, later, Instant.EPOCH),
-            task(0, 1, Instant.EPOCH, later)));
+            task(0, 1, Instant.EPOCH, later),
+            traced(task(0, 1, Instant.EPOCH, Instant.EPOCH))));
   }
 
   @ParameterizedTest

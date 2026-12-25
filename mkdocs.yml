@@ -119,4 +119,5 @@ nav:
       - Testing: guides/testing.md
       - Spring Boot: guides/spring-boot.md
       - Storage: guides/storage.md
+      - Metrics and Traces: guides/observability.md
       - Changing a Running State Machine: guides/changing.md

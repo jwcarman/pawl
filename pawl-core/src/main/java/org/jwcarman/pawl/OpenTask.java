@@ -31,6 +31,7 @@ import org.jwcarman.pawl.store.SavedTask.Status;
  * @param position its place among the tasks saved by the same step
  * @param policy fixed when it was saved, like everything but {@code progress}. Its total timeout
  *     has become the deadline.
+ * @param traceParent the trace that asked for it, if anybody was tracing
  */
 record OpenTask<T>(
     UUID id,
@@ -40,6 +41,7 @@ record OpenTask<T>(
     Limits policy,
     Instant createdAt,
     Instant deadline,
+    Optional<String> traceParent,
     Progress progress) {
 
   sealed interface Content<T> {
@@ -82,7 +84,13 @@ record OpenTask<T>(
   }
 
   static <T> OpenTask<T> create(
-      String instanceId, int position, T task, TaskPolicy policy, Instant now, Instant due) {
+      String instanceId,
+      int position,
+      T task,
+      TaskPolicy policy,
+      Instant now,
+      Instant due,
+      Optional<String> traceParent) {
     return new OpenTask<>(
         UUID.randomUUID(),
         instanceId,
@@ -91,6 +99,7 @@ record OpenTask<T>(
         new Limits(policy.maxAttempts(), policy.attemptTimeout(), policy.backoff()),
         now,
         due.plus(policy.totalTimeout()),
+        traceParent,
         new Progress(Status.PENDING, 0, due));
   }
 
@@ -119,6 +128,7 @@ record OpenTask<T>(
         policy,
         createdAt,
         deadline,
+        traceParent,
         new Progress(next, attempts, at));
   }
 

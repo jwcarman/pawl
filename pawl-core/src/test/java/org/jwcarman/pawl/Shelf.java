@@ -159,6 +159,7 @@ final class Shelf implements Storage {
           task.limits(),
           task.createdAt(),
           task.deadline(),
+          task.traceParent(),
           progress);
     }
 

@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.jwcarman.pawl.Backoff;
 
@@ -27,6 +28,8 @@ import org.jwcarman.pawl.Backoff;
  *
  * @param id different for every task, in any instance
  * @param position its place among the tasks created by the same step
+ * @param traceParent the trace that asked for it, as the {@code traceparent} of W3C Trace Context.
+ *     Empty if nobody was tracing.
  */
 public record SavedTask(
     UUID id,
@@ -35,6 +38,7 @@ public record SavedTask(
     Limits limits,
     Instant createdAt,
     Instant deadline,
+    Optional<String> traceParent,
     Progress progress) {
 
   @Override
@@ -48,6 +52,7 @@ public record SavedTask(
                 var itsLimits,
                 var itsCreatedAt,
                 var itsDeadline,
+                var itsTraceParent,
                 var itsProgress)
         && id.equals(itsId)
         && position == itsPosition
@@ -55,12 +60,14 @@ public record SavedTask(
         && limits.equals(itsLimits)
         && createdAt.equals(itsCreatedAt)
         && deadline.equals(itsDeadline)
+        && traceParent.equals(itsTraceParent)
         && progress.equals(itsProgress);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, position, Arrays.hashCode(body), limits, createdAt, deadline, progress);
+    return Objects.hash(
+        id, position, Arrays.hashCode(body), limits, createdAt, deadline, traceParent, progress);
   }
 
   /** Says how long the body is and not what is in it, which may be private. */
@@ -85,6 +92,9 @@ public record SavedTask(
         + ", "
         + "deadline="
         + deadline
+        + ", "
+        + "traceParent="
+        + traceParent
         + ", "
         + "progress="
         + progress

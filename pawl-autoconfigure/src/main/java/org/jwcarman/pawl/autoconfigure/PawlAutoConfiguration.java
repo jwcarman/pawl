@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.autoconfigure;
 
+import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import javax.sql.DataSource;
 import org.jwcarman.codec.CodecFactory;
@@ -50,6 +51,7 @@ public class PawlAutoConfiguration {
   /**
    * @param codecs required, because a guess would decide how everything is saved
    * @param clock the application's own, if it has one
+   * @param observations where the application collects its metrics and traces, if it does
    */
   @Bean
   @ConditionalOnBean(Storage.class)
@@ -58,10 +60,12 @@ public class PawlAutoConfiguration {
       Storage storage,
       PawlProperties properties,
       CodecFactory codecs,
-      ObjectProvider<Clock> clock) {
+      ObjectProvider<Clock> clock,
+      ObjectProvider<ObservationRegistry> observations) {
     return Pawl.on(storage, codecs)
         .pollEvery(properties.pollInterval())
-        .clock(clock.getIfUnique(Clock::systemUTC));
+        .clock(clock.getIfUnique(Clock::systemUTC))
+        .observations(observations.getIfUnique(() -> ObservationRegistry.NOOP));
   }
 
   @Configuration(proxyBeanMethods = false)

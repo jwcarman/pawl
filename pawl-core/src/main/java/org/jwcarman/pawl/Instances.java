@@ -144,6 +144,7 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
         task.limits(),
         task.createdAt(),
         task.deadline(),
+        task.traceParent(),
         task.progress());
   }
 
@@ -199,6 +200,7 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
         task.policy(),
         task.createdAt(),
         task.deadline(),
+        task.traceParent(),
         task.progress());
   }
 }

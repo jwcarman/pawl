@@ -38,6 +38,8 @@ The API and the tables will change without notice; check the
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
   application with no Liquibase changelog of its own must set `spring.liquibase.enabled=false`.
+- Metrics and traces go to a Micrometer `ObservationRegistry`: the application's bean with the Spring starter,
+  otherwise `Pawl.on(…).observations(registry)`. Do not wrap `tell` or `perform` in spans of your own.
 - Test with `PawlFixture` from `pawl-test`, not with sleeps or mocks. For the rules:
   `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().events(…).tasks(…).state(s)`.
   For the task handler too: `PawlFixture.with(codecs).running(pawl -> …start())`, where tasks are performed only by
@@ -60,6 +62,7 @@ The API and the tables will change without notice; check the
 ## Operating
 
 - [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, snapshots, compression and encryption, formats other than JSON, other stores
+- [Metrics and Traces](https://jwcarman.org/pawl/guides/observability/index.md): what is reported, its tags, and traces that carry on after a restart
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
 
 ## Example

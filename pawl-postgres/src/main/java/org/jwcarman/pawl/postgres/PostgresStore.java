@@ -156,8 +156,8 @@ record PostgresStore(
     return jdbc.sql(
             """
             SELECT id, position, body, max_attempts, attempt_timeout_ms, backoff_ms,
-              backoff_multiplier, max_backoff_ms, created_at, deadline, status, attempts_made,
-              actionable_at
+              backoff_multiplier, max_backoff_ms, created_at, deadline, trace_parent, status,
+              attempts_made, actionable_at
             FROM pawl_task WHERE state_machine = ? AND instance_id = ?
             ORDER BY created_at, position, id
             """)
@@ -180,6 +180,7 @@ record PostgresStore(
                 millis(row, "max_backoff_ms"))),
         instant(row, "created_at"),
         instant(row, "deadline"),
+        Optional.ofNullable(row.getString("trace_parent")),
         new SavedTask.Progress(
             SavedTask.Status.valueOf(row.getString("status")),
             row.getInt("attempts_made"),
@@ -247,8 +248,8 @@ record PostgresStore(
             INSERT INTO pawl_task
               (id, state_machine, instance_id, position, body, max_attempts,
                attempt_timeout_ms, backoff_ms, backoff_multiplier, max_backoff_ms, created_at,
-               deadline, status, attempts_made, actionable_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+               deadline, trace_parent, status, attempts_made, actionable_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """)
         .params(
             task.id(),
@@ -263,6 +264,7 @@ record PostgresStore(
             limits.backoff().max().toMillis(),
             utc(task.createdAt()),
             utc(task.deadline()),
+            task.traceParent().orElse(null),
             progress.status().name(),
             progress.attemptsMade(),
             utc(progress.actionableAt()))

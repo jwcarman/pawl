@@ -179,7 +179,7 @@ class PawlFixtureTest {
               .when()
               .timePasses(Duration.ofDays(2))
               .then();
-      assertThatNoException().isThrownBy(() -> then.ignored());
+      assertThatNoException().isThrownBy(then::ignored);
     }
 
     @Test

@@ -15,11 +15,9 @@
  */
 package org.jwcarman.pawl;
 
-import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.random.RandomGenerator;
 import org.jwcarman.pawl.store.Store;
 
 /** The last few things to settle about a state machine before it starts. */
@@ -31,8 +29,7 @@ public final class StateMachineBuilder<S, C, E, T> {
   private final Decider<S, C, E, T> decider;
   private final Store store;
   private final Instances.Codecs<S, E, T> codecs;
-  private final Clock clock;
-  private final RandomGenerator random;
+  private final Surroundings surroundings;
   private final Optional<Duration> pollInterval;
   private TaskHandler<T, C> handler;
   private Snapshots<S> snapshots = Snapshots.everyStep();
@@ -46,15 +43,13 @@ public final class StateMachineBuilder<S, C, E, T> {
       Decider<S, C, E, T> decider,
       Store store,
       Instances.Codecs<S, E, T> codecs,
-      Clock clock,
-      RandomGenerator random,
+      Surroundings surroundings,
       Optional<Duration> pollInterval) {
     this.name = name;
     this.decider = Objects.requireNonNull(decider, "decider must not be null");
     this.store = store;
     this.codecs = codecs;
-    this.clock = clock;
-    this.random = random;
+    this.surroundings = surroundings;
     this.pollInterval = pollInterval;
   }
 
@@ -94,6 +89,6 @@ public final class StateMachineBuilder<S, C, E, T> {
       throw new IllegalStateException("say what performs the tasks of " + name);
     }
     var instances = new Instances<>(name, store, codecs, snapshots.revision());
-    return new Engine<>(name, decider, handler, instances, snapshots, clock, random);
+    return new Engine<>(name, decider, handler, instances, snapshots, surroundings);
   }
 }

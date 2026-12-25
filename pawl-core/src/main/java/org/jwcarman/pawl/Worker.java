@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl;
 
+import io.micrometer.observation.Observation;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -190,14 +191,19 @@ final class Worker implements AutoCloseable {
   }
 
   private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
-    Runnable saving;
+    engine.observe(open, attempt -> Trouble.contain(whatCameOf(engine, open, attempt)));
+  }
+
+  /** Makes the attempt. What it came to is saved when the result is run. */
+  private static <T> Runnable whatCameOf(
+      Engine<?, ?, ?, T> engine, OpenTask<T> open, Observation attempt) {
     try {
-      saving = Trouble.contain(() -> engine.attempt(open));
+      return Trouble.contain(() -> engine.attempt(open, attempt));
     } catch (Trouble.Broken e) {
       // No more of an answer than an exception is.
-      saving = () -> engine.failed(open, e);
+      Observations.failed(attempt, e);
+      return () -> engine.failed(open, e);
     }
-    Trouble.contain(saving);
   }
 
   /** Starts nothing more, and waits for what is running to finish. */

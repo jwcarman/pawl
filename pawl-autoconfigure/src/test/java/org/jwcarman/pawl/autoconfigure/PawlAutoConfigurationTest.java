@@ -18,6 +18,7 @@ package org.jwcarman.pawl.autoconfigure;
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -241,6 +242,27 @@ class PawlAutoConfigurationTest {
           assertThat(storage.open("diaries").events("a", 0))
               .extracting(event -> new String(event.body(), UTF_8))
               .containsExactly("\"olleh\"");
+        });
+  }
+
+  @Test
+  void an_observation_registry_of_its_own_is_told_what_happens() {
+    List<String> observed = new ArrayList<>();
+    ObservationRegistry registry = ObservationRegistry.create();
+    registry.observationConfig().observationHandler(context -> observed.add(context.getName()));
+    application
+        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(ObservationRegistry.class, () -> registry)
+        .run(context -> {
+          var diaries =
+              context
+                  .getBean(Pawl.class)
+                  .testable()
+                  .stateMachine("diaries", new Diary())
+                  .taskHandler(new Nothing())
+                  .start();
+          diaries.tell("a", "hello");
+          assertThat(observed).containsExactly("pawl.tell");
         });
   }
 

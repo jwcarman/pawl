@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl;
 
+import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
@@ -41,22 +42,19 @@ public final class Pawl {
 
   private final Storage storage;
   private final CodecFactory codecs;
-  private final Clock clock;
-  private final RandomGenerator random;
+  private final Surroundings surroundings;
   private final Duration pollInterval;
   private final boolean testable;
 
   private Pawl(
       Storage storage,
       CodecFactory codecs,
-      Clock clock,
-      RandomGenerator random,
+      Surroundings surroundings,
       Duration pollInterval,
       boolean testable) {
     this.storage = Objects.requireNonNull(storage, "storage must not be null");
     this.codecs = Objects.requireNonNull(codecs, "codecs must not be null");
-    this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    this.random = Objects.requireNonNull(random, "random must not be null");
+    this.surroundings = surroundings;
     this.pollInterval = pollInterval;
     this.testable = testable;
   }
@@ -78,20 +76,41 @@ public final class Pawl {
     return new Pawl(
         storage,
         codecs,
-        Clock.systemUTC(),
-        () -> ThreadLocalRandom.current().nextLong(),
+        new Surroundings(
+            Clock.systemUTC(),
+            () -> ThreadLocalRandom.current().nextLong(),
+            ObservationRegistry.NOOP),
         USUAL_POLL_INTERVAL,
         false);
   }
 
   /** What time it is. The clocks of servers sharing a database should agree. */
   public Pawl clock(Clock time) {
-    return new Pawl(storage, codecs, time, random, pollInterval, testable);
+    Objects.requireNonNull(time, "time must not be null");
+    return in(new Surroundings(time, surroundings.random(), surroundings.observations()));
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
   public Pawl random(RandomGenerator source) {
-    return new Pawl(storage, codecs, clock, source, pollInterval, testable);
+    Objects.requireNonNull(source, "source must not be null");
+    return in(new Surroundings(surroundings.clock(), source, surroundings.observations()));
+  }
+
+  /**
+   * Where to report every command, reply, attempt at a task and abandoned task, for metrics and
+   * traces. Nowhere, unless told otherwise.
+   *
+   * <p>If the registry traces, each task is saved with the trace that asked for it, and is
+   * performed as part of that trace whenever and wherever that is. This needs W3C Trace Context,
+   * which is what Micrometer Tracing uses unless set up otherwise.
+   */
+  public Pawl observations(ObservationRegistry registry) {
+    Objects.requireNonNull(registry, "registry must not be null");
+    return in(new Surroundings(surroundings.clock(), surroundings.random(), registry));
+  }
+
+  private Pawl in(Surroundings changed) {
+    return new Pawl(storage, codecs, changed, pollInterval, testable);
   }
 
   /**
@@ -102,7 +121,7 @@ public final class Pawl {
     if (interval.toMillis() < 1) {
       throw new IllegalArgumentException("the interval must be at least a millisecond");
     }
-    return new Pawl(storage, codecs, clock, random, interval, testable);
+    return new Pawl(storage, codecs, surroundings, interval, testable);
   }
 
   /**
@@ -111,7 +130,7 @@ public final class Pawl {
    * saves cannot be read back.
    */
   public Pawl testable() {
-    return new Pawl(storage, codecs, clock, random, pollInterval, true);
+    return new Pawl(storage, codecs, surroundings, pollInterval, true);
   }
 
   /**
@@ -146,8 +165,7 @@ public final class Pawl {
         decider,
         storage.open(name),
         saving,
-        clock,
-        random,
+        surroundings,
         Optional.of(pollInterval).filter(_ -> !testable));
   }
 

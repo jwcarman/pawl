@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl;
 
+import io.micrometer.observation.Observation;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -27,6 +28,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.random.RandomGenerator;
 import org.jwcarman.codec.Codec;
@@ -59,6 +61,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   private final Snapshots<S> snapshots;
   private final Clock clock;
   private final RandomGenerator random;
+  private final Observations observations;
   private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
 
   Engine(
@@ -67,28 +70,34 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       TaskHandler<T, C> handler,
       Instances<S, E, T> instances,
       Snapshots<S> snapshots,
-      Clock clock,
-      RandomGenerator random) {
+      Surroundings surroundings) {
     this.name = name;
     this.decider = decider;
     this.handler = handler;
     this.instances = instances;
     this.snapshots = snapshots;
-    this.clock = clock;
-    this.random = random;
+    this.clock = surroundings.clock();
+    this.random = surroundings.random();
+    this.observations = new Observations(surroundings.observations(), name);
   }
 
   @Override
   public Receipt tell(String instanceId, C command) {
     Ids.requireValid("an instance's id", instanceId);
-    return atomically(instanceId, draft -> draft.step(command));
+    return observations.tell(
+        instanceId, trace -> atomically(instanceId, draft -> draft.tracedBy(trace).step(command)));
   }
 
   @Override
   public Receipt reply(String instanceId, String taskId, C command) {
     return Ids.isValid(instanceId)
         ? parsed(taskId)
-            .map(id -> atomically(instanceId, draft -> draft.reply(id, command)))
+            .map(id ->
+                observations.reply(
+                    instanceId,
+                    id,
+                    trace ->
+                        atomically(instanceId, draft -> draft.tracedBy(trace).reply(id, command))))
             .orElse(Receipt.IGNORED)
         : Receipt.IGNORED;
   }
@@ -315,11 +324,20 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
   /** One attempt at a claimed task. */
   void perform(OpenTask<T> open) {
-    attempt(open).run();
+    observe(open, attempt -> attempt(open, attempt).run());
   }
 
-  /** Makes one attempt at a claimed task. What it came to is saved when the result is run. */
-  Runnable attempt(OpenTask<T> open) {
+  /** Observes {@code work}, which is to make an attempt and to save what it came to. */
+  void observe(OpenTask<T> open, Consumer<Observation> work) {
+    observations.attempt(open, work);
+  }
+
+  /**
+   * Makes one attempt at a claimed task. What it came to is saved when the result is run.
+   *
+   * @param observation told what it came to
+   */
+  Runnable attempt(OpenTask<T> open, Observation observation) {
     TaskOutcome<C> outcome;
     try {
       outcome =
@@ -327,8 +345,10 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
               handler.perform(open.task().orElseThrow(), contextOf(open)),
               "an attempt must come to something");
     } catch (Exception e) {
+      Observations.failed(observation, e);
       return () -> failed(open, e);
     }
+    Observations.cameTo(observation, outcome);
     return () -> atomically(open.instanceId(), draft -> draft.finished(open, outcome));
   }
 
@@ -353,11 +373,18 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     private Optional<Snapshot.Saved<S>> saved;
     private int created;
     private S current;
+    private Optional<String> trace = Optional.empty();
 
     Draft(Snapshot<S, T> before) {
       this.before = before;
       this.saved = before.saved();
       this.tasks = new LinkedHashMap<>(before.tasks());
+    }
+
+    /** Says which trace any task created from now on belongs to. */
+    Draft tracedBy(Optional<String> traceParent) {
+      trace = traceParent;
+      return this;
     }
 
     boolean changed() {
@@ -428,7 +455,8 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
               planned.task(),
               handler.policyFor(planned.task()),
               now,
-              due));
+              due,
+              trace));
     }
 
     Receipt reply(UUID taskId, C command) {
@@ -537,6 +565,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     Receipt finished(OpenTask<T> open, TaskOutcome<C> outcome) {
+      tracedBy(open.traceParent());
       return switch (outcome) {
         case TaskOutcome.Finished<C>(Optional<C> command) -> answered(open, command);
         case TaskOutcome.AwaitingReply<C>(Optional<C> command) when stillOurs(open) -> {
@@ -639,7 +668,9 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     private void abandon(OpenTask<T> open, AbandonedTask<T> abandoned) {
+      tracedBy(open.traceParent());
       tasks.remove(open.id());
+      notes.add(() -> observations.abandoned(open, abandoned));
       notes.add(() ->
           LOG.warn(
               "abandoned {} of {}/{} after {} attempts: {}",

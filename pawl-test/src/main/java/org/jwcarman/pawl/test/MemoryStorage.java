@@ -128,6 +128,7 @@ public final class MemoryStorage implements Storage {
           task.limits(),
           task.createdAt(),
           task.deadline(),
+          task.traceParent(),
           write.progressed().getOrDefault(task.id(), task.progress()));
     }
 
