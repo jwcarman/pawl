@@ -6,6 +6,10 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+The tables are as they were in 0.1.0, so existing data carries on.
+
 ### Breaking changes
 
 - `Receipt` is gone. `tell` returns a sealed `TellOutcome<S, E>`, `Accepted` or `Ignored`, and `reply` a sealed
@@ -55,5 +59,6 @@ existing data along. This file says when.
 - Java 25, and Postgres to keep state machines in.
 - Sealed types that are saved as JSON need Jackson's `@JsonTypeInfo`.
 
-[Unreleased]: https://github.com/jwcarman/pawl/compare/0.1.0...main
+[Unreleased]: https://github.com/jwcarman/pawl/compare/0.2.0...main
+[0.2.0]: https://github.com/jwcarman/pawl/releases/tag/0.2.0
 [0.1.0]: https://github.com/jwcarman/pawl/releases/tag/0.1.0

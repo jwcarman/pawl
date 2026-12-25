@@ -54,11 +54,6 @@ A task must be explained by an event, so a decision with tasks and no event is r
 
 ## What the caller gets back
 
-!!! note "From 0.2.0"
-
-    In 0.1.0 `tell` returns an enum, `Receipt.ACCEPTED` or `Receipt.IGNORED`. Call `state` to see where the
-    instance is.
-
 `tell` returns a `TellOutcome`:
 
 ```java

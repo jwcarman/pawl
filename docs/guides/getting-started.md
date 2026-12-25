@@ -15,7 +15,7 @@ Pawl needs Java 25.
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-postgres</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
 </dependency>
 <dependency>
   <groupId>org.jwcarman.codec</groupId>
@@ -25,7 +25,7 @@ Pawl needs Java 25.
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-test</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <scope>test</scope>
 </dependency>
 ```

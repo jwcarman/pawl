@@ -43,10 +43,6 @@ longer matters. The state in `Ignored` says which, if the person who answered sh
 `reply` is safe to call with whatever comes in. Pawl does not keep tasks that are over, so it cannot say
 which kind of `NotWaiting` it was.
 
-!!! note "From 0.2.0"
-
-    In 0.1.0 `reply` returns an enum: `Receipt.ACCEPTED`, or `Receipt.IGNORED` for the other two.
-
 ## Check who is answering
 
 !!! danger "The task id is not a secret"

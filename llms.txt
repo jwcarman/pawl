@@ -4,7 +4,7 @@
 
 Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
 a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. The
-current version is `0.1.0`. Until 1.0, a new minor version may change the API and the tables; check the
+current version is `0.2.0`. Until 1.0, a new minor version may change the API and the tables; check the
 [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
 
 - `decide` and `apply` are pure: no I/O, no clock (use the `now` passed to `decide`), no randomness.
@@ -36,7 +36,7 @@ current version is `0.1.0`. Until 1.0, a new minor version may change the API an
 - `tell` returns a sealed `TellOutcome<S, E>`: `Accepted(state, events)` or `Ignored(state)`. Use its `state()`
   rather than calling `state(instanceId)` afterwards. `reply` returns a sealed `ReplyOutcome<S, E>`:
   `Accepted(state, events)`, `Ignored(state)` if the rules had no use for the reply and the task still waits, or
-  `NotWaiting()` if no such task is waiting. (0.1.0 has one enum for both, `Receipt.ACCEPTED` or `IGNORED`.)
+  `NotWaiting()` if no such task is waiting.
 - `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
