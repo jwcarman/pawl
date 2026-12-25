@@ -14,10 +14,10 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 2311374907, hierarchicalHash: 89c4c83b}
-- {name: org.jwcarman.pawl.Engine$Claim, hash: 2946368403, hierarchicalHash: 13962cbce}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 1097784181, hierarchicalHash: cb33a3b0}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 3250680378, hierarchicalHash: 14b863a75}
+- {name: org.jwcarman.pawl.Engine, hash: 306568527, hierarchicalHash: 1245dd4f}
+- {name: org.jwcarman.pawl.Engine$Claim, hash: 2946368403, hierarchicalHash: c1e3e0e2}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 1097784181, hierarchicalHash: 53b4b8c4}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 3250680378, hierarchicalHash: d4074f89}
 - {name: org.jwcarman.pawl.Ids, hash: 3847440819, hierarchicalHash: e55349b3}
 - {name: org.jwcarman.pawl.Instances, hash: 1066472930, hierarchicalHash: 3f9115e2}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 2470984218, hierarchicalHash: d2d94ffc}
@@ -45,11 +45,11 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$Failed, hash: 1037109770, hierarchicalHash: 10efb9f03}
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 2602306630, hierarchicalHash: 9b1c0c46}
-- {name: org.jwcarman.pawl.TestableStateMachine, hash: 1109580072, hierarchicalHash: 4222d928}
+- {name: org.jwcarman.pawl.TestableStateMachine, hash: 4273266557, hierarchicalHash: feb4df7d}
 - {name: org.jwcarman.pawl.Trouble, hash: 2644848906, hierarchicalHash: 9da5310a}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3228138005, hierarchicalHash: 15e0eab1f}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 483644860, hierarchicalHash: ba7906c6}
-- {name: org.jwcarman.pawl.Worker, hash: 4076849170, hierarchicalHash: f2ffc812}
+- {name: org.jwcarman.pawl.Worker, hash: 2864302107, hierarchicalHash: aab9c81b}
 - {name: org.jwcarman.pawl.store.Change, hash: 2620255129, hierarchicalHash: 9c2deb99}
 - {name: org.jwcarman.pawl.store.Change$Write, hash: 3037819243, hierarchicalHash: 1513f5d04}
 - {name: org.jwcarman.pawl.store.SavedEvent, hash: 84793499, hierarchicalHash: 50dd89b}
@@ -69,29 +69,29 @@ classPath:
   hierarchicalHash: b84ef986}
 - {name: org.jwcarman.pawl.test.MemoryStorageTest, hash: 3976693296, hierarchicalHash: 182d6befd}
 - {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
-- {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 820292174, hierarchicalHash: 54a76641}
-- {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 4093303509, hierarchicalHash: 117bd96c8}
+- {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 4079463625, hierarchicalHash: 116ea68bc}
+- {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 1425334459, hierarchicalHash: 78b79cae}
 - {name: org.jwcarman.pawl.test.PawlFixture$Then, hash: 2311293327, hierarchicalHash: ad864582}
 - {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 757966459, hierarchicalHash: 50f0626e}
 - {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3324494441, hierarchicalHash: e9ea7e5c}
 - {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 2978091845, hierarchicalHash: d544cf38}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest, hash: 697896146, hierarchicalHash: 29990cd2}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$1, hash: 3933758820, hierarchicalHash: '114117236'}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$A_whole_state_machine, hash: 2899134494,
-  hierarchicalHash: d66654f0}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$Ask, hash: 396126306, hierarchicalHash: '41357534'}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$Asking, hash: 3742840708, hierarchicalHash: 108b04456}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$Fails_when, hash: 337208436, hierarchicalHash: 3db27146}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$Remark, hash: 3080953460, hierarchicalHash: e13cab46}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$Remarks, hash: 3954772466, hierarchicalHash: 1155216c4}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$Survey, hash: 3007578043, hierarchicalHash: dcdd0c8d}
-- {name: org.jwcarman.pawl.test.PawlFixtureTest$The_rules, hash: 2798618353, hierarchicalHash: d06893c3}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest, hash: 2086603896, hierarchicalHash: 7c5f0c78}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$1, hash: 3688981833, hierarchicalHash: 1584071c1}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$A_whole_state_machine, hash: 3267429041,
+  hierarchicalHash: 13f200f29}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$Ask, hash: 471558247, hierarchicalHash: 987a74df}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$Asking, hash: 3892524939, hierarchicalHash: '164624403'}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$Fails_when, hash: 3781323158, hierarchicalHash: 15dc1760e}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$Remark, hash: 2088279614, hierarchicalHash: f8d7aab6}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$Remarks, hash: 1734674849, hierarchicalHash: e3c41619}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$Survey, hash: 3595960267, hierarchicalHash: 152b50c43}
+- {name: org.jwcarman.pawl.test.PawlFixtureTest$The_rules, hash: 2693123239, hierarchicalHash: 11ce4d91f}
 - {name: org.jwcarman.pawl.test.StoreContract, hash: 2513385677, hierarchicalHash: 95cf38cd}
-- {name: org.jwcarman.pawl.test.VirtualTime, hash: 3607296016, hierarchicalHash: d702f810}
-- {name: org.jwcarman.pawl.test.VirtualTimeTest, hash: 866482582, hierarchicalHash: 33a57996}
-- {name: org.jwcarman.pawl.test.VirtualTimeTest$Alarm, hash: 4186916974, hierarchicalHash: 12d34c204}
-- {name: org.jwcarman.pawl.test.VirtualTimeTest$Bell, hash: 3685493450, hierarchicalHash: 10f51a460}
-- {name: org.jwcarman.pawl.test.VirtualTimeTest$Ring, hash: 2759478940, hierarchicalHash: d81fc832}
+- {name: org.jwcarman.pawl.test.VirtualTime, hash: 3134191546, hierarchicalHash: bacff7ba}
+- {name: org.jwcarman.pawl.test.VirtualTimeTest, hash: 1909684587, hierarchicalHash: 71d3796b}
+- {name: org.jwcarman.pawl.test.VirtualTimeTest$Alarm, hash: 4186916974, hierarchicalHash: 16b62c1d9}
+- {name: org.jwcarman.pawl.test.VirtualTimeTest$Bell, hash: 3685493450, hierarchicalHash: 14d7fa435}
+- {name: org.jwcarman.pawl.test.VirtualTimeTest$Ring, hash: 2759478940, hierarchicalHash: 1164dc807}
 files:
 - name: MemoryStorage.java
   classes:

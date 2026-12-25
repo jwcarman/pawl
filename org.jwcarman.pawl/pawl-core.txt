@@ -5,18 +5,18 @@ classPath:
 - {name: org.jwcarman.pawl.AbandonedTask$Known, hash: 3869810515, hierarchicalHash: 12e3a3c6d}
 - {name: org.jwcarman.pawl.AbandonedTask$Lost, hash: 4289703372, hierarchicalHash: 147414ae6}
 - {name: org.jwcarman.pawl.AbandonedTask$Unreadable, hash: 3855562566, hierarchicalHash: 12d60d460}
-- {name: org.jwcarman.pawl.AttemptTest, hash: 1134774558, hierarchicalHash: 43a3491e}
-- {name: org.jwcarman.pawl.AttemptTest$Cancelled_while_running, hash: 2627683026, hierarchicalHash: e0428bf0}
-- {name: org.jwcarman.pawl.AttemptTest$Diary, hash: 242597079, hierarchicalHash: 521905f5}
-- {name: org.jwcarman.pawl.AttemptTest$Errand, hash: 2359318794, hierarchicalHash: d043a228}
-- {name: org.jwcarman.pawl.AttemptTest$Errands, hash: 3866352318, hierarchicalHash: 12a1723dc}
-- {name: org.jwcarman.pawl.AttemptTest$Listening, hash: 1042262649, hierarchicalHash: 81c2f397}
-- {name: org.jwcarman.pawl.AttemptTest$Work, hash: 765040642, hierarchicalHash: 713ce120}
+- {name: org.jwcarman.pawl.AttemptTest, hash: 2740395397, hierarchicalHash: a3571d85}
+- {name: org.jwcarman.pawl.AttemptTest$Cancelled_while_running, hash: 3852874826, hierarchicalHash: 188fd51cf}
+- {name: org.jwcarman.pawl.AttemptTest$Diary, hash: 242597079, hierarchicalHash: b1ccda5c}
+- {name: org.jwcarman.pawl.AttemptTest$Errand, hash: 2359318794, hierarchicalHash: 12ff7768f}
+- {name: org.jwcarman.pawl.AttemptTest$Errands, hash: 3866352318, hierarchicalHash: 189caf843}
+- {name: org.jwcarman.pawl.AttemptTest$Listening, hash: 1042262649, hierarchicalHash: e176c7fe}
+- {name: org.jwcarman.pawl.AttemptTest$Work, hash: 765040642, hierarchicalHash: d0f0b587}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
 - {name: org.jwcarman.pawl.BackoffTest, hash: 910272489, hierarchicalHash: 3641a7e9}
-- {name: org.jwcarman.pawl.BrokenCodeTest, hash: 457654854, hierarchicalHash: 1b474246}
-- {name: org.jwcarman.pawl.BrokenCodeTest$Breaking, hash: 942932085, hierarchicalHash: 537b42bb}
-- {name: org.jwcarman.pawl.BrokenCodeTest$Failure, hash: 2979021946, hierarchicalHash: ccd786c0}
+- {name: org.jwcarman.pawl.BrokenCodeTest, hash: 4016980388, hierarchicalHash: ef6e41a4}
+- {name: org.jwcarman.pawl.BrokenCodeTest$Breaking, hash: 942932085, hierarchicalHash: 127a24219}
+- {name: org.jwcarman.pawl.BrokenCodeTest$Failure, hash: 2979021946, hierarchicalHash: 1a0fe861e}
 - {name: org.jwcarman.pawl.BrokenCodeTest$Failure$1, hash: 2037948307, hierarchicalHash: 1dc992887}
 - {name: org.jwcarman.pawl.BrokenCodeTest$Failure$2, hash: 2663096321, hierarchicalHash: 201dc28f5}
 - {name: org.jwcarman.pawl.CheckedCodec, hash: 1493117971, hierarchicalHash: 58ff2c13}
@@ -66,10 +66,10 @@ classPath:
 - {name: org.jwcarman.pawl.DeclaredTypesTest$Queueing, hash: 3055940309, hierarchicalHash: 111a2260a}
 - {name: org.jwcarman.pawl.DeclaredTypesTest$Telling, hash: 93243995, hierarchicalHash: 610afd90}
 - {name: org.jwcarman.pawl.DeclaredTypesTest$Vague, hash: 3143252456, hierarchicalHash: 116d66d1d}
-- {name: org.jwcarman.pawl.Engine, hash: 2311374907, hierarchicalHash: 89c4c83b}
-- {name: org.jwcarman.pawl.Engine$Claim, hash: 2946368403, hierarchicalHash: 13962cbce}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 1097784181, hierarchicalHash: cb33a3b0}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 3250680378, hierarchicalHash: 14b863a75}
+- {name: org.jwcarman.pawl.Engine, hash: 306568527, hierarchicalHash: 1245dd4f}
+- {name: org.jwcarman.pawl.Engine$Claim, hash: 2946368403, hierarchicalHash: c1e3e0e2}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 1097784181, hierarchicalHash: 53b4b8c4}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 3250680378, hierarchicalHash: d4074f89}
 - {name: org.jwcarman.pawl.Ids, hash: 3847440819, hierarchicalHash: e55349b3}
 - {name: org.jwcarman.pawl.IdsTest, hash: 71152764, hierarchicalHash: 43db47c}
 - {name: org.jwcarman.pawl.Instances, hash: 1066472930, hierarchicalHash: 3f9115e2}
@@ -83,23 +83,23 @@ classPath:
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 15aa1e58b}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 3488803719, hierarchicalHash: 1b43c7855}
 - {name: org.jwcarman.pawl.OpenTask$Content$Unreadable, hash: 3112792409, hierarchicalHash: 19dd2fe27}
-- {name: org.jwcarman.pawl.OwnCodecsTest, hash: 4138747627, hierarchicalHash: f6b046eb}
-- {name: org.jwcarman.pawl.OwnCodecsTest$Chore, hash: 3052164535, hierarchicalHash: 1ac9c9ca2}
+- {name: org.jwcarman.pawl.OwnCodecsTest, hash: 2402101603, hierarchicalHash: 8f2d2963}
+- {name: org.jwcarman.pawl.OwnCodecsTest$Chore, hash: 3052164535, hierarchicalHash: 145197f1a}
 - {name: org.jwcarman.pawl.OwnCodecsTest$Chore$CloseIt, hash: 2264948481, hierarchicalHash: 13cecb4b8}
-- {name: org.jwcarman.pawl.OwnCodecsTest$Door, hash: 1843553305, hierarchicalHash: 16492ab04}
+- {name: org.jwcarman.pawl.OwnCodecsTest$Door, hash: 1843553305, hierarchicalHash: fd0f8d7c}
 - {name: org.jwcarman.pawl.OwnCodecsTest$Door$Open, hash: 810840416, hierarchicalHash: 9e36d579}
 - {name: org.jwcarman.pawl.OwnCodecsTest$Door$Shut, hash: 1744655827, hierarchicalHash: d5dfb9ec}
-- {name: org.jwcarman.pawl.OwnCodecsTest$Doors, hash: 2299124804, hierarchicalHash: 17fba232f}
-- {name: org.jwcarman.pawl.OwnCodecsTest$Moved, hash: 3308939455, hierarchicalHash: 1bbeaafaa}
+- {name: org.jwcarman.pawl.OwnCodecsTest$Doors, hash: 2299124804, hierarchicalHash: 1183705a7}
+- {name: org.jwcarman.pawl.OwnCodecsTest$Moved, hash: 3308939455, hierarchicalHash: '154679222'}
 - {name: org.jwcarman.pawl.OwnCodecsTest$Moved$Closed, hash: 1712872731, hierarchicalHash: 12b52c5da}
 - {name: org.jwcarman.pawl.OwnCodecsTest$Moved$Opened, hash: 4209867022, hierarchicalHash: 1c027e1cd}
-- {name: org.jwcarman.pawl.OwnCodecsTest$Porter, hash: 524843782, hierarchicalHash: 115f8c1f1}
+- {name: org.jwcarman.pawl.OwnCodecsTest$Porter, hash: 524843782, hierarchicalHash: ae75a469}
 - {name: org.jwcarman.pawl.Pawl, hash: 1095717143, hierarchicalHash: 414f5117}
 - {name: org.jwcarman.pawl.PrivateDataTest, hash: 711041629, hierarchicalHash: 2a61a25d}
 - {name: org.jwcarman.pawl.PrivateDataTest$1, hash: 2236629503, hierarchicalHash: afb1e45c}
 - {name: org.jwcarman.pawl.Receipt, hash: 395696259, hierarchicalHash: 1795d883}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
-- {name: org.jwcarman.pawl.ReplyTest, hash: 1127066473, hierarchicalHash: 432dab69}
+- {name: org.jwcarman.pawl.ReplyTest, hash: 3568862981, hierarchicalHash: d4b88705}
 - {name: org.jwcarman.pawl.RunningStateMachine, hash: 2750487078, hierarchicalHash: a3f11a26}
 - {name: org.jwcarman.pawl.RunningStateMachineTest, hash: 4148472006, hierarchicalHash: f744a8c6}
 - {name: org.jwcarman.pawl.SavedBodiesTest, hash: 446035016, hierarchicalHash: 1a95f448}
@@ -108,7 +108,7 @@ classPath:
 - {name: org.jwcarman.pawl.SavedStateTest$Doubling, hash: 2758949553, hierarchicalHash: 196152a5f}
 - {name: org.jwcarman.pawl.SavedTaskTest, hash: 1112232327, hierarchicalHash: 424b5187}
 - {name: org.jwcarman.pawl.SavedTaskTest$Settling, hash: 1441553590, hierarchicalHash: 9837ae3d}
-- {name: org.jwcarman.pawl.SavedTaskTest$That_cannot_be_read, hash: 4147461253, hierarchicalHash: 139808e0c}
+- {name: org.jwcarman.pawl.SavedTaskTest$That_cannot_be_read, hash: 3411419923, hierarchicalHash: 10da1749a}
 - {name: org.jwcarman.pawl.SavedTaskTest$With_two_attempts_running, hash: 3182897677,
   hierarchicalHash: 100027b94}
 - {name: org.jwcarman.pawl.Shelf, hash: 3709268105, hierarchicalHash: dd16f089}
@@ -131,37 +131,37 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1515110952, hierarchicalHash: 12b795721}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 2602306630, hierarchicalHash: 9b1c0c46}
 - {name: org.jwcarman.pawl.TaskPolicyTest, hash: 1892493101, hierarchicalHash: 70cd272d}
-- {name: org.jwcarman.pawl.TestableStateMachine, hash: 1109580072, hierarchicalHash: 4222d928}
-- {name: org.jwcarman.pawl.TransformTest, hash: 3565316174, hierarchicalHash: d482684e}
-- {name: org.jwcarman.pawl.TransformTest$A_transform_that_is_out_of_order, hash: 105470862,
-  hierarchicalHash: dacbc3dc}
-- {name: org.jwcarman.pawl.TransformTest$A_transform_that_is_out_of_order$1, hash: 828026346,
-  hierarchicalHash: 37a40978}
-- {name: org.jwcarman.pawl.TransformTest$Reading, hash: 354140108, hierarchicalHash: e99e281a}
-- {name: org.jwcarman.pawl.TransformTest$Saving, hash: 3649618236, hierarchicalHash: 1ae0b298a}
+- {name: org.jwcarman.pawl.TestableStateMachine, hash: 4273266557, hierarchicalHash: feb4df7d}
+- {name: org.jwcarman.pawl.TransformTest, hash: 1120030765, hierarchicalHash: 42c2502d}
+- {name: org.jwcarman.pawl.TransformTest$A_transform_that_is_out_of_order, hash: 1974816865,
+  hierarchicalHash: b877a08e}
+- {name: org.jwcarman.pawl.TransformTest$A_transform_that_is_out_of_order$1, hash: 664841698,
+  hierarchicalHash: 9d55fe43}
+- {name: org.jwcarman.pawl.TransformTest$Reading, hash: 2535302105, hierarchicalHash: d9dff406}
+- {name: org.jwcarman.pawl.TransformTest$Saving, hash: 1668595994, hierarchicalHash: a6371147}
 - {name: org.jwcarman.pawl.Trouble, hash: 2644848906, hierarchicalHash: 9da5310a}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3228138005, hierarchicalHash: 15e0eab1f}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 483644860, hierarchicalHash: ba7906c6}
 - {name: org.jwcarman.pawl.TroubleTest, hash: 3455908191, hierarchicalHash: cdfcf95f}
-- {name: org.jwcarman.pawl.VerifyTest, hash: 2091439721, hierarchicalHash: 7ca8d669}
-- {name: org.jwcarman.pawl.VerifyTest$1, hash: 4052903762, hierarchicalHash: 2287cdef0}
-- {name: org.jwcarman.pawl.VerifyTest$2, hash: 3449248654, hierarchicalHash: 20481d32c}
-- {name: org.jwcarman.pawl.VerifyTest$3, hash: 3303228222, hierarchicalHash: 1fbcdbadc}
-- {name: org.jwcarman.pawl.VerifyTest$4, hash: 3990196827, hierarchicalHash: 224c009f9}
-- {name: org.jwcarman.pawl.VerifyTest$5, hash: 2197784275, hierarchicalHash: 1b9e9fe71}
-- {name: org.jwcarman.pawl.VerifyTest$Adder, hash: 3124863285, hierarchicalHash: 136ea779e}
-- {name: org.jwcarman.pawl.VerifyTest$Chores, hash: 929289819, hierarchicalHash: b40cacc4}
-- {name: org.jwcarman.pawl.VerifyTest$Counted, hash: 2430108240, hierarchicalHash: 10d8158b9}
-- {name: org.jwcarman.pawl.VerifyTest$Forgotten, hash: 2218284294, hierarchicalHash: 100e12b6f}
-- {name: org.jwcarman.pawl.VerifyTest$Forgotten$Added, hash: 2297720231, hierarchicalHash: 10d2cc2ad}
-- {name: org.jwcarman.pawl.VerifyTest$Mood, hash: 3277606376, hierarchicalHash: '140052451'}
-- {name: org.jwcarman.pawl.VerifyTest$Mood$Good, hash: 2477346638, hierarchicalHash: 157059d36}
-- {name: org.jwcarman.pawl.VerifyTest$Nothing, hash: 2943606226, hierarchicalHash: 12c1cb43b}
-- {name: org.jwcarman.pawl.VerifyTest$Told, hash: 2833820261, hierarchicalHash: 1259180ce}
-- {name: org.jwcarman.pawl.VerifyTest$Told$Added, hash: 287858530, hierarchicalHash: ba1109c7}
-- {name: org.jwcarman.pawl.VerifyTest$Total, hash: 3930981165, hierarchicalHash: 166f6d996}
-- {name: org.jwcarman.pawl.VirtualTime, hash: 4207852713, hierarchicalHash: facebca9}
-- {name: org.jwcarman.pawl.Worker, hash: 4076849170, hierarchicalHash: f2ffc812}
+- {name: org.jwcarman.pawl.VerifyTest, hash: 3518682356, hierarchicalHash: d1bad4f4}
+- {name: org.jwcarman.pawl.VerifyTest$1, hash: 4042811217, hierarchicalHash: 27cf4dd7a}
+- {name: org.jwcarman.pawl.VerifyTest$2, hash: 3439156109, hierarchicalHash: 258f9d1b6}
+- {name: org.jwcarman.pawl.VerifyTest$3, hash: 3293659965, hierarchicalHash: 2504db966}
+- {name: org.jwcarman.pawl.VerifyTest$4, hash: 3979579994, hierarchicalHash: '279300883'}
+- {name: org.jwcarman.pawl.VerifyTest$5, hash: 2187167442, hierarchicalHash: 20e59fcfb}
+- {name: org.jwcarman.pawl.VerifyTest$Adder, hash: 3124863285, hierarchicalHash: 18bfc7629}
+- {name: org.jwcarman.pawl.VerifyTest$Chores, hash: 782554708, hierarchicalHash: 1005fab48}
+- {name: org.jwcarman.pawl.VerifyTest$Counted, hash: 2319811146, hierarchicalHash: 15c00573e}
+- {name: org.jwcarman.pawl.VerifyTest$Forgotten, hash: 2218284294, hierarchicalHash: 155f329fa}
+- {name: org.jwcarman.pawl.VerifyTest$Forgotten$Added, hash: 2219666850, hierarchicalHash: 10885c2a8}
+- {name: org.jwcarman.pawl.VerifyTest$Mood, hash: 3277606376, hierarchicalHash: 1951722dc}
+- {name: org.jwcarman.pawl.VerifyTest$Mood$Good, hash: 2425376586, hierarchicalHash: 153ec9d32}
+- {name: org.jwcarman.pawl.VerifyTest$Nothing, hash: 2943606226, hierarchicalHash: 1812eb2c6}
+- {name: org.jwcarman.pawl.VerifyTest$Told, hash: 2833820261, hierarchicalHash: 17aa37f59}
+- {name: org.jwcarman.pawl.VerifyTest$Told$Added, hash: 209805149, hierarchicalHash: b56a09c2}
+- {name: org.jwcarman.pawl.VerifyTest$Total, hash: 3776774950, hierarchicalHash: 1b2d7d81a}
+- {name: org.jwcarman.pawl.VirtualTime, hash: 1562819667, hierarchicalHash: 5d26bc53}
+- {name: org.jwcarman.pawl.Worker, hash: 2864302107, hierarchicalHash: aab9c81b}
 - {name: org.jwcarman.pawl.WorkerTest, hash: 1066184036, hierarchicalHash: 3f8cad64}
 - {name: org.jwcarman.pawl.WorkerTest$Holding, hash: 2672041441, hierarchicalHash: ded0cb45}
 - {name: org.jwcarman.pawl.store.Change, hash: 2620255129, hierarchicalHash: 9c2deb99}
@@ -1008,14 +1008,14 @@ files:
       status: NO_COVERAGE
       coveringTestClasses: []
     - line: 148
-      method: record
+      method: recordEvents
       methodDesc: (Ljava/lang/String;Ljava/util/List;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [5]
       status: NO_COVERAGE
       coveringTestClasses: []
     - line: 149
-      method: lambda$record$0
+      method: lambda$recordEvents$0
       methodDesc: (Ljava/util/List;Lorg/jwcarman/pawl/Engine$Draft;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [8]
@@ -1368,7 +1368,9 @@ files:
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Ljava/time/Duration;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [9]
-      status: TIMED_OUT
+      status: KILLED
+      killingTest: org.jwcarman.pawl.WorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.WorkerTest]/[method:closing_waits_for_what_is_running_and_starts_nothing_else()]
+      killingTestClass: org.jwcarman.pawl.WorkerTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
     - line: 297
@@ -5409,7 +5411,7 @@ files:
   classes:
   - name: org.jwcarman.pawl.TestableStateMachine
     mutants:
-    - line: 36
+    - line: 34
       method: of
       methodDesc: (Lorg/jwcarman/pawl/StateMachine;)Lorg/jwcarman/pawl/TestableStateMachine;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -5418,7 +5420,7 @@ files:
       killingTest: org.jwcarman.pawl.VerifyTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.VerifyTest]/[method:finds_events_that_do_not_say_which_kind_they_are()]
       killingTestClass: org.jwcarman.pawl.VerifyTest
       coveringTestClasses: [org.jwcarman.pawl.VerifyTest]
-    - line: 36
+    - line: 34
       method: of
       methodDesc: (Lorg/jwcarman/pawl/StateMachine;)Lorg/jwcarman/pawl/TestableStateMachine;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -5427,7 +5429,7 @@ files:
       killingTest: org.jwcarman.pawl.VerifyTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.VerifyTest]/[method:needs_a_pawl_that_can_be_tested()]
       killingTestClass: org.jwcarman.pawl.VerifyTest
       coveringTestClasses: [org.jwcarman.pawl.VerifyTest]
-    - line: 37
+    - line: 35
       method: of
       methodDesc: (Lorg/jwcarman/pawl/StateMachine;)Lorg/jwcarman/pawl/TestableStateMachine;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -5726,7 +5728,9 @@ files:
       methodDesc: (Ljava/util/function/IntFunction;Ljava/util/function/BooleanSupplier;Ljava/util/function/Predicate;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [43]
-      status: TIMED_OUT
+      status: KILLED
+      killingTest: org.jwcarman.pawl.WorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.WorkerTest]/[method:closing_waits_for_what_is_running_and_starts_nothing_else()]
+      killingTestClass: org.jwcarman.pawl.WorkerTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
@@ -5893,7 +5897,9 @@ files:
       methodDesc: (Lorg/jwcarman/pawl/Engine;Lorg/jwcarman/pawl/store/Store$Due;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [70, 39, 87]
-      status: TIMED_OUT
+      status: KILLED
+      killingTest: org.jwcarman.pawl.WorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.WorkerTest]/[method:closing_waits_for_what_is_running_and_starts_nothing_else()]
+      killingTestClass: org.jwcarman.pawl.WorkerTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
@@ -6023,7 +6029,9 @@ files:
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [31]
-      status: SURVIVED
+      status: KILLED
+      killingTest: org.jwcarman.pawl.TroubleTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TroubleTest]/[method:closing_from_an_interrupted_thread_still_stops_it()]
+      killingTestClass: org.jwcarman.pawl.TroubleTest
       coveringTestClasses: [org.jwcarman.pawl.TroubleTest]
     - line: 214
       method: close
