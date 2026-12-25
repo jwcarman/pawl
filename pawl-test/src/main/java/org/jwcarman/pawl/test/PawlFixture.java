@@ -117,7 +117,7 @@ public final class PawlFixture<S, C, E> {
   }
 
   /** One instance, and the time it lives in. */
-  private record Scenario<S, C, E>(VirtualTime time, TestableStateMachine<S, C, E, ?> machine) {
+  private record Scenario<S, C, E>(VirtualTime time, TestableStateMachine<S, C, E> machine) {
 
     static final String INSTANCE = "test";
 
@@ -126,7 +126,7 @@ public final class PawlFixture<S, C, E> {
     }
 
     Receipt reply(C command) {
-      Map<String, ?> waiting = machine.awaitingReply(INSTANCE);
+      Map<String, Object> waiting = machine.awaitingReply(INSTANCE);
       if (waiting.size() != 1) {
         throw new AssertionError(
             "expected one task to be waiting for a reply, but these are: " + waiting.values());
@@ -135,7 +135,7 @@ public final class PawlFixture<S, C, E> {
     }
 
     Receipt reply(Object task, C command) {
-      Map<String, ?> waiting = machine.awaitingReply(INSTANCE);
+      Map<String, Object> waiting = machine.awaitingReply(INSTANCE);
       return waiting.entrySet().stream()
           .filter(entry -> entry.getValue().equals(task))
           .findFirst()
@@ -168,7 +168,7 @@ public final class PawlFixture<S, C, E> {
 
     /** This event has. Its tasks have not been asked for, because that takes a command. */
     public Given<S, C, E> event(E event) {
-      scenario.machine().record(Scenario.INSTANCE, List.of(event));
+      scenario.machine().recordEvents(Scenario.INSTANCE, List.of(event));
       return this;
     }
 

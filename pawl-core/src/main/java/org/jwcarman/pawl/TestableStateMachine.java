@@ -24,16 +24,14 @@ import java.util.Optional;
  * What {@link Pawl#testable} makes state machines into: they perform nothing until told to, and
  * fail if anything they save cannot be read back. For building test tools. Tests themselves are
  * easier to write with {@code PawlFixture} from {@code pawl-test}.
- *
- * @param <T> tasks
  */
-public interface TestableStateMachine<S, C, E, T> extends StateMachine<S, C, E> {
+public interface TestableStateMachine<S, C, E> extends StateMachine<S, C, E> {
 
   /**
    * @param machine started by a {@link Pawl#testable} one
    */
-  static <S, C, E> TestableStateMachine<S, C, E, ?> of(StateMachine<S, C, E> machine) {
-    if (machine instanceof TestableStateMachine<S, C, E, ?> testable) {
+  static <S, C, E> TestableStateMachine<S, C, E> of(StateMachine<S, C, E> machine) {
+    if (machine instanceof TestableStateMachine<S, C, E> testable) {
       return testable;
     }
     throw new IllegalArgumentException("only a testable Pawl starts one that can be tested");
@@ -51,13 +49,13 @@ public interface TestableStateMachine<S, C, E, T> extends StateMachine<S, C, E> 
   Optional<Instant> nextDue();
 
   /** The tasks that are not over: queued, running or waiting for a reply. */
-  List<T> openTasks(String instanceId);
+  List<Object> openTasks(String instanceId);
 
   /** Those of them that are waiting for a reply, by the id to reply to. */
-  Map<String, T> awaitingReply(String instanceId);
+  Map<String, Object> awaitingReply(String instanceId);
 
   /** Has events happen that no command led to, so a test can start in the middle. */
-  void record(String instanceId, List<? extends E> events);
+  void recordEvents(String instanceId, List<? extends E> events);
 
   /**
    * Checks that applying every event again leads to {@link #state}, and that every state on the way

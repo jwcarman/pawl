@@ -84,7 +84,7 @@ final class Driver {
   private final Ledger ledger;
   private final JdbcClient jdbc;
   private final TransactionTemplate transactions;
-  private final TestableStateMachine<Errand, Command, Event, ?> machine;
+  private final TestableStateMachine<Errand, Command, Event> machine;
   private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
   private final Map<String, Watched> open = new ConcurrentHashMap<>();
   private final ConcurrentLinkedQueue<Long> lateness = new ConcurrentLinkedQueue<>();

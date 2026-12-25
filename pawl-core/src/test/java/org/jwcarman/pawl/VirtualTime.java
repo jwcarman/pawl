@@ -37,7 +37,7 @@ final class VirtualTime extends Clock {
   }
 
   /** Lets time pass, stopping at each moment something comes due to run it then. */
-  void elapse(Duration duration, TestableStateMachine<?, ?, ?, ?> machine) {
+  void elapse(Duration duration, TestableStateMachine<?, ?, ?> machine) {
     Instant end = now.plus(duration);
     machine.runDue();
     for (Optional<Instant> next = machine.nextDue();

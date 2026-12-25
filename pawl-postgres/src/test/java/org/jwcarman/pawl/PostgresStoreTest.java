@@ -39,7 +39,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.jwcarman.pawl.Counter.Command;
 import org.jwcarman.pawl.Counter.Event;
-import org.jwcarman.pawl.Counter.Task;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -53,7 +52,7 @@ class PostgresStoreTest {
 
   private final String type = "counter-" + UUID.randomUUID();
   private final List<String> reported = Collections.synchronizedList(new ArrayList<>());
-  private final TestableStateMachine<Integer, Command, Event, Task> counters =
+  private final TestableStateMachine<Integer, Command, Event> counters =
       Counter.builder(type, context -> reported.add(context.instanceId())).engine();
   private final JdbcClient app = JdbcClient.create(Backing.dataSource());
   private final TransactionTemplate caller =

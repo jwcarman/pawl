@@ -67,11 +67,11 @@ class ExpenseTest {
     return backing.servers(time, new ExpenseMachine());
   }
 
-  private TestableStateMachine<State, Command, Event, Task> expenses(Backing backing) {
+  private TestableStateMachine<State, Command, Event> expenses(Backing backing) {
     return restarted(servers(backing));
   }
 
-  private TestableStateMachine<State, Command, Event, Task> restarted(
+  private TestableStateMachine<State, Command, Event> restarted(
       Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
     return Backing.testable(servers.get().taskHandler(new ExpenseTasks()));
   }

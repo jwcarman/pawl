@@ -102,7 +102,7 @@ class OwnCodecsTest {
   private final Shelf shelf = new Shelf();
   private final Pawl pawl = Pawl.on(shelf, FORY).clock(new VirtualTime(START));
 
-  private static TestableStateMachine<Door, String, Moved, Chore> doors(Pawl pawl) {
+  private static TestableStateMachine<Door, String, Moved> doors(Pawl pawl) {
     return pawl.stateMachine("doors", new Doors()).taskHandler(new Porter()).engine();
   }
 

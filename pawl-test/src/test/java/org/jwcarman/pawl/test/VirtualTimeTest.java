@@ -86,7 +86,7 @@ class VirtualTimeTest {
     }
   }
 
-  private final TestableStateMachine<Integer, String, String, ?> alarms =
+  private final TestableStateMachine<Integer, String, String> alarms =
       TestableStateMachine.of(
           Pawl.on(new MemoryStorage(), new JacksonCodecFactory(new JsonMapper()))
               .testable()

@@ -65,7 +65,7 @@ public enum Backing {
   }
 
   /** One that performs nothing until told to, for the examples. */
-  public static <S, C, E, T> TestableStateMachine<S, C, E, T> testable(
+  public static <S, C, E, T> TestableStateMachine<S, C, E> testable(
       StateMachineBuilder<S, C, E, T> builder) {
     return builder.engine();
   }

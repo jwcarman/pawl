@@ -85,11 +85,11 @@ class AttemptTest {
       errand -> TaskPolicy.retrying(3).backoff(Backoff.fixed(Duration.ofSeconds(1)));
   private Work work = context -> tell("ok");
 
-  private TestableStateMachine<Diary, String, Diary, Errand> diaries() {
+  private TestableStateMachine<Diary, String, Diary> diaries() {
     return diaries(new Shelf().servers(time, new Listening()));
   }
 
-  private TestableStateMachine<Diary, String, Diary, Errand> diaries(
+  private TestableStateMachine<Diary, String, Diary> diaries(
       Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers) {
     return servers.get().taskHandler(new Errands()).engine();
   }
@@ -235,7 +235,7 @@ class AttemptTest {
 
     private final Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers =
         new Shelf().servers(time, new Listening());
-    private final TestableStateMachine<Diary, String, Diary, Errand> diaries = diaries(servers);
+    private final TestableStateMachine<Diary, String, Diary> diaries = diaries(servers);
 
     private List<String> heardWhen(Work outcome) {
       var other = diaries(servers);

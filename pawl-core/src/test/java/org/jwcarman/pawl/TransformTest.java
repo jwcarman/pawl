@@ -40,7 +40,6 @@ import org.jwcarman.codec.crypto.EnvelopeCodec;
 import org.jwcarman.codec.crypto.JceDataKeyProvider;
 import org.jwcarman.codec.transform.compress.GzipCodec;
 import org.jwcarman.codec.versioned.VersionedCodec;
-import org.jwcarman.pawl.Notebook.Job;
 import org.jwcarman.pawl.Notebook.Jobs;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
@@ -69,11 +68,11 @@ class TransformTest {
     return EnvelopeCodec.builder(new JceDataKeyProvider("one", Map.of("one", newKey()))).build();
   }
 
-  private TestableStateMachine<Notebook, String, String, Job> notebooks(Pawl pawl) {
+  private TestableStateMachine<Notebook, String, String> notebooks(Pawl pawl) {
     return pawl.clock(time).stateMachine("test", new Notebook()).taskHandler(jobs).engine();
   }
 
-  private TestableStateMachine<Notebook, String, String, Job> notebooks(Codec<byte[]> transform) {
+  private TestableStateMachine<Notebook, String, String> notebooks(Codec<byte[]> transform) {
     return notebooks(Pawl.on(shelf, Shelf.JSON.andThen(transform)));
   }
 

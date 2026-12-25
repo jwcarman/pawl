@@ -106,8 +106,7 @@ class VerifyTest {
     }
   }
 
-  private <S, E> TestableStateMachine<S, E, E, ?> adding(
-      Adder<S, E> adder, Snapshots<S> snapshots) {
+  private <S, E> TestableStateMachine<S, E, E> adding(Adder<S, E> adder, Snapshots<S> snapshots) {
     return TestableStateMachine.of(
         Pawl.on(shelf, Shelf.JSON)
             .testable()

@@ -18,6 +18,7 @@ package org.jwcarman.pawl.test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.Duration;
@@ -107,37 +108,37 @@ class PawlFixtureTest {
 
     @Test
     void decide_what_a_command_comes_to() {
-      rules
-          .given()
-          .event("hello")
-          .when()
-          .command("ask mo")
-          .then()
-          .events("ask mo")
-          .tasks(new Ask("mo"))
-          .state(new Survey(List.of("hello", "ask mo")));
+      var then = rules.given().event("hello").when().command("ask mo").then();
+      assertThatNoException()
+          .isThrownBy(() ->
+              then.events("ask mo")
+                  .tasks(new Ask("mo"))
+                  .state(new Survey(List.of("hello", "ask mo"))));
     }
 
     @Test
     void may_ignore_it() {
-      rules.given().when().command("").then().ignored().tasks().state(BLANK);
+      var then = rules.given().when().command("").then();
+      assertThatNoException().isThrownBy(() -> then.ignored().tasks().state(BLANK));
     }
 
     @Test
     void are_told_the_time() {
-      rules
-          .given(Instant.parse("2030-01-01T00:00:00Z"))
-          .timePasses(Duration.ofDays(1))
-          .when()
-          .command("hi")
-          .then()
-          .events("hi at 2030-01-02T00:00:00Z");
+      var then =
+          rules
+              .given(Instant.parse("2030-01-01T00:00:00Z"))
+              .timePasses(Duration.ofDays(1))
+              .when()
+              .command("hi")
+              .then();
+      assertThatNoException().isThrownBy(() -> then.events("hi at 2030-01-02T00:00:00Z"));
     }
 
     @Test
     void start_again_each_time() {
       rules.given().command("ask mo");
-      rules.given().when().command("hi").then().events("hi" + NINE).tasks();
+      var then = rules.given().when().command("hi").then();
+      assertThatNoException().isThrownBy(() -> then.events("hi" + NINE).tasks());
     }
 
     @Test
@@ -162,40 +163,30 @@ class PawlFixtureTest {
 
     @Test
     void is_given_a_reply() {
-      surveys
-          .given()
-          .command("ask mo")
-          .timePasses(Duration.ZERO)
-          .when()
-          .reply("fine")
-          .then()
-          .events("fine" + NINE)
-          .tasks();
+      var then =
+          surveys.given().command("ask mo").timePasses(Duration.ZERO).when().reply("fine").then();
+      assertThatNoException().isThrownBy(() -> then.events("fine" + NINE).tasks());
     }
 
     @Test
     void carries_on_after_a_reply() {
-      surveys
-          .given()
-          .command("ask mo")
-          .timePasses(Duration.ZERO)
-          .reply("fine")
-          .when()
-          .timePasses(Duration.ofDays(2))
-          .then()
-          .ignored();
+      var then =
+          surveys
+              .given()
+              .command("ask mo")
+              .timePasses(Duration.ZERO)
+              .reply("fine")
+              .when()
+              .timePasses(Duration.ofDays(2))
+              .then();
+      assertThatNoException().isThrownBy(() -> then.ignored());
     }
 
     @Test
     void gives_up_in_no_time() {
-      surveys
-          .given()
-          .command("ask mo")
-          .when()
-          .timePasses(Duration.ofDays(1))
-          .then()
-          .events("silence at 2026-01-06T09:00:00Z")
-          .tasks();
+      var then = surveys.given().command("ask mo").when().timePasses(Duration.ofDays(1)).then();
+      assertThatNoException()
+          .isThrownBy(() -> then.events("silence at 2026-01-06T09:00:00Z").tasks());
     }
 
     @Test

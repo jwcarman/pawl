@@ -77,11 +77,11 @@ class OrderTest {
     return backing.servers(time, new State.Empty());
   }
 
-  private TestableStateMachine<State, Command, Event, Task> orders(Backing backing) {
+  private TestableStateMachine<State, Command, Event> orders(Backing backing) {
     return restarted(servers(backing));
   }
 
-  private TestableStateMachine<State, Command, Event, Task> restarted(
+  private TestableStateMachine<State, Command, Event> restarted(
       Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
     return Backing.testable(servers.get().taskHandler(new OrderTasks()));
   }

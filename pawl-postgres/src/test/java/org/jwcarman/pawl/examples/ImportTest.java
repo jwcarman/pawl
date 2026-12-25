@@ -58,7 +58,7 @@ class ImportTest {
   private Runnable duringChunkTwo = () -> {};
   private int badChunk = -1;
 
-  private TestableStateMachine<State, Command, Event, Task> imports(Backing backing) {
+  private TestableStateMachine<State, Command, Event> imports(Backing backing) {
     return Backing.testable(
         backing.servers(time, new ImportMachine()).get().taskHandler(new ImportTasks()));
   }

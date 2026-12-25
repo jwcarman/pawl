@@ -43,7 +43,7 @@ import org.slf4j.LoggerFactory;
  *
  * <p>Owns no threads. Several threads or processes may call {@link #runDue} over one store.
  */
-final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E, T> {
+final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
   static final int PAGE = 100;
 
@@ -126,15 +126,15 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E, T> {
   }
 
   @Override
-  public List<T> openTasks(String instanceId) {
+  public List<Object> openTasks(String instanceId) {
     return instances.load(instanceId).tasks().values().stream()
-        .flatMap(open -> open.task().stream())
+        .<Object>flatMap(open -> open.task().stream())
         .toList();
   }
 
   @Override
-  public Map<String, T> awaitingReply(String instanceId) {
-    Map<String, T> waiting = new LinkedHashMap<>();
+  public Map<String, Object> awaitingReply(String instanceId) {
+    Map<String, Object> waiting = new LinkedHashMap<>();
     for (OpenTask<T> open : instances.load(instanceId).tasks().values()) {
       if (open.progress().status() == Status.AWAITING_REPLY) {
         open.task().ifPresent(task -> waiting.put(open.id().toString(), task));
@@ -144,7 +144,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E, T> {
   }
 
   @Override
-  public void record(String instanceId, List<? extends E> events) {
+  public void recordEvents(String instanceId, List<? extends E> events) {
     Ids.requireValid("an instance's id", instanceId);
     atomically(instanceId, draft -> draft.happen(draft.latest(), events));
   }

@@ -439,7 +439,7 @@ class SavedTaskTest {
 
     private final Shelf shelf = new Shelf();
     private final Jobs jobs = working(TaskPolicy.once());
-    private final TestableStateMachine<Notebook, String, String, Job> notebooks =
+    private final TestableStateMachine<Notebook, String, String> notebooks =
         Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
 
     @Test

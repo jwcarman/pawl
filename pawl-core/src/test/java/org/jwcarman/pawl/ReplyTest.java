@@ -32,12 +32,11 @@ class ReplyTest {
   private final VirtualTime time = new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
   private final Notebook.Jobs jobs = Notebook.Jobs.awaitingReplies();
 
-  private TestableStateMachine<Notebook, String, String, Notebook.Job> notebooks() {
+  private TestableStateMachine<Notebook, String, String> notebooks() {
     return Notebook.servers(time).get().taskHandler(jobs).engine();
   }
 
-  private TaskContext asked(
-      TestableStateMachine<Notebook, String, String, Notebook.Job> notebooks) {
+  private TaskContext asked(TestableStateMachine<Notebook, String, String> notebooks) {
     notebooks.tell("a", "do ask");
     notebooks.runDue();
     return jobs.attempts.getLast();
