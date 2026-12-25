@@ -37,3 +37,5 @@ jobs:
       id-token: write
     with:
       java-versions: '["25"]'
+      # Nothing in the build reads the docs.
+      skip-docs-only: true
