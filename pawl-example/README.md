@@ -12,7 +12,9 @@ It needs JDK 25 and Docker. From the root of the repository:
 ./mvnw -pl pawl-example spring-boot:run
 ```
 
-Spring Boot starts the Postgres in `compose.yaml` and connects to it.
+Spring Boot starts what is in `compose.yaml` and connects to it: Postgres, and Grafana to see
+[metrics and traces](#see-what-happened) in. Grafana's image is over 3 GB, so the first start takes a while.
+It needs port 3000.
 
 ## Ask for a chair
 
@@ -50,3 +52,22 @@ kill -9 $(lsof -ti tcp:8080 -sTCP:LISTEN)
 
 Start it again. Within ten seconds the attempt that died is presumed lost and the chair is ordered.
 The purchase ends up `Ordered`, once: every attempt gives the supplier the same idempotency key.
+
+## See what happened
+
+Open [Grafana](http://localhost:3000/explore), choose Tempo and TraceQL, and look for a purchase by its id:
+
+```
+{ span.pawl.instance.id = "<id>" }
+```
+
+There are two traces: the request that asked for the chair, and the one that approved it. The second
+has every attempt at the order, including any made after you killed the application and started it
+again. The attempt that died with it is missing, because it never got to report anything.
+
+For metrics, choose Prometheus instead. This is how many attempts at each kind of task there were, and
+what came of them:
+
+```
+sum by (pawl_task_type, pawl_outcome) (pawl_task_milliseconds_count)
+```

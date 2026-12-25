@@ -24,3 +24,10 @@ services:
       POSTGRES_PASSWORD: purchases
     ports:
       - '5432'
+  # Grafana, with somewhere to keep metrics and traces. The application finds it and sends them there.
+  lgtm:
+    image: 'grafana/otel-lgtm:0.44.0'
+    ports:
+      - '3000:3000'
+      - '4317'
+      - '4318'

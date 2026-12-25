@@ -55,6 +55,9 @@ POST /purchases/42/approve
     perform TellRequester  asked for by the answer
 ```
 
+An attempt that dies with its server is missing, because it never got to report anything. The next one shows
+which attempt it was.
+
 Attempts, and tasks that lead to other tasks, are shown side by side under the command that began it all.
 
 A reply belongs to the request that brought it, and so do the tasks it leads to. To see both halves, search
@@ -63,3 +66,12 @@ for the instance id.
 What is saved is a W3C `traceparent`, which holds nothing but ids. Micrometer Tracing uses that format
 unless set up otherwise. If yours only writes another, such as B3, everything is still reported, but each
 attempt has a trace of its own.
+
+## Try it
+
+[pawl-example](https://github.com/jwcarman/pawl/tree/main/pawl-example) starts Grafana along with its
+database. Its README shows where to find a purchase's traces.
+
+This is an approval there, with a supplier that failed twice before it took the order:
+
+![A trace in Grafana: the approval request, the reply inside it, and three attempts at OrderItem one after another, the first two failed](../assets/trace.png)
