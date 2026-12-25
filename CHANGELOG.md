@@ -6,7 +6,10 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
-Nothing has been released yet. This is what the first release would hold.
+## [0.1.0] - 2026-12-25
+
+The first release. Until 1.0, a new minor version may change the API and the tables, and may not carry
+existing data along. This file says when.
 
 ### Added
 
@@ -39,4 +42,5 @@ Nothing has been released yet. This is what the first release would hold.
 - Java 25, and Postgres to keep state machines in.
 - Sealed types that are saved as JSON need Jackson's `@JsonTypeInfo`.
 
-[Unreleased]: https://github.com/jwcarman/pawl/commits/main
+[Unreleased]: https://github.com/jwcarman/pawl/compare/0.1.0...main
+[0.1.0]: https://github.com/jwcarman/pawl/releases/tag/0.1.0

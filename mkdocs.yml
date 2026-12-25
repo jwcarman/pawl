@@ -90,8 +90,8 @@ plugins:
         events and tasks in one transaction, then performs the tasks at least once each, with
         retries, timeouts, delayed tasks and replies that arrive later. Maven coordinates:
         `org.jwcarman.pawl`; modules `pawl-core`, `pawl-postgres`,
-        `pawl-spring-boot-starter` and `pawl-test`. It is an early
-        exploration and has not been released.
+        `pawl-spring-boot-starter` and `pawl-test`. Until 1.0, a new
+        minor version may change the API and the tables.
       sections:
         Start here:
           - index.md: what pawl is and its modules

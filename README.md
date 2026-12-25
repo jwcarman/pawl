@@ -44,8 +44,8 @@ example in full.
 The [documentation](https://jwcarman.org/pawl/) starts with a purchase approval, built from the rules
 up. [pawl-example](pawl-example) is the same thing as an application you can run, and kill.
 
-> **This is an early exploration.** Nothing has been released, and the API and the
-> tables will change without notice.
+> **Pawl is young.** Until 1.0, a new minor version may change the API and the tables, and may not
+> carry existing data along. The [changelog](CHANGELOG.md) says when.
 
 | Module | What it is for |
 |---|---|

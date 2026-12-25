@@ -50,8 +50,9 @@ a failure, or after somebody has taken a week to answer.
 `SmartState` is optional. To keep your states as plain data, put all the rules in one class that
 implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) instead.
 
-!!! warning "An early exploration"
-    Nothing has been released, and the API and the tables will change without notice.
+!!! warning "Pawl is young"
+    Until 1.0, a new minor version may change the API and the tables, and may not carry existing data
+    along. The [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md) says when.
 
 ## What you get
 

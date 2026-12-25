@@ -3,9 +3,8 @@
 > pawl keeps durable state machines in the application's own Postgres: `decide(state, command, now)` returns events and tasks, `apply(state, event)` returns the next state, and pawl saves both in one transaction, then performs the tasks at least once each through a `TaskHandler`.
 
 Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
-a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. Nothing
-has been released: build it from source with `./mvnw install -DskipTests` and use `0.1.0-SNAPSHOT`.
-The API and the tables will change without notice; check the
+a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25. The
+current version is `0.1.0`. Until 1.0, a new minor version may change the API and the tables; check the
 [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
 
 - `decide` and `apply` are pure: no I/O, no clock (use the `now` passed to `decide`), no randomness.

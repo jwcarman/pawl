@@ -9,14 +9,13 @@ the meantime.
 
 ## Add the modules
 
-Pawl needs Java 25. It is not on Maven Central yet, so build it from source first with
-`./mvnw install -DskipTests`.
+Pawl needs Java 25.
 
 ```xml
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-postgres</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 <dependency>
   <groupId>org.jwcarman.codec</groupId>
@@ -26,7 +25,7 @@ Pawl needs Java 25. It is not on Maven Central yet, so build it from source firs
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-test</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <scope>test</scope>
 </dependency>
 ```
