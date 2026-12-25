@@ -75,6 +75,47 @@ classPath:
   hierarchicalHash: 3d0fb928}
 - {name: org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfigurationTest, hash: 3773745107,
   hierarchicalHash: e0eec7d3}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessor, hash: 232267836, hierarchicalHash: dd8203c}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest, hash: 2692091368,
+  hierarchicalHash: a0760de8}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Address, hash: 3013061156,
+  hierarchicalHash: 1540db80c}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Command, hash: 1598061573,
+  hierarchicalHash: ffb689ed}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Command$Pay, hash: 644885574,
+  hierarchicalHash: 85b0a84b}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Event, hash: 4154882674,
+  hierarchicalHash: 1981c885a}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Event$Paid, hash: 122286693,
+  hierarchicalHash: fef06cd7}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Line, hash: 3310634082,
+  hierarchicalHash: 165ca524a}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Machine, hash: 3367152632,
+  hierarchicalHash: 16928b9e0}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Method, hash: 1068931327,
+  hierarchicalHash: e02ca6e7}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Method$Card, hash: 489278332,
+  hierarchicalHash: 5ce0647b}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Method$Cash, hash: 4031557266,
+  hierarchicalHash: '130034791'}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Parts, hash: 4281810590,
+  hierarchicalHash: 19fad4c86}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Refund, hash: 3317668438,
+  hierarchicalHash: 16635a83e}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Rules, hash: 4248755678,
+  hierarchicalHash: 19db4ebc6}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Shipping, hash: 2893958920,
+  hierarchicalHash: 14cf45cf0}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$State, hash: 2024101931,
+  hierarchicalHash: 1191b6613}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$State$Open, hash: 2954454876,
+  hierarchicalHash: 128bebf87}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Task, hash: 613906766,
+  hierarchicalHash: c50d8736}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Task$Ship, hash: 327625031,
+  hierarchicalHash: 381ea295}
+- {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Unrelated, hash: 1336233873,
+  hierarchicalHash: f01b5d79}
 - {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 3104407294, hierarchicalHash: b9097efe}
 - {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 2692157134, hierarchicalHash: a0770ece}
 - {name: org.jwcarman.pawl.postgres.PostgresStore$1, hash: 46269101, hierarchicalHash: a339117b}
@@ -153,3 +194,274 @@ files:
       killingTest: org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfigurationTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfigurationTest]/[method:comes_before_the_handlers_of_spring_boot_and_does_not_replace_them()]
       killingTestClass: org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfigurationTest
       coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfigurationTest]
+- name: SavedTypesAotProcessor.java
+  classes:
+  - name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessor
+    mutants:
+    - line: 46
+      method: processAheadOfTime
+      methodDesc: (Lorg/springframework/beans/factory/support/RegisteredBean;)Lorg/springframework/beans/factory/aot/BeanRegistrationAotContribution;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [11]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 46
+      method: processAheadOfTime
+      methodDesc: (Lorg/springframework/beans/factory/support/RegisteredBean;)Lorg/springframework/beans/factory/aot/BeanRegistrationAotContribution;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [11]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 46
+      method: processAheadOfTime
+      methodDesc: (Lorg/springframework/beans/factory/support/RegisteredBean;)Lorg/springframework/beans/factory/aot/BeanRegistrationAotContribution;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [24]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 50
+      method: lambda$processAheadOfTime$0
+      methodDesc: (Ljava/util/Set;Lorg/springframework/aot/generate/GenerationContext;Lorg/springframework/beans/factory/aot/BeanRegistrationCode;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [17]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 51
+      method: lambda$processAheadOfTime$1
+      methodDesc: (I)[Ljava/lang/Class;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 68
+      method: lambda$savedBy$0
+      methodDesc: (Ljava/util/Set;Lorg/springframework/core/ResolvableType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 68
+      method: savedBy
+      methodDesc: (Lorg/springframework/core/ResolvableType;)Ljava/util/Set;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [125]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 69
+      method: savedBy
+      methodDesc: (Lorg/springframework/core/ResolvableType;)Ljava/util/Set;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [129]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 76
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:follows_what_is_saved_to_what_is_in_it()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 76
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 77
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [11]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:follows_what_is_saved_to_what_is_in_it()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 80
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [23]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:follows_what_is_saved_to_what_is_in_it()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 80
+      method: lambda$collect$0
+      methodDesc: (Ljava/util/Set;Lorg/springframework/core/ResolvableType;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:follows_what_is_saved_to_what_is_in_it()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [32]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [32]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [35]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [38]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [38]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [42]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 82
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [42]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 85
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [52]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 85
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [52]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 87
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [62]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 87
+      method: lambda$collect$1
+      methodDesc: (Ljava/util/Set;Ljava/lang/Class;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [6]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 89
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [69]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 91
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [94]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:follows_what_is_saved_to_what_is_in_it()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 91
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [94]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 92
+      method: collect
+      methodDesc: (Lorg/springframework/core/ResolvableType;Ljava/util/Set;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [101]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:follows_what_is_saved_to_what_is_in_it()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 98
+      method: isFromJava
+      methodDesc: (Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
+      indexes: [7]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
+    - line: 98
+      method: isFromJava
+      methodDesc: (Ljava/lang/Class;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+      indexes: [7]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]/[method:finds_everything_a_state_machine_with_smart_states_saves()]
+      killingTestClass: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest]
