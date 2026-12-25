@@ -22,8 +22,8 @@ classPath:
 - {name: org.jwcarman.pawl.Counter$Reporter, hash: 3855532915, hierarchicalHash: 10fd161b3}
 - {name: org.jwcarman.pawl.Counter$Task, hash: 799319771, hierarchicalHash: 59a7451b}
 - {name: org.jwcarman.pawl.Counter$Task$Report, hash: 2858572048, hierarchicalHash: da06ffeb}
-- {name: org.jwcarman.pawl.CrashTest, hash: 1266105846, hierarchicalHash: 4b773df6}
-- {name: org.jwcarman.pawl.CrashTest$Victim, hash: 3439512120, hierarchicalHash: 1187a082e}
+- {name: org.jwcarman.pawl.CrashTest, hash: 307511195, hierarchicalHash: 12543f9b}
+- {name: org.jwcarman.pawl.CrashTest$Victim, hash: 3439512120, hierarchicalHash: df5709d3}
 - {name: org.jwcarman.pawl.Decider, hash: 696560211, hierarchicalHash: 2984aa53}
 - {name: org.jwcarman.pawl.Decision, hash: 4036267489, hierarchicalHash: f0948de1}
 - {name: org.jwcarman.pawl.Decision$Planned, hash: 1573835392, hierarchicalHash: '14e636061'}
@@ -31,9 +31,9 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 2020520596, hierarchicalHash: 786eb294}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 4164807169, hierarchicalHash: 170ac9c95}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 2262288577, hierarchicalHash: ff467b55}
+- {name: org.jwcarman.pawl.Engine, hash: 3631515276, hierarchicalHash: d874868c}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 1926447197, hierarchicalHash: 14b47c6e9}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 1660274863, hierarchicalHash: 13b6a4f3b}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Instances, hash: 1853572884, hierarchicalHash: 6e7b4714}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 1869756933, hierarchicalHash: dded8119}
@@ -47,28 +47,29 @@ classPath:
 - {name: org.jwcarman.pawl.Pawl, hash: 993286649, hierarchicalHash: 3b3459f9}
 - {name: org.jwcarman.pawl.PawlTracing, hash: 3141022468, hierarchicalHash: bb383304}
 - {name: org.jwcarman.pawl.PostgresStoreTest, hash: 3911327037, hierarchicalHash: e9221d3d}
-- {name: org.jwcarman.pawl.PostgresStoreTest$Inside_the_callers_transaction, hash: 3996435589,
-  hierarchicalHash: 1d756e1c2}
-- {name: org.jwcarman.pawl.PostgresStoreTest$When_many_compete, hash: 3802386075, hierarchicalHash: 1cbc5ebd8}
-- {name: org.jwcarman.pawl.PostgresStoreTest$When_one_instance_is_broken, hash: 1020881198,
-  hierarchicalHash: 125fb866b}
-- {name: org.jwcarman.pawl.PostgresWorkerTest, hash: 3919672061, hierarchicalHash: e9a172fd}
-- {name: org.jwcarman.pawl.PostgresWorkerTest$Reminders, hash: 1493832921, hierarchicalHash: 142ab87d6}
+- {name: org.jwcarman.pawl.PostgresStoreTest$Inside_the_callers_transaction, hash: 3528974619,
+  hierarchicalHash: 1bb79fe58}
+- {name: org.jwcarman.pawl.PostgresStoreTest$When_many_compete, hash: 706664148, hierarchicalHash: 11340f411}
+- {name: org.jwcarman.pawl.PostgresStoreTest$When_one_instance_is_broken, hash: 297364179,
+  hierarchicalHash: fadb8810}
+- {name: org.jwcarman.pawl.PostgresWorkerTest, hash: 3260773538, hierarchicalHash: c25b74a2}
+- {name: org.jwcarman.pawl.PostgresWorkerTest$Reminders, hash: 1493832921, hierarchicalHash: 11b65897b}
 - {name: org.jwcarman.pawl.PostgresWorkerTest$Reminders$Handler, hash: 2145147862, hierarchicalHash: d8e670af}
-- {name: org.jwcarman.pawl.Receipt, hash: 3691351486, hierarchicalHash: dc058dbe}
-- {name: org.jwcarman.pawl.Receipt$Accepted, hash: 3284865511, hierarchicalHash: 19fd09fa5}
-- {name: org.jwcarman.pawl.Receipt$Ignored, hash: 2812657633, hierarchicalHash: 183ab4d9f}
 - {name: org.jwcarman.pawl.Recorded, hash: 132155916, hierarchicalHash: 7e08a0c}
-- {name: org.jwcarman.pawl.ReplayCostTest, hash: 3751818864, hierarchicalHash: dfa03670}
+- {name: org.jwcarman.pawl.ReplayCostTest, hash: 520370197, hierarchicalHash: 1f043815}
 - {name: org.jwcarman.pawl.ReplyObservation, hash: 1771469183, hierarchicalHash: 95ce6afe}
-- {name: org.jwcarman.pawl.RunningStateMachine, hash: 964763286, hierarchicalHash: '39811e96'}
+- {name: org.jwcarman.pawl.ReplyOutcome, hash: 3557983316, hierarchicalHash: d4128454}
+- {name: org.jwcarman.pawl.ReplyOutcome$Accepted, hash: 2811045091, hierarchicalHash: 17b9fa937}
+- {name: org.jwcarman.pawl.ReplyOutcome$Ignored, hash: 2552146490, hierarchicalHash: 16c312e8e}
+- {name: org.jwcarman.pawl.ReplyOutcome$NotWaiting, hash: 3566702457, hierarchicalHash: 1a8aa13cd}
+- {name: org.jwcarman.pawl.RunningStateMachine, hash: 4050331170, hierarchicalHash: f16b2622}
 - {name: org.jwcarman.pawl.SmartState, hash: 804004934, hierarchicalHash: 2fec2446}
 - {name: org.jwcarman.pawl.SmartStateDecider, hash: 1018942991, hierarchicalHash: 3cbbd60f}
 - {name: org.jwcarman.pawl.Snapshot, hash: 1034352172, hierarchicalHash: 3da6f62c}
 - {name: org.jwcarman.pawl.Snapshot$Saved, hash: 1444057228, hierarchicalHash: 93b986b8}
 - {name: org.jwcarman.pawl.Snapshots, hash: 40761004, hierarchicalHash: 26df6ac}
 - {name: org.jwcarman.pawl.Snapshots$Rule, hash: 3797641360, hierarchicalHash: e4c95f3c}
-- {name: org.jwcarman.pawl.StateMachine, hash: 3187999141, hierarchicalHash: be0501a5}
+- {name: org.jwcarman.pawl.StateMachine, hash: 4221962545, hierarchicalHash: fba60931}
 - {name: org.jwcarman.pawl.StateMachineBuilder, hash: 384751302, hierarchicalHash: 16eed6c6}
 - {name: org.jwcarman.pawl.Surroundings, hash: 300336013, hierarchicalHash: 11e6c38d}
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
@@ -78,6 +79,9 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2368983294, hierarchicalHash: 11030029e}
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1719452210, hierarchicalHash: e978f3d2}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 3744467471, hierarchicalHash: df300a0f}
+- {name: org.jwcarman.pawl.TellOutcome, hash: 3000931410, hierarchicalHash: b2de9452}
+- {name: org.jwcarman.pawl.TellOutcome$Accepted, hash: 3849199796, hierarchicalHash: 1984cb506}
+- {name: org.jwcarman.pawl.TellOutcome$Ignored, hash: 3144076956, hierarchicalHash: 16e4562ee}
 - {name: org.jwcarman.pawl.TestableStateMachine, hash: 4273266557, hierarchicalHash: feb4df7d}
 - {name: org.jwcarman.pawl.Trouble, hash: 3559353567, hierarchicalHash: d4276cdf}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
@@ -134,10 +138,10 @@ classPath:
   hierarchicalHash: 106e0b80e}
 - {name: org.jwcarman.pawl.examples.ExpenseMachine$Task$SendReminder, hash: 3230269979,
   hierarchicalHash: 1246115b3}
-- {name: org.jwcarman.pawl.examples.ExpenseTest, hash: 2153748741, hierarchicalHash: 805f9905}
-- {name: org.jwcarman.pawl.examples.ExpenseTest$ExpenseTasks, hash: 628803455, hierarchicalHash: a5da6084}
-- {name: org.jwcarman.pawl.examples.GettingStartedTest, hash: 2660519389, hierarchicalHash: 9e944ddd}
-- {name: org.jwcarman.pawl.examples.GettingStartedTest$Obliging, hash: 29899734, hierarchicalHash: a05c89b3}
+- {name: org.jwcarman.pawl.examples.ExpenseTest, hash: 3623187122, hierarchicalHash: d7f572b2}
+- {name: org.jwcarman.pawl.examples.ExpenseTest$ExpenseTasks, hash: 628803455, hierarchicalHash: fd703a31}
+- {name: org.jwcarman.pawl.examples.GettingStartedTest, hash: 732582604, hierarchicalHash: 2baa52cc}
+- {name: org.jwcarman.pawl.examples.GettingStartedTest$Obliging, hash: 29899734, hierarchicalHash: 2d728ea2}
 - {name: org.jwcarman.pawl.examples.ImportMachine, hash: 2123997203, hierarchicalHash: 7e99a013}
 - {name: org.jwcarman.pawl.examples.ImportMachine$Command, hash: 501464877, hierarchicalHash: 9c7d5f40}
 - {name: org.jwcarman.pawl.examples.ImportMachine$Command$CancelImport, hash: 3439954645,
@@ -172,8 +176,8 @@ classPath:
   hierarchicalHash: 1ab7f8512}
 - {name: org.jwcarman.pawl.examples.ImportMachine$Task$SendReport, hash: 1117198507,
   hierarchicalHash: 12809f1f7}
-- {name: org.jwcarman.pawl.examples.ImportTest, hash: 2072485842, hierarchicalHash: 7b879fd2}
-- {name: org.jwcarman.pawl.examples.ImportTest$ImportTasks, hash: 534562269, hierarchicalHash: 9b6465af}
+- {name: org.jwcarman.pawl.examples.ImportTest, hash: 2723259585, hierarchicalHash: a251a4c1}
+- {name: org.jwcarman.pawl.examples.ImportTest$ImportTasks, hash: 534562269, hierarchicalHash: c22e6a9e}
 - {name: org.jwcarman.pawl.examples.OrderMachine, hash: 3052561173, hierarchicalHash: b5f26315}
 - {name: org.jwcarman.pawl.examples.OrderMachine$Command, hash: 2884595025, hierarchicalHash: 161e1d066}
 - {name: org.jwcarman.pawl.examples.OrderMachine$Command$CancelOrder, hash: 3936323153,
@@ -241,15 +245,14 @@ classPath:
 - {name: org.jwcarman.pawl.examples.OrderMachine$Task$ShipOrder, hash: 1571279133, hierarchicalHash: 12bbff65c}
 - {name: org.jwcarman.pawl.examples.OrderMachineTest, hash: 2697846567, hierarchicalHash: a0cddf27}
 - {name: org.jwcarman.pawl.examples.OrderMachineTest$Life, hash: 1054741079, hierarchicalHash: dfabf17e}
-- {name: org.jwcarman.pawl.examples.OrderTest, hash: 3224100605, hierarchicalHash: c02bdefd}
-- {name: org.jwcarman.pawl.examples.OrderTest$OrderTasks, hash: 4234779837, hierarchicalHash: 1bc957bba}
-- {name: org.jwcarman.pawl.examples.OrderTest$PowerCut, hash: 224293689, hierarchicalHash: cd8a5236}
-- {name: org.jwcarman.pawl.examples.OrderTest$World, hash: 1152697655, hierarchicalHash: 104e0a434}
-- {name: org.jwcarman.pawl.jdbc.JdbcStore, hash: 3859130850, hierarchicalHash: e605a9e2}
-- {name: org.jwcarman.pawl.jdbc.JdbcStore$1, hash: 4246400653, hierarchicalHash: 1e320986f}
-- {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 770970933, hierarchicalHash: 2df41535}
+- {name: org.jwcarman.pawl.examples.OrderTest, hash: 210431013, hierarchicalHash: c8aec25}
+- {name: org.jwcarman.pawl.examples.OrderTest$OrderTasks, hash: 4234779837, hierarchicalHash: 108f488e2}
+- {name: org.jwcarman.pawl.examples.OrderTest$PowerCut, hash: 224293689, hierarchicalHash: 19e95f5e}
+- {name: org.jwcarman.pawl.examples.OrderTest$World, hash: 1152697655, hierarchicalHash: 513fb15c}
+- {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 3104407294, hierarchicalHash: b9097efe}
 - {name: org.jwcarman.pawl.postgres.PostgresStorageTest, hash: 4025865056, hierarchicalHash: 1a7633d56}
-- {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 304586523, hierarchicalHash: f82d48fd}
+- {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 3148252673, hierarchicalHash: bba68601}
+- {name: org.jwcarman.pawl.postgres.PostgresStore$1, hash: 2180121591, hierarchicalHash: 13d9889f8}
 - {name: org.jwcarman.pawl.store.Change, hash: 248390980, hierarchicalHash: ece2544}
 - {name: org.jwcarman.pawl.store.Change$Fate, hash: 3935527913, hierarchicalHash: f961892d}
 - {name: org.jwcarman.pawl.store.Change$Fate$Over, hash: 2361937634, hierarchicalHash: 1775bb2cb}
@@ -271,13 +274,13 @@ classPath:
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 407561990, hierarchicalHash: 254d4b5e}
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Placed, hash: 3302301932,
   hierarchicalHash: d1d78544}
-- {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
-- {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 1301858534, hierarchicalHash: 715b84d9}
-- {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 3113346915, hierarchicalHash: dd54a356}
-- {name: org.jwcarman.pawl.test.PawlFixture$Then, hash: 2216598422, hierarchicalHash: a7e15789}
-- {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 757966459, hierarchicalHash: 50f0626e}
-- {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3324494441, hierarchicalHash: e9ea7e5c}
-- {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 2978091845, hierarchicalHash: d544cf38}
+- {name: org.jwcarman.pawl.test.PawlFixture, hash: 848804861, hierarchicalHash: 3297bbfd}
+- {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 2250952928, hierarchicalHash: b8c28cdd}
+- {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 2897098855, hierarchicalHash: df45f464}
+- {name: org.jwcarman.pawl.test.PawlFixture$Then, hash: 2770639782, hierarchicalHash: d7bc57a3}
+- {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 837920383, hierarchicalHash: 6489627c}
+- {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3514554901, hierarchicalHash: '104139612'}
+- {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 3143963468, hierarchicalHash: edfccf49}
 - {name: org.jwcarman.pawl.test.StoreContract, hash: 3077401078, hierarchicalHash: b76d69f6}
 - {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: 19d3ca6bb}
 - {name: org.jwcarman.pawl.test.VirtualTime, hash: 3134191546, hierarchicalHash: bacff7ba}
@@ -286,21 +289,21 @@ files:
   classes:
   - name: org.jwcarman.pawl.postgres.PostgresStorage
     mutants:
-    - line: 49
+    - line: 52
       method: <init>
       methodDesc: (Ljavax/sql/DataSource;Lorg/springframework/transaction/PlatformTransactionManager;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [36]
+      indexes: [43]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 54
+    - line: 57
       method: open
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/Store;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [11]
+      indexes: [13]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#with_no_transaction_there_is_no_commit_to_wait_for()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -312,11 +315,128 @@ files:
   classes:
   - name: org.jwcarman.pawl.postgres.PostgresStore
     mutants:
-    - line: 103
-      method: lock
+    - line: 105
+      method: load
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/SavedInstance;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#an_instance_nobody_has_changed_is_empty()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 111
+      method: lambda$load$0
+      methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/SavedInstance;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [11]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#any_bytes_can_be_kept()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 118
+      method: tasks
+      methodDesc: (Ljava/lang/String;)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [30]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#tasks_are_in_the_order_they_were_created()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 125
+      method: locked
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [34]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 133
+      method: events
+      methodDesc: (Ljava/lang/String;I)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [35]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.PostgresStoreTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 139
+      method: lambda$events$0
+      methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/SavedEvent;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [12]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#what_one_store_writes_another_of_the_same_name_reads()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.PostgresStoreTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 145
+      method: update
+      methodDesc: (Ljava/lang/String;Ljava/util/function/Function;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [10]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_change_that_writes_nothing_leaves_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 146
+      method: lambda$update$0
+      methodDesc: (Ljava/lang/String;Ljava/util/function/Function;Lorg/springframework/transaction/TransactionStatus;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [18]
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 147
+      method: lambda$update$0
+      methodDesc: (Ljava/lang/String;Ljava/util/function/Function;Lorg/springframework/transaction/TransactionStatus;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [12]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_change_that_writes_nothing_leaves_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 156
+      method: update
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [11]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_task_is_not_claimed_between_being_read_and_being_written()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 157
+      method: lambda$update$1
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;Lorg/springframework/transaction/TransactionStatus;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [5]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -324,37 +444,121 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 104
-      method: lock
-      methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/SavedInstance;
+    - line: 158
+      method: lambda$update$1
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;Lorg/springframework/transaction/TransactionStatus;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [24]
+      indexes: [13]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_task_is_not_claimed_between_being_read_and_being_written()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 115
-      method: tryLock
-      methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [30]
+    - line: 167
+      method: tryUpdate
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [12]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 115
-      method: tryLock
-      methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
+    - line: 168
+      method: lambda$tryUpdate$0
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;Lorg/springframework/transaction/TransactionStatus;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [6]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 168
+      method: lambda$tryUpdate$0
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;Lorg/springframework/transaction/TransactionStatus;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [30]
+      indexes: [6]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 120
+    - line: 172
+      method: lock
+      methodDesc: (Ljava/lang/String;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 175
+      method: lock
+      methodDesc: (Ljava/lang/String;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [20]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 179
+      method: tryLock
+      methodDesc: (Ljava/lang/String;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 180
+      method: tryLock
+      methodDesc: (Ljava/lang/String;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
+      indexes: [28]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 180
+      method: tryLock
+      methodDesc: (Ljava/lang/String;)Z
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
+      indexes: [28]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 188
+      method: requireTransaction
+      methodDesc: ()V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [9]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 188
+      method: requireTransaction
+      methodDesc: ()V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [9]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_change_that_writes_nothing_leaves_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 196
       method: lockKey
       methodDesc: (Ljava/lang/String;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -364,11 +568,47 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 127
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [4]
+    - line: 200
+      method: apply
+      methodDesc: (Ljava/lang/String;Ljava/util/function/Function;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [8]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_change_that_writes_nothing_leaves_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 208
+      method: apply
+      methodDesc: (Ljava/lang/String;Ljava/util/UUID;Ljava/util/function/BiFunction;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [17]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 208
+      method: lambda$apply$0
+      methodDesc: (Ljava/util/function/BiFunction;Ljava/util/Optional;Lorg/jwcarman/pawl/store/SavedInstance;)Lorg/jwcarman/pawl/store/Change;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [8]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_does_not_wait_for_a_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 216
+      method: apply
+      methodDesc: (Ljava/lang/String;Ljava/util/Optional;Ljava/util/function/Function;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [25]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -376,69 +616,134 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 127
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [4]
+    - line: 217
+      method: lambda$apply$1
+      methodDesc: (Ljava/lang/String;Ljava/util/Optional;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [9]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#nothing_can_become_of_a_task_that_a_change_was_not_given()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 128
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [26]
+    - line: 217
+      method: lambda$apply$2
+      methodDesc: (Ljava/lang/String;Ljava/util/Optional;Lorg/jwcarman/pawl/store/Change$Fate;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [7]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#nothing_can_become_of_a_task_that_a_change_was_not_given()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 128
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [26]
+    - line: 218
+      method: lambda$apply$1
+      methodDesc: (Ljava/lang/String;Ljava/util/Optional;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [16]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 220
+      method: apply
+      methodDesc: (Ljava/lang/String;Ljava/util/Optional;Ljava/util/function/Function;)Ljava/lang/Object;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [30]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_change_that_writes_nothing_leaves_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 226
+      method: lambda$settle$0
+      methodDesc: ()Ljava/lang/IllegalArgumentException;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [7]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#nothing_can_become_of_a_task_that_a_change_was_not_given()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 227
+      method: settle
+      methodDesc: (Ljava/lang/String;Ljava/util/Optional;Lorg/jwcarman/pawl/store/Change$Fate;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [22]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 129
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
-      indexes: [33]
+    - line: 231
+      method: settled
+      methodDesc: (Ljava/util/UUID;Lorg/jwcarman/pawl/store/Change$Fate;)I
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.experimental.SwitchMutator
+      indexes: [15]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 129
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [39]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 131
-      method: advance
-      methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
+    - line: 231
+      method: settled
+      methodDesc: (Ljava/util/UUID;Lorg/jwcarman/pawl/store/Change$Fate;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
-      indexes: [44]
+      indexes: [128]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 234
+      method: settled
+      methodDesc: (Ljava/util/UUID;Lorg/jwcarman/pawl/store/Change$Fate;)I
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [53]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_task_that_progresses_keeps_everything_else()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 234
+      method: settled
+      methodDesc: (Ljava/util/UUID;Lorg/jwcarman/pawl/store/Change$Fate;)I
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [72]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_task_that_progresses_keeps_everything_else()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 247
+      method: requireOne
+      methodDesc: (Ljava/lang/String;I)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [5]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_change_that_changes_its_own_instance_fails_and_writes_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 247
+      method: requireOne
+      methodDesc: (Ljava/lang/String;I)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [5]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -446,11 +751,175 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 136
+    - line: 254
+      method: state
+      methodDesc: (Ljava/sql/ResultSet;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [10]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 254
+      method: state
+      methodDesc: (Ljava/sql/ResultSet;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [10]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#any_bytes_can_be_kept()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 254
+      method: state
+      methodDesc: (Ljava/sql/ResultSet;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [32]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#any_bytes_can_be_kept()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 260
+      method: task
+      methodDesc: (Ljava/sql/ResultSet;)Lorg/jwcarman/pawl/store/SavedTask;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [96]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#tasks_are_in_the_order_they_were_created()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 283
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [10]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 283
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [10]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#trying_succeeds_when_there_is_no_rival()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 285
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [46]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_change_that_changes_its_own_instance_fails_and_writes_nothing()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 287
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [23]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 287
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [23]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 290
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+      indexes: [56]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 290
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
+      indexes: [56]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 292
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+      indexes: [85]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_can_be_read_while_working_out_a_change()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 301
+      method: lambda$write$0
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedTask;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [6]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#the_next_moment_is_after_now()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 301
+      method: write
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/store/SavedInstance;Lorg/jwcarman/pawl/store/Change$Write;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [118]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#the_next_moment_is_after_now()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 306
       method: create
       methodDesc: (Ljava/lang/String;Ljava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
-      indexes: [97]
+      indexes: [92]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -458,11 +927,11 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 163
-      method: change
+    - line: 333
+      method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
-      indexes: [106]
+      indexes: [101]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:an_instance_says_when_it_was_made_and_last_changed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -470,47 +939,91 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 175
-      method: change
+    - line: 344
+      method: advance
       methodDesc: (Ljava/lang/String;ILjava/util/List;Ljava/util/Optional;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
-      indexes: [24]
+      indexes: [22]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#events_are_kept_in_order_across_changes()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#a_state_stays_until_another_is_saved()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 190
-      method: take
+    - line: 391
+      method: claim
+      methodDesc: (Ljava/time/Instant;I)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [3]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 392
+      method: claim
       methodDesc: (Ljava/time/Instant;I)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [52]
+      indexes: [14]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#ids_may_be_200_characters_in_any_language()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#no_attempt_is_given_longer_than_the_task_has()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 193
-      method: lambda$take$0
+    - line: 393
+      method: lambda$claim$0
+      methodDesc: (Ljava/time/Instant;ILorg/springframework/transaction/TransactionStatus;)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 394
+      method: lambda$claim$0
+      methodDesc: (Ljava/time/Instant;ILorg/springframework/transaction/TransactionStatus;)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [50]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#no_attempt_is_given_longer_than_the_task_has()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 396
+      method: lambda$claim$1
       methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/Store$Claimed;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [6]
+      indexes: [11]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#ids_may_be_200_characters_in_any_language()]
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#no_attempt_is_given_longer_than_the_task_has()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 199
-      method: findSpent
-      methodDesc: (Ljava/lang/Object;II)Ljava/util/List;
+    - line: 403
+      method: spent
+      methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [3]
+      status: SURVIVED
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 406
+      method: spent
+      methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [79]
+      indexes: [83]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -518,11 +1031,11 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 201
-      method: findSpent
-      methodDesc: (Ljava/lang/Object;II)Ljava/util/List;
+    - line: 420
+      method: spent
+      methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
-      indexes: [30]
+      indexes: [33]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -530,11 +1043,11 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 202
-      method: findSpent
-      methodDesc: (Ljava/lang/Object;II)Ljava/util/List;
+    - line: 421
+      method: spent
+      methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
-      indexes: [55]
+      indexes: [60]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
@@ -542,17 +1055,108 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 203
-      method: lambda$findSpent$0
+    - line: 422
+      method: lambda$spent$0
       methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/store/Store$Spent;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [6]
+      indexes: [14]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#spent_tasks_are_those_due_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
       coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 209
-      method: moment
+    - line: 427
+      method: requireNoCaller
+      methodDesc: ()V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.PostgresStoreTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PostgresStoreTest]/[nested-class:Inside_the_callers_transaction]/[method:work_cannot_be_performed()]
+      killingTestClass: org.jwcarman.pawl.PostgresStoreTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 427
+      method: requireNoCaller
+      methodDesc: ()V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 434
+      method: nextDue
+      methodDesc: (Ljava/time/Instant;)Ljava/util/Optional;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
+      indexes: [31]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#the_next_moment_is_after_now()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 446
+      method: afterCommit
+      methodDesc: (Ljava/lang/Runnable;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#with_no_transaction_there_is_no_commit_to_wait_for()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 446
+      method: afterCommit
+      methodDesc: (Ljava/lang/Runnable;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [4]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.PostgresWorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PostgresWorkerTest]/[method:a_task_that_comes_due_before_its_caller_commits_wakes_it()]
+      killingTestClass: org.jwcarman.pawl.PostgresWorkerTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 447
+      method: afterCommit
+      methodDesc: (Ljava/lang/Runnable;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [8]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#with_no_transaction_there_is_no_commit_to_wait_for()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 450
+      method: afterCommit
+      methodDesc: (Ljava/lang/Runnable;)V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [20]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.PostgresWorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PostgresWorkerTest]/[method:a_task_that_comes_due_before_its_caller_commits_wakes_it()]
+      killingTestClass: org.jwcarman.pawl.PostgresWorkerTest
+      coveringTestClasses: [org.jwcarman.pawl.PostgresStoreTest, org.jwcarman.pawl.PostgresWorkerTest]
+    - line: 460
+      method: millis
+      methodDesc: (Ljava/sql/ResultSet;Ljava/lang/String;)Ljava/time/Duration;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [7]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#tasks_are_in_the_order_they_were_created()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+    - line: 464
+      method: utc
       methodDesc: (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [6]
@@ -563,7 +1167,7 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 214
+    - line: 468
       method: instant
       methodDesc: (Ljava/sql/ResultSet;Ljava/lang/String;)Ljava/time/Instant;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -575,27 +1179,14 @@ files:
         org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
         org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 219
-      method: id
-      methodDesc: (Ljava/util/UUID;)Ljava/util/UUID;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [4]
+  - name: org.jwcarman.pawl.postgres.PostgresStore$1
+    mutants:
+    - line: 454
+      method: afterCommit
+      methodDesc: ()V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [5]
       status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#the_next_moment_is_after_now()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
-    - line: 224
-      method: id
-      methodDesc: (Ljava/sql/ResultSet;)Ljava/util/UUID;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [8]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresStorageTest]/[method:org.jwcarman.pawl.test.StoreContract#tasks_are_in_the_order_they_were_created()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresStorageTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresStoreTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresStorageTest]
+      killingTest: org.jwcarman.pawl.PostgresWorkerTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.PostgresWorkerTest]/[method:a_task_that_comes_due_before_its_caller_commits_wakes_it()]
+      killingTestClass: org.jwcarman.pawl.PostgresWorkerTest
+      coveringTestClasses: [org.jwcarman.pawl.PostgresStoreTest, org.jwcarman.pawl.PostgresWorkerTest]
