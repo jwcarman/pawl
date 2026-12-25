@@ -6,6 +6,11 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Fewer round trips to Postgres: an instance and its first new event are saved in one statement, and the
+  worker looks for tasks only after a change that leaves one to perform.
+
 ## [0.1.0] - 2026-12-25
 
 The first release. Until 1.0, a new minor version may change the API and the tables, and may not carry

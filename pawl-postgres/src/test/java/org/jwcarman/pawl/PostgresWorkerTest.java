@@ -20,9 +20,12 @@ import static org.awaitility.Awaitility.await;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -32,6 +35,7 @@ import org.junit.jupiter.api.Timeout;
 import org.jwcarman.pawl.Counter.Command;
 import org.jwcarman.pawl.Counter.Event;
 import org.jwcarman.pawl.Counter.Task;
+import org.jwcarman.pawl.test.VirtualTime;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -89,5 +93,63 @@ class PostgresWorkerTest {
       await().until(() -> reported.size() >= 100);
     }
     assertThat(reported).hasSize(100);
+  }
+
+  @Test
+  void a_task_that_comes_due_before_its_caller_commits_wakes_it() {
+    var time = new VirtualTime(Instant.parse("2026-01-01T12:00:00Z"));
+    var reminders =
+        Backing.POSTGRES
+            .servers(time, new Reminders())
+            .get()
+            .taskHandler(new Reminders.Handler())
+            .engine();
+    var woken = new AtomicInteger();
+    reminders.onWork(woken::incrementAndGet);
+    TransactionTemplate caller =
+        new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
+    caller.executeWithoutResult(status -> {
+      reminders.tell("a", "remind me");
+      time.advance(Reminders.LATER);
+      assertThat(woken).as("before the commit").hasValue(0);
+    });
+    assertThat(woken).hasValue(1);
+  }
+
+  /** Performs a task later than it is asked for. */
+  private static final class Reminders implements Decider<String, String, String, String> {
+    private static final Duration LATER = Duration.ofMinutes(1);
+
+    @Override
+    public String initial() {
+      return "";
+    }
+
+    @Override
+    public String apply(String state, String event) {
+      return event;
+    }
+
+    @Override
+    public Decision<String, String> decide(String state, String command, Instant now) {
+      return happened(command).performAfter(LATER, command);
+    }
+
+    private static final class Handler implements TaskHandler<String, String> {
+      @Override
+      public TaskPolicy policyFor(String task) {
+        return TaskPolicy.once();
+      }
+
+      @Override
+      public TaskOutcome<String> perform(String task, TaskContext context) {
+        return TaskOutcome.done();
+      }
+
+      @Override
+      public Optional<String> onAbandoned(AbandonedTask<String> abandoned, TaskContext context) {
+        return Optional.empty();
+      }
+    }
   }
 }

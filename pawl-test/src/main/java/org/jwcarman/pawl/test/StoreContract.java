@@ -185,11 +185,11 @@ public abstract class StoreContract {
   void events_are_kept_in_order_across_changes() {
     Store store = store();
     write(store, "a", events("one", "two"));
-    write(store, "a", events("three"));
-    assertThat(store.load("a").events()).isEqualTo(3);
-    assertThat(bodies(store.events("a", 0))).containsExactly("one", "two", "three");
-    assertThat(bodies(store.events("a", 2))).containsExactly("three");
-    assertThat(store.events("a", 3)).isEmpty();
+    write(store, "a", events("three", "four"));
+    assertThat(store.load("a").events()).isEqualTo(4);
+    assertThat(bodies(store.events("a", 0))).containsExactly("one", "two", "three", "four");
+    assertThat(bodies(store.events("a", 2))).containsExactly("three", "four");
+    assertThat(store.events("a", 4)).isEmpty();
     assertThat(store.events("a", 0).getFirst().at()).isEqualTo(NOON);
   }
 

@@ -21,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,7 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
+import java.util.stream.Stream;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.TransientCodecException;
@@ -343,8 +345,12 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     listeners.remove(listener);
   }
 
-  /** A result, and what to log about it once it is committed. */
-  private record Noted<R>(R result, List<Runnable> notes) {
+  /**
+   * A result, and what to log about it once it is committed.
+   *
+   * @param due when the first of the tasks the change left can be acted on, if it left any
+   */
+  private record Noted<R>(R result, List<Runnable> notes, Optional<Instant> due) {
     void log() {
       notes.forEach(Runnable::run);
     }
@@ -362,7 +368,10 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   private <R> R announced(Noted<R> made) {
     instances.afterCommit(() -> {
       made.log();
-      listeners.forEach(Runnable::run);
+      // Asked now, not when the change was worked out: a caller may take its time to commit.
+      if (made.due().filter(due -> !due.isAfter(now())).isPresent()) {
+        listeners.forEach(Runnable::run);
+      }
     });
     return made.result();
   }
@@ -371,7 +380,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     return (instanceId, before, task) -> {
       Draft draft = new Draft(instanceId, before, task);
       R result = change.apply(draft);
-      return draft.made(new Noted<>(result, draft.notes));
+      return draft.made(new Noted<>(result, draft.notes, draft.due()));
     };
   }
 
@@ -463,6 +472,13 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
     <R> Instances.Made<S, E, T, R> made(R result) {
       return new Instances.Made<>(result, happened, toSave, created, task);
+    }
+
+    /** The tasks a claim could find because of this: the new ones, and the one it was about. */
+    Optional<Instant> due() {
+      return Stream.concat(created.stream(), task.stream())
+          .map(OpenTask::actionableAt)
+          .min(Comparator.naturalOrder());
     }
 
     S latest() {

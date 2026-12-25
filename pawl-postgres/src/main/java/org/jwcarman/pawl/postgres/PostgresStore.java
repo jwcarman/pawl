@@ -90,6 +90,16 @@ record PostgresStore(
       """
           .formatted(TASK_COLUMNS);
 
+  /**
+   * Added to a statement that writes the instance, so the first event costs no round trip of its
+   * own. It writes a row only if the instance was written, which is what the caller counts.
+   */
+  private static final String AND_ITS_FIRST_EVENT =
+      """
+      INSERT INTO pawl_event (state_machine, instance_id, seq, at, body)
+      SELECT state_machine, instance_id, ?, ?, ? FROM written
+      """;
+
   @Override
   public SavedInstance load(String instanceId) {
     return jdbc.sql(
@@ -269,63 +279,78 @@ record PostgresStore(
   }
 
   private void write(String instanceId, SavedInstance before, Change.Write write) {
-    if (!write.happened().isEmpty()) {
-      int events = before.events() + write.happened().size();
+    List<SavedEvent> happened = write.happened();
+    if (!happened.isEmpty()) {
+      int from = before.events();
       requireOne(
           instanceId,
-          before.events() == 0
-              ? create(instanceId, events, write.state())
-              : advance(instanceId, before.events(), events, write.state()));
-    }
-    int seq = before.events();
-    for (SavedEvent event : write.happened()) {
-      jdbc.sql(
-              """
-              INSERT INTO pawl_event (state_machine, instance_id, seq, at, body)
-              VALUES (?, ?, ?, ?, ?)
-              """)
-          .params(name, instanceId, seq++, utc(event.at()), event.body())
-          .update();
+          from == 0
+              ? create(instanceId, happened, write.state())
+              : advance(instanceId, from, happened, write.state()));
+      for (int i = 1; i < happened.size(); i++) {
+        SavedEvent event = happened.get(i);
+        jdbc.sql(
+                """
+                INSERT INTO pawl_event (state_machine, instance_id, seq, at, body)
+                VALUES (?, ?, ?, ?, ?)
+                """)
+            .params(name, instanceId, from + i, utc(event.at()), event.body())
+            .update();
+      }
     }
     write.created().forEach(task -> insert(instanceId, task));
   }
 
-  private int create(String instanceId, int events, Optional<SavedState> state) {
+  private int create(String instanceId, List<SavedEvent> happened, Optional<SavedState> state) {
+    SavedEvent first = happened.getFirst();
     return jdbc.sql(
             """
-            INSERT INTO pawl_instance (state_machine, instance_id, events, revision, state,
-              state_events, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, now(), now())
-            ON CONFLICT DO NOTHING
-            """)
+            WITH written AS (
+              INSERT INTO pawl_instance (state_machine, instance_id, events, revision, state,
+                state_events, created_at, updated_at)
+              VALUES (?, ?, ?, ?, ?, ?, now(), now())
+              ON CONFLICT DO NOTHING
+              RETURNING state_machine, instance_id)
+            """
+                + AND_ITS_FIRST_EVENT)
         .params(
             name,
             instanceId,
-            events,
+            happened.size(),
             state.map(SavedState::revision).orElse(null),
             state.map(SavedState::body).orElse(null),
-            state.map(SavedState::events).orElse(null))
+            state.map(SavedState::events).orElse(null),
+            0,
+            utc(first.at()),
+            first.body())
         .update();
   }
 
-  private int advance(String instanceId, int from, int to, Optional<SavedState> state) {
-    if (state.isEmpty()) {
-      return jdbc.sql(
-              """
-              UPDATE pawl_instance SET events = ?, updated_at = now()
-              WHERE state_machine = ? AND instance_id = ? AND events = ?
-              """)
-          .params(to, name, instanceId, from)
-          .update();
-    }
-    SavedState saved = state.get();
+  /** A state that is not given stays as it was. */
+  private int advance(
+      String instanceId, int from, List<SavedEvent> happened, Optional<SavedState> state) {
+    SavedEvent first = happened.getFirst();
     return jdbc.sql(
             """
-            UPDATE pawl_instance
-            SET events = ?, revision = ?, state = ?, state_events = ?, updated_at = now()
-            WHERE state_machine = ? AND instance_id = ? AND events = ?
-            """)
-        .params(to, saved.revision(), saved.body(), saved.events(), name, instanceId, from)
+            WITH written AS (
+              UPDATE pawl_instance
+              SET events = ?, revision = COALESCE(?, revision), state = COALESCE(?, state),
+                state_events = COALESCE(?, state_events), updated_at = now()
+              WHERE state_machine = ? AND instance_id = ? AND events = ?
+              RETURNING state_machine, instance_id)
+            """
+                + AND_ITS_FIRST_EVENT)
+        .params(
+            from + happened.size(),
+            state.map(SavedState::revision).orElse(null),
+            state.map(SavedState::body).orElse(null),
+            state.map(SavedState::events).orElse(null),
+            name,
+            instanceId,
+            from,
+            from,
+            utc(first.at()),
+            first.body())
         .update();
   }
 
