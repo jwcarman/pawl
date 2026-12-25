@@ -14,9 +14,9 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 4261027955, hierarchicalHash: fdfa2073}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 2248134788, hierarchicalHash: 183f9f0f7}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 3931010058, hierarchicalHash: 1e848947d}
+- {name: org.jwcarman.pawl.Engine, hash: 3979054850, hierarchicalHash: ed2b8f02}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 2249696590, hierarchicalHash: '173433450'}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 155240578, hierarchicalHash: f66c5784}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Instances, hash: 1853572884, hierarchicalHash: 6e7b4714}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 1869756933, hierarchicalHash: dded8119}
@@ -116,8 +116,8 @@ classPath:
 - {name: org.jwcarman.pawl.autoconfigure.SavedTypesAotProcessorTest$Unrelated, hash: 1336233873,
   hierarchicalHash: f01b5d79}
 - {name: org.jwcarman.pawl.postgres.PostgresStorage, hash: 3104407294, hierarchicalHash: b9097efe}
-- {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 3529357154, hierarchicalHash: d25db762}
-- {name: org.jwcarman.pawl.postgres.PostgresStore$1, hash: 1695155116, hierarchicalHash: 13767bb0e}
+- {name: org.jwcarman.pawl.postgres.PostgresStore, hash: 3148252673, hierarchicalHash: bba68601}
+- {name: org.jwcarman.pawl.postgres.PostgresStore$1, hash: 2180121591, hierarchicalHash: 13d9889f8}
 - {name: org.jwcarman.pawl.store.Change, hash: 248390980, hierarchicalHash: ece2544}
 - {name: org.jwcarman.pawl.store.Change$Fate, hash: 3935527913, hierarchicalHash: f961892d}
 - {name: org.jwcarman.pawl.store.Change$Fate$Over, hash: 2361937634, hierarchicalHash: 1775bb2cb}
@@ -146,8 +146,8 @@ classPath:
 - {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 757966459, hierarchicalHash: 50f0626e}
 - {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3324494441, hierarchicalHash: e9ea7e5c}
 - {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 2978091845, hierarchicalHash: d544cf38}
-- {name: org.jwcarman.pawl.test.StoreContract, hash: 412965096, hierarchicalHash: 189d58e8}
-- {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: fe6c95ad}
+- {name: org.jwcarman.pawl.test.StoreContract, hash: 3077401078, hierarchicalHash: b76d69f6}
+- {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: 19d3ca6bb}
 - {name: org.jwcarman.pawl.test.VirtualTime, hash: 3134191546, hierarchicalHash: bacff7ba}
 files:
 - name: PawlAutoConfiguration.java

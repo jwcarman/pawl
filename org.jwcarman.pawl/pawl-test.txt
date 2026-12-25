@@ -14,9 +14,9 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 4261027955, hierarchicalHash: fdfa2073}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 2248134788, hierarchicalHash: 183f9f0f7}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 3931010058, hierarchicalHash: 1e848947d}
+- {name: org.jwcarman.pawl.Engine, hash: 3979054850, hierarchicalHash: ed2b8f02}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 2249696590, hierarchicalHash: '173433450'}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 155240578, hierarchicalHash: f66c5784}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Instances, hash: 1853572884, hierarchicalHash: 6e7b4714}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 1869756933, hierarchicalHash: dded8119}
@@ -75,7 +75,7 @@ classPath:
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Kept, hash: 407561990, hierarchicalHash: 254d4b5e}
 - {name: org.jwcarman.pawl.test.MemoryStorage$MemoryStore$Placed, hash: 3302301932,
   hierarchicalHash: d1d78544}
-- {name: org.jwcarman.pawl.test.MemoryStorageTest, hash: 3976693296, hierarchicalHash: 105a4df18}
+- {name: org.jwcarman.pawl.test.MemoryStorageTest, hash: 3976693296, hierarchicalHash: 1a474f026}
 - {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
 - {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 4079463625, hierarchicalHash: 116ea68bc}
 - {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 1425334459, hierarchicalHash: 78b79cae}
@@ -95,8 +95,8 @@ classPath:
 - {name: org.jwcarman.pawl.test.PawlFixtureTest$Remarks, hash: 2721384901, hierarchicalHash: 17fddf784}
 - {name: org.jwcarman.pawl.test.PawlFixtureTest$Survey, hash: 1067057162, hierarchicalHash: 11d42edc9}
 - {name: org.jwcarman.pawl.test.PawlFixtureTest$The_rules, hash: 851957634, hierarchicalHash: 11070c541}
-- {name: org.jwcarman.pawl.test.StoreContract, hash: 412965096, hierarchicalHash: 189d58e8}
-- {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: fe6c95ad}
+- {name: org.jwcarman.pawl.test.StoreContract, hash: 3077401078, hierarchicalHash: b76d69f6}
+- {name: org.jwcarman.pawl.test.StoreContract$Rival, hash: 3855563973, hierarchicalHash: 19d3ca6bb}
 - {name: org.jwcarman.pawl.test.VirtualTime, hash: 3134191546, hierarchicalHash: bacff7ba}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest, hash: 1909684587, hierarchicalHash: 71d3796b}
 - {name: org.jwcarman.pawl.test.VirtualTimeTest$Alarm, hash: 4186916974, hierarchicalHash: 16b62c1d9}
@@ -1507,7 +1507,7 @@ files:
       method: events_are_kept_in_order_across_changes
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [33]
+      indexes: [37]
       status: KILLED
       killingTest: org.jwcarman.pawl.test.MemoryStorageTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.test.MemoryStorageTest]/[method:events_are_kept_in_order_across_changes()]
       killingTestClass: org.jwcarman.pawl.test.MemoryStorageTest
@@ -1516,7 +1516,7 @@ files:
       method: events_are_kept_in_order_across_changes
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [91]
+      indexes: [103]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.test.MemoryStorageTest]
     - line: 199
