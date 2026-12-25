@@ -14,9 +14,9 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$After, hash: 3543690892, hierarchicalHash: 1c611db44}
 - {name: org.jwcarman.pawl.Decision$When$At, hash: 4168443499, hierarchicalHash: 1eb4ed323}
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
-- {name: org.jwcarman.pawl.Engine, hash: 4122808355, hierarchicalHash: f5bd1023}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 1756189456, hierarchicalHash: 15e6a6333}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 3931010058, hierarchicalHash: 1e00b842d}
+- {name: org.jwcarman.pawl.Engine, hash: 4261027955, hierarchicalHash: fdfa2073}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 2248134788, hierarchicalHash: 183f9f0f7}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 3931010058, hierarchicalHash: 1e848947d}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Instances, hash: 1853572884, hierarchicalHash: 6e7b4714}
 - {name: org.jwcarman.pawl.Instances$Codecs, hash: 1869756933, hierarchicalHash: dded8119}
@@ -45,10 +45,10 @@ classPath:
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
 - {name: org.jwcarman.pawl.TaskHandler, hash: 2826300451, hierarchicalHash: a875ec23}
 - {name: org.jwcarman.pawl.TaskObservation, hash: 2591842283, hierarchicalHash: 12b2c543f}
-- {name: org.jwcarman.pawl.TaskOutcome, hash: 1073817571, hierarchicalHash: '400127e3'}
-- {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2062471407, hierarchicalHash: baeff8d2}
-- {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1412940323, hierarchicalHash: 9438ea06}
-- {name: org.jwcarman.pawl.TaskPolicy, hash: 2602306630, hierarchicalHash: 9b1c0c46}
+- {name: org.jwcarman.pawl.TaskOutcome, hash: 2197565856, hierarchicalHash: 82fc31a0}
+- {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2368983294, hierarchicalHash: 11030029e}
+- {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1719452210, hierarchicalHash: e978f3d2}
+- {name: org.jwcarman.pawl.TaskPolicy, hash: 3744467471, hierarchicalHash: df300a0f}
 - {name: org.jwcarman.pawl.TestableStateMachine, hash: 4273266557, hierarchicalHash: feb4df7d}
 - {name: org.jwcarman.pawl.Trouble, hash: 3559353567, hierarchicalHash: d4276cdf}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
@@ -142,7 +142,7 @@ classPath:
 - {name: org.jwcarman.pawl.test.PawlFixture, hash: 599964659, hierarchicalHash: 23c2bbf3}
 - {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 4079463625, hierarchicalHash: 116ea68bc}
 - {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 1425334459, hierarchicalHash: 78b79cae}
-- {name: org.jwcarman.pawl.test.PawlFixture$Then, hash: 2311293327, hierarchicalHash: ad864582}
+- {name: org.jwcarman.pawl.test.PawlFixture$Then, hash: 2216598422, hierarchicalHash: a7e15789}
 - {name: org.jwcarman.pawl.test.PawlFixture$Unperformed, hash: 757966459, hierarchicalHash: 50f0626e}
 - {name: org.jwcarman.pawl.test.PawlFixture$When, hash: 3324494441, hierarchicalHash: e9ea7e5c}
 - {name: org.jwcarman.pawl.test.PawlFixture$With, hash: 2978091845, hierarchicalHash: d544cf38}

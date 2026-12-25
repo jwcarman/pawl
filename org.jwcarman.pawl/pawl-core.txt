@@ -5,12 +5,12 @@ classPath:
 - {name: org.jwcarman.pawl.AbandonedTask$Known, hash: 3869810515, hierarchicalHash: 12e3a3c6d}
 - {name: org.jwcarman.pawl.AbandonedTask$Lost, hash: 4289703372, hierarchicalHash: 147414ae6}
 - {name: org.jwcarman.pawl.AbandonedTask$Unreadable, hash: 4175181649, hierarchicalHash: 1406dd46b}
-- {name: org.jwcarman.pawl.AttemptTest, hash: 1019695893, hierarchicalHash: 3cc75315}
-- {name: org.jwcarman.pawl.AttemptTest$Diary, hash: 16497867, hierarchicalHash: 3dc30fe0}
-- {name: org.jwcarman.pawl.AttemptTest$Errand, hash: 2208454912, hierarchicalHash: c069ac15}
-- {name: org.jwcarman.pawl.AttemptTest$Errands, hash: 3352418985, hierarchicalHash: 104992dbe}
-- {name: org.jwcarman.pawl.AttemptTest$Listening, hash: 1413716317, hierarchicalHash: 910aec72}
-- {name: org.jwcarman.pawl.AttemptTest$Work, hash: 765040642, hierarchicalHash: 6a60eb17}
+- {name: org.jwcarman.pawl.AttemptTest, hash: 3488765666, hierarchicalHash: cff256e2}
+- {name: org.jwcarman.pawl.AttemptTest$Diary, hash: 16497867, hierarchicalHash: d0ee13ad}
+- {name: org.jwcarman.pawl.AttemptTest$Errand, hash: 2208454912, hierarchicalHash: 15394afe2}
+- {name: org.jwcarman.pawl.AttemptTest$Errands, hash: 3352418985, hierarchicalHash: 197c4318b}
+- {name: org.jwcarman.pawl.AttemptTest$Listening, hash: 1413716317, hierarchicalHash: 12435f03f}
+- {name: org.jwcarman.pawl.AttemptTest$Work, hash: 765040642, hierarchicalHash: fd8beee4}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
 - {name: org.jwcarman.pawl.BackoffTest, hash: 910272489, hierarchicalHash: 3641a7e9}
 - {name: org.jwcarman.pawl.BrokenCodeTest, hash: 500633276, hierarchicalHash: 1dd70ebc}
@@ -28,7 +28,7 @@ classPath:
 - {name: org.jwcarman.pawl.Counter$Event, hash: 2260974122, hierarchicalHash: d36eceea}
 - {name: org.jwcarman.pawl.Counter$Event$Added, hash: 39999036, hierarchicalHash: '89261066'}
 - {name: org.jwcarman.pawl.Counter$Event$Reported, hash: 2295550058, hierarchicalHash: 10f970a94}
-- {name: org.jwcarman.pawl.Counter$Reporter, hash: 1209319479, hierarchicalHash: 94bfd4f7}
+- {name: org.jwcarman.pawl.Counter$Reporter, hash: 3262562997, hierarchicalHash: 10f21d775}
 - {name: org.jwcarman.pawl.Counter$Task, hash: 799319771, hierarchicalHash: 7c4fbb9b}
 - {name: org.jwcarman.pawl.Counter$Task$Report, hash: 2780518667, hierarchicalHash: d55fffe6}
 - {name: org.jwcarman.pawl.Decider, hash: 696560211, hierarchicalHash: 2984aa53}
@@ -66,9 +66,9 @@ classPath:
 - {name: org.jwcarman.pawl.DeclaredTypesTest$Queueing, hash: 3055940309, hierarchicalHash: 111a2260a}
 - {name: org.jwcarman.pawl.DeclaredTypesTest$Telling, hash: 93243995, hierarchicalHash: 610afd90}
 - {name: org.jwcarman.pawl.DeclaredTypesTest$Vague, hash: 3143252456, hierarchicalHash: 116d66d1d}
-- {name: org.jwcarman.pawl.Engine, hash: 4122808355, hierarchicalHash: f5bd1023}
-- {name: org.jwcarman.pawl.Engine$Draft, hash: 1756189456, hierarchicalHash: 15e6a6333}
-- {name: org.jwcarman.pawl.Engine$Noted, hash: 3931010058, hierarchicalHash: 1e00b842d}
+- {name: org.jwcarman.pawl.Engine, hash: 4261027955, hierarchicalHash: fdfa2073}
+- {name: org.jwcarman.pawl.Engine$Draft, hash: 2248134788, hierarchicalHash: 183f9f0f7}
+- {name: org.jwcarman.pawl.Engine$Noted, hash: 3931010058, hierarchicalHash: 1e848947d}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.IdsTest, hash: 1991947787, hierarchicalHash: 76bab60b}
 - {name: org.jwcarman.pawl.Instances, hash: 1853572884, hierarchicalHash: 6e7b4714}
@@ -77,14 +77,14 @@ classPath:
 - {name: org.jwcarman.pawl.Instances$Step, hash: 18081747, hierarchicalHash: 6f8f2ee7}
 - {name: org.jwcarman.pawl.Notebook, hash: 569170254, hierarchicalHash: 21ecd94e}
 - {name: org.jwcarman.pawl.Notebook$Job, hash: 3598731365, hierarchicalHash: f86d21b3}
-- {name: org.jwcarman.pawl.Notebook$Jobs, hash: 573643567, hierarchicalHash: 441df47d}
+- {name: org.jwcarman.pawl.Notebook$Jobs, hash: 1954291124, hierarchicalHash: 9668f702}
 - {name: org.jwcarman.pawl.Notebook$Work, hash: 1789507931, hierarchicalHash: 8c9692a9}
 - {name: org.jwcarman.pawl.Observations, hash: 2366334071, hierarchicalHash: 8d0b6477}
 - {name: org.jwcarman.pawl.ObservationsTest, hash: 1100601287, hierarchicalHash: 4199d7c7}
 - {name: org.jwcarman.pawl.ObservationsTest$Collecting, hash: 578456859, hierarchicalHash: '641464e2'}
 - {name: org.jwcarman.pawl.ObservationsTest$Metrics, hash: 1741774033, hierarchicalHash: a96b3498}
 - {name: org.jwcarman.pawl.ObservationsTest$Metrics$1, hash: 2524551792, hierarchicalHash: fe4af741}
-- {name: org.jwcarman.pawl.ObservationsTest$Traces, hash: 1906318858, hierarchicalHash: b339f5d1}
+- {name: org.jwcarman.pawl.ObservationsTest$Traces, hash: 591274120, hierarchicalHash: 64d7f84f}
 - {name: org.jwcarman.pawl.OpenTask, hash: 1672896514, hierarchicalHash: 63b66002}
 - {name: org.jwcarman.pawl.OpenTask$Content, hash: 3830025422, hierarchicalHash: 147ffecd0}
 - {name: org.jwcarman.pawl.OpenTask$Content$Readable, hash: 4200852389, hierarchicalHash: 1dead7873}
@@ -114,11 +114,11 @@ classPath:
 - {name: org.jwcarman.pawl.SavedStateTest, hash: 3109426666, hierarchicalHash: b95615ea}
 - {name: org.jwcarman.pawl.SavedStateTest$Counters, hash: 3358996025, hierarchicalHash: 1818c4c23}
 - {name: org.jwcarman.pawl.SavedStateTest$Doubling, hash: 2758949553, hierarchicalHash: 1aa73655b}
-- {name: org.jwcarman.pawl.SavedTaskTest, hash: 384300515, hierarchicalHash: 16e7f5e3}
-- {name: org.jwcarman.pawl.SavedTaskTest$Settling, hash: 3920904394, hierarchicalHash: 1009c36ad}
-- {name: org.jwcarman.pawl.SavedTaskTest$That_cannot_be_read, hash: 2280723425, hierarchicalHash: 9ed909c4}
+- {name: org.jwcarman.pawl.SavedTaskTest, hash: 1989998689, hierarchicalHash: 769cf861}
+- {name: org.jwcarman.pawl.SavedTaskTest$Settling, hash: 3920904394, hierarchicalHash: 16051392b}
+- {name: org.jwcarman.pawl.SavedTaskTest$That_cannot_be_read, hash: 2280723425, hierarchicalHash: fe8e0c42}
 - {name: org.jwcarman.pawl.SavedTaskTest$With_two_attempts_running, hash: 114893395,
-  hierarchicalHash: 1dc11836}
+  hierarchicalHash: 7d761ab4}
 - {name: org.jwcarman.pawl.Shelf, hash: 4181064269, hierarchicalHash: f935fa4d}
 - {name: org.jwcarman.pawl.Shelf$Books, hash: 3360338628, hierarchicalHash: 1c180ad11}
 - {name: org.jwcarman.pawl.Shelf$Books$Waiting, hash: 2540562698, hierarchicalHash: 15fb89bce}
@@ -135,11 +135,11 @@ classPath:
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
 - {name: org.jwcarman.pawl.TaskHandler, hash: 2826300451, hierarchicalHash: a875ec23}
 - {name: org.jwcarman.pawl.TaskObservation, hash: 2591842283, hierarchicalHash: 12b2c543f}
-- {name: org.jwcarman.pawl.TaskOutcome, hash: 1073817571, hierarchicalHash: '400127e3'}
-- {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2062471407, hierarchicalHash: baeff8d2}
-- {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1412940323, hierarchicalHash: 9438ea06}
-- {name: org.jwcarman.pawl.TaskPolicy, hash: 2602306630, hierarchicalHash: 9b1c0c46}
-- {name: org.jwcarman.pawl.TaskPolicyTest, hash: 1892493101, hierarchicalHash: 70cd272d}
+- {name: org.jwcarman.pawl.TaskOutcome, hash: 2197565856, hierarchicalHash: 82fc31a0}
+- {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2368983294, hierarchicalHash: 11030029e}
+- {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1719452210, hierarchicalHash: e978f3d2}
+- {name: org.jwcarman.pawl.TaskPolicy, hash: 3744467471, hierarchicalHash: df300a0f}
+- {name: org.jwcarman.pawl.TaskPolicyTest, hash: 3795461083, hierarchicalHash: e23a23db}
 - {name: org.jwcarman.pawl.TestableStateMachine, hash: 4273266557, hierarchicalHash: feb4df7d}
 - {name: org.jwcarman.pawl.TransformTest, hash: 966783945, hierarchicalHash: 399ff3c9}
 - {name: org.jwcarman.pawl.TransformTest$1, hash: 725921715, hierarchicalHash: 64e4a37c}
@@ -174,7 +174,7 @@ classPath:
 - {name: org.jwcarman.pawl.Worker, hash: 3594356335, hierarchicalHash: d63d866f}
 - {name: org.jwcarman.pawl.WorkerTest, hash: 109854551, hierarchicalHash: 68c3f57}
 - {name: org.jwcarman.pawl.WorkerTest$1, hash: 924672811, hierarchicalHash: 3da9a282}
-- {name: org.jwcarman.pawl.WorkerTest$Holding, hash: 28844497, hierarchicalHash: '8446128'}
+- {name: org.jwcarman.pawl.WorkerTest$Holding, hash: 2323981391, hierarchicalHash: 911163a6}
 - {name: org.jwcarman.pawl.store.Change, hash: 248390980, hierarchicalHash: ece2544}
 - {name: org.jwcarman.pawl.store.Change$Fate, hash: 3935527913, hierarchicalHash: f961892d}
 - {name: org.jwcarman.pawl.store.Change$Fate$Over, hash: 2361937634, hierarchicalHash: 1775bb2cb}
@@ -1278,7 +1278,7 @@ files:
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
       indexes: [43]
-      status: SURVIVED
+      status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
@@ -1856,10 +1856,10 @@ files:
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
     - line: 413
-      method: record
+      method: save
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [5]
+      indexes: [6]
       status: KILLED
       killingTest: org.jwcarman.pawl.ObservationsTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.ObservationsTest]/[nested-class:Metrics]/[method:count_what_tasks_have_to_say()]
       killingTestClass: org.jwcarman.pawl.ObservationsTest
@@ -1869,10 +1869,10 @@ files:
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
     - line: 413
-      method: record
+      method: save
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [5]
+      indexes: [6]
       status: KILLED
       killingTest: org.jwcarman.pawl.ObservationsTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.ObservationsTest]/[nested-class:Traces]/[method:begin_again_even_without_links()]
       killingTestClass: org.jwcarman.pawl.ObservationsTest
@@ -1882,31 +1882,31 @@ files:
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
     - line: 417
-      method: lambda$record$0
+      method: lambda$save$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;Ljava/util/Optional;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [20]
       status: KILLED
-      killingTest: org.jwcarman.pawl.TroubleTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TroubleTest]/[method:a_task_somebody_else_has_just_taken_or_finished_is_left_alone()]
-      killingTestClass: org.jwcarman.pawl.TroubleTest
+      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:an_answer_that_is_not_used_is_logged()]
+      killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
     - line: 420
-      method: lambda$record$1
+      method: lambda$save$1
       methodDesc: (Ljava/util/Optional;Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;Lorg/jwcarman/pawl/Engine$Draft;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [9]
       status: KILLED
-      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_task_that_came_due_while_every_server_was_down_is_still_performed()]
+      killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:an_answer_that_is_not_used_is_logged()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
     - line: 422
-      method: lambda$record$2
+      method: lambda$save$2
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;Lorg/jwcarman/pawl/Engine$Draft;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [7]
@@ -1914,45 +1914,6 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
     - line: 427
-      method: hasCommand
-      methodDesc: (Lorg/jwcarman/pawl/TaskOutcome;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.experimental.SwitchMutator
-      indexes: [15]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:a_task_with_nothing_to_say_is_simply_over()]
-      killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 427
-      method: hasCommand
-      methodDesc: (Lorg/jwcarman/pawl/TaskOutcome;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
-      indexes: [60]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.ObservationsTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.ObservationsTest]/[nested-class:Metrics]/[method:count_what_tasks_have_to_say()]
-      killingTestClass: org.jwcarman.pawl.ObservationsTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 427
-      method: hasCommand
-      methodDesc: (Lorg/jwcarman/pawl/TaskOutcome;)Z
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
-      indexes: [60]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.ObservationsTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.ObservationsTest]/[nested-class:Traces]/[method:begin_again_even_without_links()]
-      killingTestClass: org.jwcarman.pawl.ObservationsTest
-      coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
-        org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.ReplyTest,
-        org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
-        org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
-        org.jwcarman.pawl.WorkerTest]
-    - line: 434
       method: contextOf
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Lorg/jwcarman/pawl/TaskContext;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1965,7 +1926,7 @@ files:
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 440
+    - line: 433
       method: lambda$failed$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;Lorg/jwcarman/pawl/Engine$Draft;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1977,7 +1938,7 @@ files:
         org.jwcarman.pawl.WorkerTest]
   - name: org.jwcarman.pawl.Engine$Draft
     mutants:
-    - line: 468
+    - line: 461
       method: tracedBy
       methodDesc: (Ljava/util/Optional;)Lorg/jwcarman/pawl/Engine$Draft;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1990,7 +1951,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 472
+    - line: 465
       method: made
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Instances$Made;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2003,7 +1964,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 476
+    - line: 469
       method: latest
       methodDesc: ()Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2016,7 +1977,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 476
+    - line: 469
       method: latest
       methodDesc: ()Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2027,7 +1988,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 481
+    - line: 474
       method: latest
       methodDesc: ()Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2040,7 +2001,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 492
+    - line: 485
       method: happen
       methodDesc: (Ljava/lang/Object;Ljava/util/List;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -2053,7 +2014,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 493
+    - line: 486
       method: happen
       methodDesc: (Ljava/lang/Object;Ljava/util/List;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -2066,7 +2027,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 493
+    - line: 486
       method: happen
       methodDesc: (Ljava/lang/Object;Ljava/util/List;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2079,7 +2040,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 493
+    - line: 486
       method: happen
       methodDesc: (Ljava/lang/Object;Ljava/util/List;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2092,7 +2053,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 497
+    - line: 490
       method: happen
       methodDesc: (Ljava/lang/Object;Ljava/util/List;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2103,7 +2064,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 503
+    - line: 496
       method: step
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2116,7 +2077,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 503
+    - line: 496
       method: step
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2129,7 +2090,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 504
+    - line: 497
       method: step
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2139,7 +2100,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ObservationsTest
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 507
+    - line: 500
       method: step
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2152,7 +2113,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 508
+    - line: 501
       method: step
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2165,7 +2126,7 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 513
+    - line: 506
       method: create
       methodDesc: (Lorg/jwcarman/pawl/Decision$Planned;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.experimental.SwitchMutator
@@ -2178,14 +2139,14 @@ files:
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 518
+    - line: 511
       method: create
       methodDesc: (Lorg/jwcarman/pawl/Decision$Planned;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [75]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest]
-    - line: 518
+    - line: 511
       method: create
       methodDesc: (Lorg/jwcarman/pawl/Decision$Planned;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2194,7 +2155,7 @@ files:
       killingTest: org.jwcarman.pawl.AttemptTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.AttemptTest]/[method:work_can_wait_for_a_moment()]
       killingTestClass: org.jwcarman.pawl.AttemptTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest]
-    - line: 533
+    - line: 526
       method: lambda$reply$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -2204,7 +2165,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 533
+    - line: 526
       method: lambda$reply$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
@@ -2214,7 +2175,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 533
+    - line: 526
       method: lambda$reply$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2224,7 +2185,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 533
+    - line: 526
       method: lambda$reply$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2234,7 +2195,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 533
+    - line: 526
       method: lambda$reply$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2244,7 +2205,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 533
+    - line: 526
       method: reply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2254,7 +2215,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ObservationsTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 533
+    - line: 526
       method: reply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2264,7 +2225,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 534
+    - line: 527
       method: reply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2274,7 +2235,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ObservationsTest
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 537
+    - line: 530
       method: reply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2284,7 +2245,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 537
+    - line: 530
       method: reply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2294,7 +2255,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 540
+    - line: 533
       method: reply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2304,7 +2265,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 546
+    - line: 539
       method: lambda$settle$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2315,7 +2276,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 546
+    - line: 539
       method: lambda$settle$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2326,7 +2287,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 547
+    - line: 540
       method: lambda$settle$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2337,7 +2298,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 547
+    - line: 540
       method: lambda$settle$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -2346,7 +2307,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:looks_again_later_when_the_instance_cannot_be_read()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
-    - line: 547
+    - line: 540
       method: lambda$settle$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_IF
@@ -2355,7 +2316,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:leaves_a_task_that_can_still_be_performed()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
-    - line: 547
+    - line: 540
       method: lambda$settle$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2366,7 +2327,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 548
+    - line: 541
       method: settle
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2375,7 +2336,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 549
+    - line: 542
       method: settle
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -2386,7 +2347,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 549
+    - line: 542
       method: settle
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2397,7 +2358,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 553
+    - line: 546
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2408,7 +2369,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 553
+    - line: 546
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2419,7 +2380,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 554
+    - line: 547
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2428,7 +2389,7 @@ files:
       killingTest: org.jwcarman.pawl.TransformTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TransformTest]/[method:a_task_that_cannot_be_read_for_any_other_reason_is_abandoned_at_its_deadline()]
       killingTestClass: org.jwcarman.pawl.TransformTest
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 554
+    - line: 547
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2437,14 +2398,14 @@ files:
       killingTest: org.jwcarman.pawl.TransformTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TransformTest]/[nested-class:A_transform_that_is_out_of_order]/[method:does_not_pass_for_a_task_that_cannot_be_read()]
       killingTestClass: org.jwcarman.pawl.TransformTest
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 555
+    - line: 548
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [40]
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 562
+    - line: 555
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2453,7 +2414,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:Settling]/[method:looks_again_later_when_the_instance_cannot_be_read()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest]
-    - line: 565
+    - line: 558
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2462,7 +2423,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 567
+    - line: 560
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2473,7 +2434,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 567
+    - line: 560
       method: settle
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2484,7 +2445,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 571
+    - line: 564
       method: isExpired
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2495,7 +2456,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 571
+    - line: 564
       method: isExpired
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2506,7 +2467,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 575
+    - line: 568
       method: maxAttempts
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
@@ -2518,7 +2479,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 579
+    - line: 572
       method: handBack
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2528,7 +2489,7 @@ files:
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 579
+    - line: 572
       method: handBack
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2538,14 +2499,14 @@ files:
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 580
+    - line: 573
       method: handBack
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
       indexes: [10]
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest]
-    - line: 582
+    - line: 575
       method: handBack
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -2555,7 +2516,7 @@ files:
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 582
+    - line: 575
       method: handBack
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2565,7 +2526,7 @@ files:
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 583
+    - line: 576
       method: handBack
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -2573,7 +2534,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 589
+    - line: 582
       method: lookAgain
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2581,7 +2542,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 589
+    - line: 582
       method: lookAgain
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/RuntimeException;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2591,7 +2552,7 @@ files:
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest]
-    - line: 603
+    - line: 596
       method: lambda$putOff$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Lorg/jwcarman/pawl/OpenTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2599,7 +2560,7 @@ files:
       status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 604
+    - line: 597
       method: putOff
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -2607,7 +2568,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 608
+    - line: 601
       method: expired
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Lorg/jwcarman/pawl/AbandonedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.experimental.SwitchMutator
@@ -2618,7 +2579,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 608
+    - line: 601
       method: expired
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Lorg/jwcarman/pawl/AbandonedTask;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2629,7 +2590,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.BrokenCodeTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 617
+    - line: 610
       method: finished
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.experimental.SwitchMutator
@@ -2642,7 +2603,7 @@ files:
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 617
+    - line: 610
       method: finished
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2655,7 +2616,7 @@ files:
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 619
+    - line: 612
       method: finished
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2663,7 +2624,7 @@ files:
       status: SURVIVED
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 619
+    - line: 612
       method: finished
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/TaskOutcome;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2673,7 +2634,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.ObservationsTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 632
+    - line: 625
       method: answered
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/util/Optional;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2685,7 +2646,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 632
+    - line: 625
       method: answered
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/util/Optional;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2697,7 +2658,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 641
+    - line: 634
       method: answered
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/util/Optional;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2706,7 +2667,7 @@ files:
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[nested-class:With_two_attempts_running]/[method:an_answer_that_is_not_used_is_logged()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
-    - line: 644
+    - line: 637
       method: answered
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/util/Optional;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2718,7 +2679,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 648
+    - line: 641
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2730,7 +2691,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 648
+    - line: 641
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2742,14 +2703,14 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 649
+    - line: 642
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [10]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.WorkerTest]
-    - line: 651
+      coveringTestClasses: [org.jwcarman.pawl.SavedTaskTest]
+    - line: 644
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2761,7 +2722,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 652
+    - line: 645
       method: failed
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)Lorg/jwcarman/pawl/Receipt;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -2771,7 +2732,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 657
+    - line: 650
       method: tryAgainOrAbandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
@@ -2783,7 +2744,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 657
+    - line: 650
       method: tryAgainOrAbandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
@@ -2795,7 +2756,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 657
+    - line: 650
       method: tryAgainOrAbandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2805,7 +2766,7 @@ files:
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 657
+    - line: 650
       method: tryAgainOrAbandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2815,7 +2776,7 @@ files:
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 658
+    - line: 651
       method: tryAgainOrAbandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Ljava/lang/Exception;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2826,7 +2787,7 @@ files:
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 677
+    - line: 670
       method: lambda$abandon$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2838,11 +2799,11 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 686
+    - line: 674
       method: lambda$abandon$1
-      methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
+      methodDesc: (Lorg/jwcarman/pawl/AbandonedTask;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [49]
+      indexes: [9]
       status: KILLED
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:what_finally_failed_a_task_is_logged()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
@@ -2850,11 +2811,11 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 686
+    - line: 674
       method: lambda$abandon$1
-      methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
+      methodDesc: (Lorg/jwcarman/pawl/AbandonedTask;Lorg/jwcarman/pawl/OpenTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [49]
+      indexes: [9]
       status: KILLED
       killingTest: org.jwcarman.pawl.SavedTaskTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SavedTaskTest]/[method:a_task_abandoned_untried_was_attempted_no_times()]
       killingTestClass: org.jwcarman.pawl.SavedTaskTest
@@ -2862,7 +2823,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 689
+    - line: 684
       method: abandon
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/AbandonedTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -2874,7 +2835,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 694
+    - line: 689
       method: lambda$stillOurs$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2886,7 +2847,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.WorkerTest]
-    - line: 694
+    - line: 689
       method: lambda$stillOurs$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -2896,7 +2857,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.WorkerTest]
-    - line: 694
+    - line: 689
       method: lambda$stillOurs$0
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2906,7 +2867,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.WorkerTest]
-    - line: 694
+    - line: 689
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -2918,7 +2879,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.WorkerTest]
-    - line: 694
+    - line: 689
       method: stillOurs
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -2930,7 +2891,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.WorkerTest]
-    - line: 695
+    - line: 690
       method: lambda$stillOurs$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -2942,7 +2903,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TransformTest, org.jwcarman.pawl.WorkerTest]
-    - line: 695
+    - line: 690
       method: lambda$stillOurs$1
       methodDesc: (Lorg/jwcarman/pawl/OpenTask;Lorg/jwcarman/pawl/OpenTask;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -5197,7 +5158,7 @@ files:
       methodDesc: (Ljava/lang/Object;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [32]
-      status: SURVIVED
+      status: TIMED_OUT
       coveringTestClasses: [org.jwcarman.pawl.AttemptTest, org.jwcarman.pawl.BrokenCodeTest,
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.PrivateDataTest,
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedBodiesTest,
@@ -5835,7 +5796,7 @@ files:
   classes:
   - name: org.jwcarman.pawl.TaskOutcome
     mutants:
-    - line: 36
+    - line: 39
       method: tell
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/TaskOutcome;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -5847,7 +5808,7 @@ files:
         org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.OwnCodecsTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 41
+    - line: 44
       method: done
       methodDesc: ()Lorg/jwcarman/pawl/TaskOutcome;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -5856,7 +5817,7 @@ files:
       killingTest: org.jwcarman.pawl.RunningStateMachineTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.RunningStateMachineTest]/[method:a_task_with_nothing_to_say_is_simply_over()]
       killingTestClass: org.jwcarman.pawl.RunningStateMachineTest
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.RunningStateMachineTest]
-    - line: 49
+    - line: 52
       method: awaitReply
       methodDesc: ()Lorg/jwcarman/pawl/TaskOutcome;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -5866,7 +5827,7 @@ files:
       killingTestClass: org.jwcarman.pawl.ReplyTest
       coveringTestClasses: [org.jwcarman.pawl.ObservationsTest, org.jwcarman.pawl.ReplyTest,
         org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedTaskTest]
-    - line: 54
+    - line: 57
       method: tellAndAwaitReply
       methodDesc: (Ljava/lang/Object;)Lorg/jwcarman/pawl/TaskOutcome;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -5989,12 +5950,12 @@ files:
       method: once
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/TaskPolicy;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [23]
+      indexes: [27]
       status: KILLED
       killingTest: org.jwcarman.pawl.TaskPolicyTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.TaskPolicyTest]/[method:an_attempt_longer_than_the_usual_week_extends_the_whole_task()]
       killingTestClass: org.jwcarman.pawl.TaskPolicyTest
       coveringTestClasses: [org.jwcarman.pawl.TaskPolicyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 63
+    - line: 65
       method: retrying
       methodDesc: (I)Lorg/jwcarman/pawl/TaskPolicy;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -6007,7 +5968,7 @@ files:
         org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest, org.jwcarman.pawl.SavedStateTest,
         org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TaskPolicyTest, org.jwcarman.pawl.TransformTest,
         org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.VerifyTest, org.jwcarman.pawl.WorkerTest]
-    - line: 71
+    - line: 73
       method: attemptTimeout
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/TaskPolicy;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -6017,7 +5978,7 @@ files:
       killingTestClass: org.jwcarman.pawl.TaskPolicyTest
       coveringTestClasses: [org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest,
         org.jwcarman.pawl.TaskPolicyTest, org.jwcarman.pawl.TroubleTest, org.jwcarman.pawl.WorkerTest]
-    - line: 75
+    - line: 77
       method: backoff
       methodDesc: (Lorg/jwcarman/pawl/Backoff;)Lorg/jwcarman/pawl/TaskPolicy;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -6029,8 +5990,8 @@ files:
         org.jwcarman.pawl.PrivateDataTest, org.jwcarman.pawl.ReplyTest, org.jwcarman.pawl.RunningStateMachineTest,
         org.jwcarman.pawl.SavedStateTest, org.jwcarman.pawl.SavedTaskTest, org.jwcarman.pawl.TroubleTest,
         org.jwcarman.pawl.WorkerTest]
-    - line: 80
-      method: within
+    - line: 81
+      method: totalTimeout
       methodDesc: (Ljava/time/Duration;)Lorg/jwcarman/pawl/TaskPolicy;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [13]
