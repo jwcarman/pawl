@@ -213,7 +213,9 @@ public final class OrderMachine {
     }
 
     default State unexpected(Event event) {
-      throw new IllegalStateException(event + " cannot happen in " + this);
+      // Their names, not what is in them: this may be logged.
+      throw new IllegalStateException(
+          event.getClass().getSimpleName() + " cannot happen in " + getClass().getSimpleName());
     }
   }
 

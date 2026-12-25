@@ -42,8 +42,7 @@ If that one attempt is lost, `onAbandoned` hears of it, and nobody tries again.
 | `done()` | finished, and it does not need to |
 | `awaitReply()` | somebody has been asked, and [the answer comes later](replies.md) |
 | `tellAndAwaitReply(command)` | the same, with something to say now |
-| `failed(command, cause)` | this attempt failed, and the state machine should hear so now |
-| throw anything | this attempt failed, and there is nothing to say |
+| throw anything | this attempt failed, and there may be another |
 
 "The card was declined" is an answer, so `tell` it. "The gateway did not respond" is not, so throw.
 
@@ -68,7 +67,7 @@ var policy =
 
 `within` covers everything: queueing, attempts, pauses, waiting for a reply, and time when every server
 is down. Make it short only when late is worse than never. **A task that waits for
-a person needs a longer one than the usual hour.**
+a person may need longer than the usual week.**
 
 The policy is saved with the task. Changing it in code affects new tasks and not those already
 waiting.
@@ -92,9 +91,9 @@ public Optional<Command> onAbandoned(
         case AbandonedTask.Known<Task> known ->
             switch (known.task()) {
               case Task.AskManager _ -> new Command.RecordNoAnswer();
-              case Task.OrderItem _ -> new Command.RecordNoOrder();
+              case Task.OrderItem _ -> new Command.ReportProblem();
             };
-        case AbandonedTask.Unreadable<Task> _ -> new Command.RecordNoOrder();
+        case AbandonedTask.Unreadable<Task> _ -> new Command.ReportProblem();
       });
 }
 ```
@@ -110,7 +109,7 @@ The first three are `Known`: it is known which task it was, which is often all t
 has the instance and task ids, and the number of the last attempt, which is zero if there never was one.
 
 **Abandoned does not mean not done.** The work may have happened and only the answer been lost. That is
-why the example says `RecordNoOrder`, and leads to a state that asks a person to look.
+why the example says `ReportProblem`, and leads to a state that asks a person to look.
 
 If `onAbandoned` itself fails, or the rules fail on what it says, the task is kept and tried again every
 minute, with an error in the log each time.

@@ -38,7 +38,8 @@ import java.util.function.Function;
  * <p>A store keeps bodies as the bytes it is given and knows nothing of what is in them. Moments
  * come in whole milliseconds.
  *
- * <p>{@code StoreContract} in {@code pawl-test} holds the tests every store must pass.
+ * <p>{@code StoreContract} in {@code pawl-test} holds the tests every store must pass. Until 1.0
+ * this interface may change in any release, so a store of your own may need changing with it.
  */
 public interface Store {
 

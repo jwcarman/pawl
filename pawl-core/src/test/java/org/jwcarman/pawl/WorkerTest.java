@@ -26,6 +26,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -140,6 +141,43 @@ class WorkerTest {
     closer.join();
     assertThat(reported).hasSize(1);
     assertThat(counters.openTasks(reported.getFirst())).isEmpty();
+  }
+
+  @Test
+  void closing_does_not_wait_for_an_attempt_that_is_out_of_time() throws Exception {
+    CountDownLatch started = new CountDownLatch(1);
+    CountDownLatch interrupted = new CountDownLatch(1);
+    TaskHandler<Notebook.Job, String> stuck =
+        new TaskHandler<>() {
+          @Override
+          public TaskPolicy policyFor(Notebook.Job job) {
+            return TaskPolicy.once().attemptTimeout(Duration.ofMillis(100));
+          }
+
+          @Override
+          public TaskOutcome<String> perform(Notebook.Job job, TaskContext context)
+              throws Exception {
+            started.countDown();
+            try {
+              new CountDownLatch(1).await();
+              return TaskOutcome.done();
+            } finally {
+              interrupted.countDown();
+            }
+          }
+
+          @Override
+          public Optional<String> onAbandoned(
+              AbandonedTask<Notebook.Job> abandoned, TaskContext context) {
+            return Optional.empty();
+          }
+        };
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().taskHandler(stuck).engine();
+    Worker worker = Worker.start(notebooks, NEVER, 1);
+    notebooks.tell("a", "do hang");
+    started.await();
+    worker.close();
+    assertThat(interrupted.await(5, TimeUnit.SECONDS)).isTrue();
   }
 
   @Test

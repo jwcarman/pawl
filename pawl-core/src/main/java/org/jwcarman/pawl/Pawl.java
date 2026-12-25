@@ -91,7 +91,7 @@ public final class Pawl {
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
-  public Pawl random(RandomGenerator source) {
+  Pawl random(RandomGenerator source) {
     Objects.requireNonNull(source, "source must not be null");
     return in(new Surroundings(surroundings.clock(), source, surroundings.observations()));
   }
@@ -127,10 +127,12 @@ public final class Pawl {
   /**
    * For test tools, such as {@code PawlFixture} from {@code pawl-test}. What is started from this
    * is a {@link TestableStateMachine}: it performs nothing until told to, and fails if anything it
-   * saves cannot be read back.
+   * saves cannot be read back. Pauses are exactly as long as the {@link Backoff} says, with no
+   * jitter, so that a test does the same thing every time.
    */
   public Pawl testable() {
-    return new Pawl(storage, codecs, surroundings, pollInterval, true);
+    Pawl steady = random(() -> 0);
+    return new Pawl(storage, codecs, steady.surroundings, pollInterval, true);
   }
 
   /**

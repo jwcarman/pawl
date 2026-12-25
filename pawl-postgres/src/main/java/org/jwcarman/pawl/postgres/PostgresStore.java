@@ -376,14 +376,17 @@ record PostgresStore(
   @Override
   public List<Spent> spent(Instant now, int skip, int limit) {
     requireNoCaller();
+    // Two searches with an index each. As one, it would read everything that is due.
     return jdbc.sql(
             """
-            SELECT instance_id, id FROM pawl_task
-            WHERE state_machine = ? AND actionable_at <= ?
-              AND (deadline <= ? OR attempts_made >= max_attempts)
+            SELECT instance_id, id, actionable_at, created_at, position FROM pawl_task
+            WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
+            UNION
+            SELECT instance_id, id, actionable_at, created_at, position FROM pawl_task
+            WHERE state_machine = ? AND actionable_at <= ? AND attempts_made >= max_attempts
             ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
             """)
-        .params(name, utc(now), utc(now), skip, limit)
+        .params(name, utc(now), utc(now), name, utc(now), skip, limit)
         .query((row, n) -> new Spent(row.getString("instance_id"), row.getObject("id", UUID.class)))
         .list();
   }

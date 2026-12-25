@@ -40,6 +40,7 @@ final class Worker implements AutoCloseable {
   private final Runnable pass;
   private final Runnable detach;
   private final Duration pollInterval;
+  private final int atOnce;
   private final Semaphore slots;
   private final Semaphore wake = new Semaphore(1);
   private final ExecutorService performers = Executors.newVirtualThreadPerTaskExecutor();
@@ -50,6 +51,7 @@ final class Worker implements AutoCloseable {
 
   private <T> Worker(Engine<?, ?, ?, T> engine, Duration pollInterval, int atOnce) {
     this.pollInterval = pollInterval;
+    this.atOnce = atOnce;
     this.slots = new Semaphore(atOnce);
     this.pass = () -> look(engine);
     Runnable listener = wake::release;
@@ -190,7 +192,10 @@ final class Worker implements AutoCloseable {
     }
   }
 
-  /** Starts nothing more, and waits for what is running to finish. */
+  /**
+   * Starts nothing more, and waits for each running attempt to end or to be out of time. One that
+   * is out of time is presumed lost, so there is nothing more to wait for, and it is interrupted.
+   */
   @Override
   public void close() {
     closing = true;
@@ -198,9 +203,10 @@ final class Worker implements AutoCloseable {
     wake.release();
     try {
       loop.join();
+      slots.acquire(atOnce);
     } catch (InterruptedException _) {
       Thread.currentThread().interrupt();
     }
-    performers.close();
+    performers.shutdownNow();
   }
 }

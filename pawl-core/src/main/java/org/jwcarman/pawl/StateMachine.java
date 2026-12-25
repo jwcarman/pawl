@@ -57,7 +57,10 @@ public interface StateMachine<S, C, E> extends AutoCloseable {
   /** Everything that has happened to an instance, oldest first. */
   List<Recorded<E>> history(String instanceId);
 
-  /** Starts no more tasks, and waits for those running to finish. */
+  /**
+   * Starts no more tasks, and waits for those running to finish, but not beyond the {@link
+   * TaskPolicy#attemptTimeout} of each. Any still running then are interrupted.
+   */
   @Override
   void close();
 }

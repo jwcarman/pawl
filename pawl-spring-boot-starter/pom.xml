@@ -32,6 +32,10 @@
     <name>Pawl - Spring Boot Starter</name>
     <description>Everything a Spring Boot application needs to keep state machines in its own Postgres</description>
 
+    <properties>
+        <module.name>org.jwcarman.pawl.starter</module.name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>org.jwcarman.pawl</groupId>

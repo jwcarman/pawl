@@ -2,7 +2,10 @@
 <databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
-        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+    logicalFilePath="org/jwcarman/pawl/postgres/db/changes/0001-create-tables.xml">
+
+  <!-- The path is what Liquibase knows these by, however they are included, so it never changes. -->
 
   <changeSet id="pawl-create-pawl_instance" author="pawl">
     <createTable tableName="pawl_instance">
@@ -114,6 +117,15 @@
       <column name="state_machine"/>
       <column name="actionable_at"/>
     </createIndex>
+    <!-- What tasks with no attempt left to make are found by, however many others are due. -->
+    <createIndex tableName="pawl_task" indexName="ix_pawl_task_deadline">
+      <column name="state_machine"/>
+      <column name="deadline"/>
+    </createIndex>
+    <sql>
+      CREATE INDEX ix_pawl_task_last_attempt ON pawl_task (state_machine, actionable_at)
+      WHERE attempts_made >= max_attempts
+    </sql>
     <!-- What an instance's tasks are found by. -->
     <createIndex tableName="pawl_task" indexName="ix_pawl_task_instance">
       <column name="state_machine"/>

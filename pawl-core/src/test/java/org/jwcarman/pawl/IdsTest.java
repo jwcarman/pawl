@@ -29,7 +29,7 @@ class IdsTest {
 
   @ParameterizedTest
   @NullSource
-  @ValueSource(strings = {"", " ", "a\0b"})
+  @ValueSource(strings = {"", " ", "a\0b", "a\nb"})
   void what_a_database_could_not_keep_is_not_an_id(String id) {
     assertThat(Ids.isValid(id)).isFalse();
   }

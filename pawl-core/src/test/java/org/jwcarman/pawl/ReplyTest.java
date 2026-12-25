@@ -144,7 +144,7 @@ class ReplyTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", " ", "not an id", "a\0b"})
+  @ValueSource(strings = {"", " ", "not an id", "a\0b", "a\nb"})
   void anything_else_is_ignored(String rubbish) {
     var notebooks = notebooks();
     String taskId = asked(notebooks).taskId();

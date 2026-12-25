@@ -163,5 +163,7 @@ Implement `Storage` and `Store` from `org.jwcarman.pawl.store`. The heart of it 
 a change against the latest instance, and write all of it or none. A store deals only in bytes and knows
 nothing of states or events.
 
+This interface may change in any release before 1.0, so expect to change your store with it.
+
 Extend `StoreContract` from `pawl-test` to check it. It cannot check how the store joins a caller's
 transaction, so that needs tests of its own.

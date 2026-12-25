@@ -46,11 +46,13 @@ public record Decision<E, T>(List<E> events, List<Planned<T>> tasks) {
     }
   }
 
-  static <E, T> Decision<E, T> happened(E event) {
+  /** For rules written outside a {@link Decider} or {@link SmartState}, which have their own. */
+  public static <E, T> Decision<E, T> happened(E event) {
     return new Decision<>(List.of(event), List.of());
   }
 
-  static <E, T> Decision<E, T> ignore() {
+  /** Nothing happened. */
+  public static <E, T> Decision<E, T> ignore() {
     return new Decision<>(List.of(), List.of());
   }
 

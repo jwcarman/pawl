@@ -21,6 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.assertThatNoException;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -29,11 +30,13 @@ import java.util.Optional;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
+import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.SmartState;
@@ -276,6 +279,39 @@ class PawlFixtureTest {
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> when.command("hi"))
         .withMessageStartingWith("events are saved as Remark[text=hi, who=mo] but read back as");
+  }
+
+  /** With jitter, a test that waits for a retry would pass on some days and not on others. */
+  @RepeatedTest(20)
+  void pauses_exactly_as_long_as_the_policy_says() {
+    var failing =
+        new TaskHandler<Ask, String>() {
+          @Override
+          public TaskPolicy policyFor(Ask task) {
+            return TaskPolicy.retrying(2).backoff(Backoff.fixed(Duration.ofSeconds(10)));
+          }
+
+          @Override
+          public TaskOutcome<String> perform(Ask task, TaskContext context) throws IOException {
+            asked.add(task.who());
+            throw new IOException("down");
+          }
+
+          @Override
+          public Optional<String> onAbandoned(AbandonedTask<Ask> abandoned, TaskContext context) {
+            return Optional.empty();
+          }
+        };
+    var when =
+        PawlFixture.with(JSON)
+            .running(pawl -> pawl.stateMachine("surveys", BLANK).taskHandler(failing).start())
+            .given()
+            .command("ask mo")
+            .when();
+    var early = when.timePasses(Duration.ofMillis(9_999)).then();
+    assertThat(asked).containsExactly("mo");
+    early.and().timePasses(Duration.ofMillis(1));
+    assertThat(asked).containsExactly("mo", "mo");
   }
 
   @Test

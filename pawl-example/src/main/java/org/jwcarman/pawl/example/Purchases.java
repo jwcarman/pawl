@@ -39,7 +39,7 @@ public final class Purchases {
 
     record RecordOrder(String confirmation) implements Command {}
 
-    record RecordNoOrder() implements Command {}
+    record ReportProblem() implements Command {}
   }
 
   @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
@@ -52,7 +52,7 @@ public final class Purchases {
 
     record ItemOrdered(String confirmation) implements Event {}
 
-    record OrderUnconfirmed() implements Event {}
+    record ProblemReported() implements Event {}
   }
 
   @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
@@ -95,6 +95,7 @@ public final class Purchases {
               happened(new Event.PurchaseApproved()).perform(new Task.OrderItem(item));
           case Command.Deny(String reason) -> happened(new Event.PurchaseDenied(reason));
           case Command.RecordNoAnswer() -> happened(new Event.PurchaseDenied("nobody answered"));
+          case Command.ReportProblem() -> happened(new Event.ProblemReported());
           default -> ignore();
         };
       }
@@ -104,6 +105,7 @@ public final class Purchases {
         return switch (event) {
           case Event.PurchaseApproved() -> new Ordering(item);
           case Event.PurchaseDenied(String reason) -> new Denied(item, reason);
+          case Event.ProblemReported() -> new NeedsAttention(item);
           default -> unexpected(event);
         };
       }
@@ -115,7 +117,7 @@ public final class Purchases {
         return switch (command) {
           case Command.RecordOrder(String confirmation) ->
               happened(new Event.ItemOrdered(confirmation));
-          case Command.RecordNoOrder() -> happened(new Event.OrderUnconfirmed());
+          case Command.ReportProblem() -> happened(new Event.ProblemReported());
           default -> ignore();
         };
       }
@@ -124,7 +126,7 @@ public final class Purchases {
       public State apply(Event event) {
         return switch (event) {
           case Event.ItemOrdered(String confirmation) -> new Ordered(item, confirmation);
-          case Event.OrderUnconfirmed() -> new NeedsAttention(item);
+          case Event.ProblemReported() -> new NeedsAttention(item);
           default -> unexpected(event);
         };
       }
@@ -148,7 +150,9 @@ public final class Purchases {
     }
 
     default State unexpected(Event event) {
-      throw new IllegalStateException(event + " cannot happen in " + this);
+      // Their names, not what is in them: this may be logged.
+      throw new IllegalStateException(
+          event.getClass().getSimpleName() + " cannot happen in " + getClass().getSimpleName());
     }
   }
   // end::state

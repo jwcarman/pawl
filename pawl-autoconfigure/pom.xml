@@ -32,6 +32,10 @@
     <name>Pawl - Autoconfigure</name>
     <description>Gives a Spring Boot application a Pawl on its own database</description>
 
+    <properties>
+        <module.name>org.jwcarman.pawl.autoconfigure</module.name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.micrometer</groupId>

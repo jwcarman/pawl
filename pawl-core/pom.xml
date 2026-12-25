@@ -32,6 +32,10 @@
     <name>Pawl - Core</name>
     <description>Durable state machines, for whichever store an application picks</description>
 
+    <properties>
+        <module.name>org.jwcarman.pawl.core</module.name>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>io.micrometer</groupId>

@@ -427,7 +427,6 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     return switch (outcome) {
       case TaskOutcome.Finished<?>(Optional<?> command) -> command.isPresent();
       case TaskOutcome.AwaitingReply<?>(Optional<?> command) -> command.isPresent();
-      case TaskOutcome.Failed<?> _ -> true;
     };
   }
 
@@ -621,12 +620,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
           task = Optional.of(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
           yield command.map(this::step).orElse(Receipt.ACCEPTED);
         }
-        case TaskOutcome.Failed<C>(C command, Exception cause) when stillOurs(open) -> {
-          Receipt receipt = step(command);
-          tryAgainOrAbandon(open, cause);
-          yield receipt;
-        }
-        case TaskOutcome.AwaitingReply<C> _, TaskOutcome.Failed<C> _ -> Receipt.IGNORED;
+        case TaskOutcome.AwaitingReply<C> _ -> Receipt.IGNORED;
       };
     }
 

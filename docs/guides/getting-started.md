@@ -54,7 +54,7 @@ public sealed interface Command {
   record Deny(String reason) implements Command {}
   record RecordNoAnswer() implements Command {}
   record RecordOrder(String confirmation) implements Command {}
-  record RecordNoOrder() implements Command {}
+  record ReportProblem() implements Command {}
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
@@ -63,7 +63,7 @@ public sealed interface Event {
   record PurchaseApproved() implements Event {}
   record PurchaseDenied(String reason) implements Event {}
   record ItemOrdered(String confirmation) implements Event {}
-  record OrderUnconfirmed() implements Event {}
+  record ProblemReported() implements Event {}
 }
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
@@ -117,6 +117,7 @@ public sealed interface State extends SmartState<State, Command, Event, Task> {
             happened(new Event.PurchaseDenied(reason));
         case Command.RecordNoAnswer() ->
             happened(new Event.PurchaseDenied("nobody answered"));
+        case Command.ReportProblem() -> happened(new Event.ProblemReported());
         default -> ignore();
       };
     }
@@ -126,6 +127,7 @@ public sealed interface State extends SmartState<State, Command, Event, Task> {
       return switch (event) {
         case Event.PurchaseApproved() -> new Ordering(item);
         case Event.PurchaseDenied(String reason) -> new Denied(item, reason);
+        case Event.ProblemReported() -> new NeedsAttention(item);
         default -> unexpected(event);
       };
     }
@@ -137,7 +139,7 @@ public sealed interface State extends SmartState<State, Command, Event, Task> {
       return switch (command) {
         case Command.RecordOrder(String confirmation) ->
             happened(new Event.ItemOrdered(confirmation));
-        case Command.RecordNoOrder() -> happened(new Event.OrderUnconfirmed());
+        case Command.ReportProblem() -> happened(new Event.ProblemReported());
         default -> ignore();
       };
     }
@@ -147,7 +149,7 @@ public sealed interface State extends SmartState<State, Command, Event, Task> {
       return switch (event) {
         case Event.ItemOrdered(String confirmation) ->
             new Ordered(item, confirmation);
-        case Event.OrderUnconfirmed() -> new NeedsAttention(item);
+        case Event.ProblemReported() -> new NeedsAttention(item);
         default -> unexpected(event);
       };
     }
@@ -171,7 +173,11 @@ public sealed interface State extends SmartState<State, Command, Event, Task> {
   }
 
   default State unexpected(Event event) {
-    throw new IllegalStateException(event + " cannot happen in " + this);
+    // Their names, not what is in them: this may be logged.
+    throw new IllegalStateException(
+        event.getClass().getSimpleName()
+            + " cannot happen in "
+            + getClass().getSimpleName());
   }
 }
 ```
@@ -226,9 +232,9 @@ final class PurchaseTasks implements TaskHandler<Task, Command> {
           case AbandonedTask.Known<Task> known ->
               switch (known.task()) {
                 case Task.AskManager _ -> new Command.RecordNoAnswer();
-                case Task.OrderItem _ -> new Command.RecordNoOrder();
+                case Task.OrderItem _ -> new Command.ReportProblem();
               };
-          case AbandonedTask.Unreadable<Task> _ -> new Command.RecordNoOrder();
+          case AbandonedTask.Unreadable<Task> _ -> new Command.ReportProblem();
         });
   }
 }

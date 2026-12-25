@@ -33,6 +33,7 @@
     <description>A purchase approval, as a Spring Boot application (not published)</description>
 
     <properties>
+        <module.name>org.jwcarman.pawl.example</module.name>
         <!-- An application, not a library: nothing to publish, and so no SBOM, sources or Javadoc. -->
         <maven.deploy.skip>true</maven.deploy.skip>
         <skipPublishing>true</skipPublishing>

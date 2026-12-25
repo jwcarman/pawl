@@ -77,9 +77,9 @@ final class PurchaseTasks implements TaskHandler<Task, Command> {
           case AbandonedTask.Known<Task> known ->
               switch (known.task()) {
                 case Task.AskManager _ -> new Command.RecordNoAnswer();
-                case Task.OrderItem _ -> new Command.RecordNoOrder();
+                case Task.OrderItem _ -> new Command.ReportProblem();
               };
-          case AbandonedTask.Unreadable<Task> _ -> new Command.RecordNoOrder();
+          case AbandonedTask.Unreadable<Task> _ -> new Command.ReportProblem();
         });
   }
   // end::abandoned

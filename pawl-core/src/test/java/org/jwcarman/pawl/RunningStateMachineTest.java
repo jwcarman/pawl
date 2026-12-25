@@ -160,7 +160,7 @@ class RunningStateMachineTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", " ", "a\0b"})
+  @ValueSource(strings = {"", " ", "a\0b", "a\nb"})
   void needs_a_usable_name(String name) {
     var initial = new Notebook();
     assertThatIllegalArgumentException().isThrownBy(() -> pawl.stateMachine(name, initial));

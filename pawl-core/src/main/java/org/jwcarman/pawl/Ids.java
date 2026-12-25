@@ -25,12 +25,18 @@ final class Ids {
   static void requireValid(String what, String id) {
     if (!isValid(id)) {
       throw new IllegalArgumentException(
-          what + " must be 1 to " + LONGEST + " characters, not blank, and with no null character");
+          what
+              + " must be 1 to "
+              + LONGEST
+              + " characters, not blank, and with no control characters");
     }
   }
 
   static boolean isValid(String id) {
-    // Postgres cannot store a null character.
-    return id != null && !id.isBlank() && id.length() <= LONGEST && id.indexOf('\0') < 0;
+    // They end up in logs, where a line break could forge a line, and Postgres cannot store a null.
+    return id != null
+        && !id.isBlank()
+        && id.length() <= LONGEST
+        && id.chars().noneMatch(Character::isISOControl);
   }
 }

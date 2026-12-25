@@ -16,7 +16,6 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.jwcarman.pawl.TaskOutcome.failed;
 import static org.jwcarman.pawl.TaskOutcome.tell;
 import static org.jwcarman.pawl.TaskOutcome.tellAndAwaitReply;
 
@@ -135,31 +134,6 @@ class AttemptTest {
     time.elapse(Duration.ofDays(1), diaries);
     assertThat(attempts).hasSize(1);
     assertThat(diaries.state("a").heard()).containsExactly("go", "abandoned: failed");
-  }
-
-  @Test
-  void a_failed_attempt_can_say_what_it_learned() {
-    work =
-        context ->
-            context.attempt() < 3
-                ? failed("busy " + context.attempt(), new IOException("busy"))
-                : tell("ok");
-    var diaries = diaries();
-    diaries.tell("a", "go");
-    time.elapse(Duration.ofMinutes(1), diaries);
-    assertThat(diaries.state("a").heard()).containsExactly("go", "busy 1", "busy 2", "ok");
-    assertThat(diaries.openTasks("a")).isEmpty();
-  }
-
-  @Test
-  void the_last_failed_attempt_is_heard_before_it_is_abandoned() {
-    work = context -> failed("busy " + context.attempt(), new IOException("busy"));
-    var diaries = diaries();
-    diaries.tell("a", "go");
-    time.elapse(Duration.ofMinutes(1), diaries);
-    assertThat(diaries.state("a").heard())
-        .containsExactly("go", "busy 1", "busy 2", "busy 3", "abandoned: failed");
-    assertThat(diaries.openTasks("a")).isEmpty();
   }
 
   @Test

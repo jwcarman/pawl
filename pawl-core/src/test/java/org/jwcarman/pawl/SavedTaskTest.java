@@ -429,19 +429,6 @@ class SavedTaskTest {
     }
 
     @Test
-    void a_late_failure_does_not_speak_for_the_attempt_that_replaced_it() {
-      var engine =
-          engine((job, context) ->
-              context.attempt() == 1
-                  ? TaskOutcome.failed("attempt 1 failed", new IOException("down"))
-                  : answer(job, context));
-      engine.perform(first);
-      assertThat(engine.state("a").notes()).containsExactly("do charge");
-      engine.perform(second);
-      assertThat(engine.state("a").notes()).containsExactly("do charge", "attempt 2");
-    }
-
-    @Test
     void a_late_exception_does_not_queue_another_attempt() {
       var engine =
           engine((job, context) -> {
@@ -466,7 +453,7 @@ class SavedTaskTest {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"", "  ", "a\0b"})
+  @ValueSource(strings = {"", "  ", "a\0b", "a\nb"})
   void an_instance_needs_a_usable_id(String id) {
     var notebooks = Notebook.servers(time).get().taskHandler(working(TaskPolicy.once())).engine();
     assertThatIllegalArgumentException().isThrownBy(() -> notebooks.tell(id, "hello"));

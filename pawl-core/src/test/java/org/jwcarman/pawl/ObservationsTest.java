@@ -211,20 +211,6 @@ class ObservationsTest {
     }
 
     @Test
-    void count_an_attempt_that_says_it_failed_as_a_failure() {
-      var cause = new IOException("busy");
-      var notebooks =
-          notebooks(
-              registry,
-              new Jobs(
-                  TaskPolicy.once(), (job, context) -> TaskOutcome.failed("still busy", cause)));
-      notebooks.tell("a", "do ship");
-      notebooks.runDue();
-      assertThatContext(only("pawl.task")).hasLowCardinalityKeyValue("pawl.outcome", "failed");
-      assertThat(only("pawl.task").getError()).isSameAs(cause);
-    }
-
-    @Test
     void count_an_attempt_that_breaks_as_a_failure() {
       Jobs breaking =
           new Jobs(

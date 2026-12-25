@@ -23,8 +23,8 @@ The API and the tables will change without notice; check the
   which kind it is. A class can then be moved but not renamed; a renamed one keeps its old name with
   `@JsonTypeName`.
 - A `TaskHandler` implements `policyFor`, `perform` and `onAbandoned`. `perform` returns
-  `TaskOutcome.tell(command)`, `done()`, `awaitReply()`, `tellAndAwaitReply(command)` or
-  `failed(command, cause)`, and throws when an attempt failed with nothing to say.
+  `TaskOutcome.tell(command)`, `done()`, `awaitReply()` or
+  `tellAndAwaitReply(command)`, and throws when an attempt failed.
 - Tasks are performed at least once, never exactly once. Pass `TaskContext.taskId()` to the outside
   service as the idempotency key.
 - `onAbandoned(abandoned, context)` hears of a task that will not be tried again. Its context has the

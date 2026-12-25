@@ -23,7 +23,7 @@ public interface Storage {
    * What is kept for one state machine. Every store opened with the same name, on any server, sees
    * the same instances, and none sees another name's.
    *
-   * @param stateMachine 1 to 200 characters, with no null character
+   * @param stateMachine 1 to 200 characters, with no control characters
    */
   Store open(String stateMachine);
 }

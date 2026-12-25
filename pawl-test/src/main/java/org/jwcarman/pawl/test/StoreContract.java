@@ -458,14 +458,19 @@ public abstract class StoreContract {
     SavedTask lost = at(due(NOON), 4, never);
     SavedTask lastAttemptLeft = at(due(NOON), 3, NOON.plusMillis(1));
     SavedTask stillRunning = at(due(NOON.plusMillis(1)), 4, never);
+    SavedTask both = at(due(NOON.plusMillis(-2)), 4, NOON);
     write(store, "a", creating(lost));
     write(store, "b", creating(expired));
     write(store, "c", creating(lastAttemptLeft));
     write(store, "d", creating(stillRunning));
+    write(store, "e", creating(both));
     assertThat(store.spent(NOON, 0, 10))
-        .containsExactly(new Store.Spent("b", expired.id()), new Store.Spent("a", lost.id()));
-    assertThat(found(store.spent(NOON, 0, 1))).containsExactly(expired.id());
-    assertThat(found(store.spent(NOON, 1, 10))).containsExactly(lost.id());
+        .containsExactly(
+            new Store.Spent("e", both.id()),
+            new Store.Spent("b", expired.id()),
+            new Store.Spent("a", lost.id()));
+    assertThat(found(store.spent(NOON, 0, 1))).containsExactly(both.id());
+    assertThat(found(store.spent(NOON, 1, 10))).containsExactly(expired.id(), lost.id());
     assertThat(storage().open(name + "-2").spent(NOON, 0, 10)).isEmpty();
     assertThat(claimed(store.claim(NOON, 10)))
         .as("only what is not spent can be claimed")
