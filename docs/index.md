@@ -75,5 +75,6 @@ implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) inst
 | `pawl-postgres` | keeping them in Postgres |
 | `pawl-spring-boot-starter` | all of that, set up in a Spring Boot application |
 | `pawl-test` | testing them without a database, and testing new stores |
+| `pawl-bom` | one version for all of them |
 
 Start with [Getting Started](guides/getting-started.md).

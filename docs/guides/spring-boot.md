@@ -3,18 +3,38 @@ description: The Pawl starter for Spring Boot, what it sets up, and how to decla
 ---
 # Spring Boot
 
-Add the starter and your Postgres driver:
+Import the BOM, so that the version is given once:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.jwcarman.pawl</groupId>
+      <artifactId>pawl-bom</artifactId>
+      <version>0.2.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+Add the starter and your Postgres driver, and `pawl-test` for your tests:
 
 ```xml
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-spring-boot-starter</artifactId>
-  <version>0.2.0</version>
 </dependency>
 <dependency>
   <groupId>org.postgresql</groupId>
   <artifactId>postgresql</artifactId>
   <scope>runtime</scope>
+</dependency>
+<dependency>
+  <groupId>org.jwcarman.pawl</groupId>
+  <artifactId>pawl-test</artifactId>
+  <scope>test</scope>
 </dependency>
 ```
 

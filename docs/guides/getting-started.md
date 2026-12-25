@@ -9,13 +9,54 @@ the meantime.
 
 ## Add the modules
 
-Pawl needs Java 25.
+Pawl needs Java 25, and Postgres to keep state machines in. Import the BOM, so that the version is given once:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.jwcarman.pawl</groupId>
+      <artifactId>pawl-bom</artifactId>
+      <version>0.2.0</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+### With Spring Boot
+
+```xml
+<dependency>
+  <groupId>org.jwcarman.pawl</groupId>
+  <artifactId>pawl-spring-boot-starter</artifactId>
+</dependency>
+<dependency>
+  <groupId>org.postgresql</groupId>
+  <artifactId>postgresql</artifactId>
+  <scope>runtime</scope>
+</dependency>
+<dependency>
+  <groupId>org.jwcarman.pawl</groupId>
+  <artifactId>pawl-test</artifactId>
+  <scope>test</scope>
+</dependency>
+```
+
+The starter saves everything as JSON, and creates Pawl's three tables when the application starts.
+
+!!! warning "If you have no Liquibase changelog of your own"
+
+    Set `spring.liquibase.enabled=false`, or the application will not start.
+    [Spring Boot](spring-boot.md) says why. Pawl's tables are still created.
+
+### Without Spring Boot
 
 ```xml
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-postgres</artifactId>
-  <version>0.2.0</version>
 </dependency>
 <dependency>
   <groupId>org.jwcarman.codec</groupId>
@@ -25,20 +66,15 @@ Pawl needs Java 25.
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-test</artifactId>
-  <version>0.2.0</version>
   <scope>test</scope>
 </dependency>
 ```
 
-To give the version once, import `pawl-bom` in your `dependencyManagement`, with type `pom` and scope
-`import`.
+`codec-jackson` saves everything as JSON, and has a version of its own.
+[Something else](storage.md#something-other-than-json) can take its place.
 
-`codec-jackson` saves everything as JSON. [Something else](storage.md#something-other-than-json) can take its
-place.
-
-With Spring Boot, use [the starter](spring-boot.md) in place of both `pawl-postgres` and `codec-jackson`.
-
-Pawl has three tables of its own. [Storage](storage.md#the-tables) says how to create them.
+Add your Postgres driver if you do not have it already. Pawl has three tables of its own, and
+[Storage](storage.md#the-tables) says how to create them.
 
 ## Say what can happen
 
@@ -244,6 +280,32 @@ straight away. [Tasks](tasks.md) covers the policies, and what it means for a ta
 
 ## Start it
 
+`start` performs tasks in the background, including any left from before a restart.
+
+### With Spring Boot
+
+Declare the state machine as a bean, made from the `Pawl` that the starter provides:
+
+```java
+@Configuration
+class PurchaseConfiguration {
+
+  @Bean
+  StateMachine<State, Command, Event> purchases(
+      Pawl pawl, Mail mail, Supplier supplier) {
+    return pawl.stateMachine("purchases", new State.New())
+        .taskHandler(new PurchaseTasks(mail, supplier))
+        .start();
+  }
+}
+```
+
+Spring starts it with the application, and closes it when the application stops.
+
+### Without Spring Boot
+
+Tell `Pawl` where to keep state machines, and how to save them:
+
 ```java
 var pawl =
     Pawl.on(
@@ -256,8 +318,7 @@ var purchases =
         .start();
 ```
 
-`Pawl` is told where to keep state machines, and how to save them. `start` performs tasks in the background, including any left from before a restart. Close it when the
-application stops: it finishes what is running and starts nothing more.
+Close it when the application stops: it finishes what is running and starts nothing more.
 
 ## Use it
 
