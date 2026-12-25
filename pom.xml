@@ -54,7 +54,6 @@
         <module>pawl-spring-boot-starter</module>
         <module>pawl-mysql-spring-boot-starter</module>
         <module>pawl-example</module>
-        <module>pawl-coverage</module>
     </modules>
 
     <properties>
@@ -72,8 +71,6 @@
         <sonar.organization>jwcarman</sonar.organization>
         <sonar.host.url>https://sonarcloud.io</sonar.host.url>
         <sonar.projectKey>jwcarman_pawl</sonar.projectKey>
-        <!-- The databases' own tests are what run the code they share, so one report covers all. -->
-        <sonar.coverage.jacoco.xmlReportPaths>${maven.multiModuleProjectDirectory}/pawl-coverage/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <dependencyManagement>
