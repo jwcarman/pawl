@@ -121,11 +121,11 @@ public final class PawlFixture<S, C, E> {
 
     static final String INSTANCE = "test";
 
-    Receipt tell(C command) {
+    Receipt<S, E> tell(C command) {
       return machine.tell(INSTANCE, command);
     }
 
-    Receipt reply(C command) {
+    Receipt<S, E> reply(C command) {
       Map<String, Object> waiting = machine.awaitingReply(INSTANCE);
       if (waiting.size() != 1) {
         throw new AssertionError(
@@ -134,7 +134,7 @@ public final class PawlFixture<S, C, E> {
       return replyTo(waiting.keySet().iterator().next(), command);
     }
 
-    Receipt reply(Object task, C command) {
+    Receipt<S, E> reply(Object task, C command) {
       Map<String, Object> waiting = machine.awaitingReply(INSTANCE);
       return waiting.entrySet().stream()
           .filter(entry -> entry.getValue().equals(task))
@@ -145,7 +145,7 @@ public final class PawlFixture<S, C, E> {
                   task + " is not waiting for a reply, but these are: " + waiting.values()));
     }
 
-    private Receipt replyTo(String taskId, C command) {
+    private Receipt<S, E> replyTo(String taskId, C command) {
       return machine.reply(INSTANCE, taskId, command);
     }
 
@@ -193,8 +193,8 @@ public final class PawlFixture<S, C, E> {
       return new When<>(scenario);
     }
 
-    private Given<S, C, E> accepted(C command, Receipt receipt) {
-      if (receipt == Receipt.IGNORED) {
+    private Given<S, C, E> accepted(C command, Receipt<S, E> receipt) {
+      if (receipt instanceof Receipt.Ignored) {
         throw new AssertionError("this was ignored, so nothing was given by it: " + command);
       }
       return this;

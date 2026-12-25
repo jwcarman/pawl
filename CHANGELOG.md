@@ -11,6 +11,12 @@ All notable changes to Pawl are documented here. The format follows
 - **MySQL.** `pawl-mysql` keeps state machines in MySQL 8.4 or later, as `pawl-postgres` does in Postgres, and
   `pawl-mysql-spring-boot-starter` sets it up in a Spring Boot application.
 
+### Breaking changes
+
+- `tell` and `reply` return a sealed `Receipt<S, E>` in place of an enum. It has the state the command led to and the
+  events it added, so there is no need to read them back. Replace `receipt == Receipt.ACCEPTED` with
+  `receipt instanceof Receipt.Accepted`, or a `switch` over `Accepted` and `Ignored`.
+
 ### Changed
 
 - Fewer round trips to Postgres: an instance and its first new event are saved in one statement, and the

@@ -38,7 +38,7 @@ record New() implements State {
 ```
 
 Ignoring is the right answer to a command that is late, repeated or makes no sense here. It is not an
-error, so do not throw. The caller learns of it from the `Receipt`, which is `ACCEPTED` or `IGNORED`.
+error, so do not throw. The caller learns of it [from the receipt](#what-the-caller-gets-back).
 
 A decision can hold more:
 
@@ -51,6 +51,26 @@ A decision can hold more:
 | `.performAt(moment, task)` | the same, for a moment rather than a delay |
 
 A task must be explained by an event, so a decision with tasks and no event is refused.
+
+## What the caller gets back
+
+!!! note "From 0.2.0"
+
+    In 0.1.0 a `Receipt` is an enum, `ACCEPTED` or `IGNORED`. Call `state` to see where the instance is.
+
+`tell` and `reply` return a `Receipt`:
+
+```java
+Receipt<State, Event> receipt =
+    purchases.tell("p-1", new Command.RequestPurchase(chair));
+receipt.state();  // where the purchase is now
+receipt.events(); // what this command made happen
+```
+
+It is `Accepted` if anything happened and `Ignored` if not. Both have the state, so there is no need to ask for
+it again, and nobody else's command can come between. An ignored command has no events.
+
+Inside your own transaction the receipt is ahead of everybody else: nothing in it is saved until you commit.
 
 ## Work that no longer matters
 

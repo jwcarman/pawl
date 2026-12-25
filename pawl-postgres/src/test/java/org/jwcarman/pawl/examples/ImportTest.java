@@ -133,7 +133,9 @@ class ImportTest {
     Job job = new Job("people.csv", 10, 3);
     // From inside a running chunk, so the machine changes underneath the attempt.
     duringChunkTwo =
-        () -> assertEquals(Receipt.ACCEPTED, imports.tell("i-1", new Command.CancelImport()));
+        () ->
+            assertInstanceOf(
+                Receipt.Accepted.class, imports.tell("i-1", new Command.CancelImport()));
     imports.tell("i-1", new Command.StartImport(job));
     imports.runDue();
     State.Finished finished = assertInstanceOf(State.Finished.class, imports.state("i-1"));

@@ -33,6 +33,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
@@ -111,6 +112,19 @@ class PostgresStoreTest {
     }
 
     @Test
+    void a_receipt_has_the_state_before_anybody_else_can_see_it() {
+      counters.tell("a", new Command.Add(1));
+      caller.executeWithoutResult(status -> {
+        assertThat(counters.tell("a", new Command.Add(10)).state()).isEqualTo(11);
+        assertThat(threads.submit(() -> counters.state("a")))
+            .succeedsWithin(5, TimeUnit.SECONDS)
+            .isEqualTo(1);
+        status.setRollbackOnly();
+      });
+      assertThat(counters.state("a")).isEqualTo(1);
+    }
+
+    @Test
     void neither_survives_a_rollback() {
       caller.executeWithoutResult(status -> {
         saveOrder("a");
@@ -160,12 +174,13 @@ class PostgresStoreTest {
       CountDownLatch commit = new CountDownLatch(1);
       Future<?> slow = slowCaller(told, commit);
       told.await();
-      Future<Receipt> rival = threads.submit(() -> counters.tell("a", new Command.Add(10)));
+      Future<Receipt<Integer, Event>> rival =
+          threads.submit(() -> counters.tell("a", new Command.Add(10)));
       assertThatThrownBy(() -> rival.get(200, TimeUnit.MILLISECONDS))
           .isInstanceOf(TimeoutException.class);
       commit.countDown();
       slow.get();
-      assertThat(rival.get()).isEqualTo(Receipt.ACCEPTED);
+      assertThat(rival.get().state()).isEqualTo(11);
       assertThat(counters.state("a")).isEqualTo(11);
     }
 
@@ -230,7 +245,7 @@ class PostgresStoreTest {
       try {
         assertThat(
                 threads.submit(() -> counters.reply("a", taskId, new Command.RecordReport())).get())
-            .isEqualTo(Receipt.ACCEPTED);
+            .isInstanceOf(Receipt.Accepted.class);
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }
@@ -296,7 +311,7 @@ class PostgresStoreTest {
       var later = engine(Clock.offset(Clock.systemUTC(), Duration.ofSeconds(3)));
       caller.executeWithoutResult(status -> {
         assertThat(counters.reply("a", taskId, new Command.RecordReport()))
-            .isEqualTo(Receipt.ACCEPTED);
+            .isInstanceOf(Receipt.Accepted.class);
         try {
           assertThat(threads.submit(() -> later.claim(1)).get(5, TimeUnit.SECONDS)).isEmpty();
         } catch (Exception e) {
@@ -369,10 +384,15 @@ class PostgresStoreTest {
 
     @Test
     void no_step_is_lost_even_on_an_instances_first() throws Exception {
-      Callable<Receipt> add = () -> counters.tell("a", new Command.Add(1));
-      for (Future<Receipt> added : threads.invokeAll(Collections.nCopies(200, add))) {
-        assertThat(added.get()).isEqualTo(Receipt.ACCEPTED);
+      Callable<Receipt<Integer, Event>> add = () -> counters.tell("a", new Command.Add(1));
+      List<Integer> totals = new ArrayList<>();
+      for (Future<Receipt<Integer, Event>> added :
+          threads.invokeAll(Collections.nCopies(200, add))) {
+        totals.add(added.get().state());
       }
+      assertThat(totals)
+          .as("each led to a state of its own")
+          .containsExactlyInAnyOrderElementsOf(IntStream.rangeClosed(1, 200).boxed().toList());
       assertThat(counters.state("a")).isEqualTo(200);
       Callable<Void> work =
           () -> {

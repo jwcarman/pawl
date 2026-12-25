@@ -192,7 +192,7 @@ class MySqlTransactionTest {
 
   @Test
   void a_rival_waits_and_then_sees_the_commit() {
-    Future<Receipt> rival =
+    Future<Receipt<Integer, Integer>> rival =
         caller.execute(status -> {
           totals.tell("a", 1);
           var waiting = threads.submit(() -> totals.tell("a", 10));
@@ -201,6 +201,7 @@ class MySqlTransactionTest {
           return waiting;
         });
     await().until(rival::isDone);
+    assertThat(rival.resultNow().state()).isEqualTo(11);
     assertThat(totals.state("a")).isEqualTo(11);
   }
 
@@ -210,8 +211,9 @@ class MySqlTransactionTest {
     String taskId = askedOf("a");
     caller.executeWithoutResult(status -> {
       orders(); // what is read from now on is as it was at this moment, unless it is locked
-      assertThat(elsewhere(() -> totals.reply("a", taskId, ANSWER))).isEqualTo(Receipt.ACCEPTED);
-      assertThat(totals.reply("a", taskId, ANSWER)).isNotEqualTo(Receipt.ACCEPTED);
+      assertThat(elsewhere(() -> totals.reply("a", taskId, ANSWER)))
+          .isInstanceOf(Receipt.Accepted.class);
+      assertThat(totals.reply("a", taskId, ANSWER)).isInstanceOf(Receipt.Ignored.class);
     });
     assertThat(totals.history("a")).hasSize(2);
   }
@@ -227,7 +229,7 @@ class MySqlTransactionTest {
         // One event past the last state that was saved, so it has to be read back too.
         elsewhere(() -> totals.tell("a", 10));
         elsewhere(() -> totals.tell("a", 100));
-        assertThat(totals.tell("a", 1000)).isEqualTo(Receipt.ACCEPTED);
+        assertThat(totals.tell("a", 1000).state()).isEqualTo(1115);
       });
       assertThat(totals.state("a")).isEqualTo(1115);
     }
@@ -237,7 +239,7 @@ class MySqlTransactionTest {
       caller.executeWithoutResult(status -> {
         orders();
         elsewhere(() -> totals.tell("a", 10));
-        assertThat(totals.tell("a", 100)).isEqualTo(Receipt.ACCEPTED);
+        assertThat(totals.tell("a", 100).state()).isEqualTo(110);
       });
       assertThat(totals.state("a")).isEqualTo(110);
     }
@@ -255,9 +257,9 @@ class MySqlTransactionTest {
     void callers_with_work_of_their_own_never_get_in_each_others_way(int isolation)
         throws Exception {
       caller.setIsolationLevel(isolation);
-      List<Callable<Receipt>> work =
+      List<Callable<Receipt<Integer, Integer>>> work =
           IntStream.range(0, 400)
-              .<Callable<Receipt>>mapToObj(n ->
+              .<Callable<Receipt<Integer, Integer>>>mapToObj(n ->
                   () ->
                       caller.execute(status -> {
                         orders();
@@ -266,11 +268,11 @@ class MySqlTransactionTest {
                         return totals.tell("i" + n % 40, n % 7 == 0 ? NOTHING : 1);
                       }))
               .toList();
-      List<Receipt> receipts = new ArrayList<>();
-      for (Future<Receipt> done : threads.invokeAll(work)) {
+      List<Receipt<Integer, Integer>> receipts = new ArrayList<>();
+      for (Future<Receipt<Integer, Integer>> done : threads.invokeAll(work)) {
         receipts.add(done.get());
       }
-      long accepted = receipts.stream().filter(Receipt.ACCEPTED::equals).count();
+      long accepted = receipts.stream().filter(Receipt.Accepted.class::isInstance).count();
       assertThat(accepted).isEqualTo(342);
       assertThat(orders()).isEqualTo(400);
       assertThat(IntStream.range(0, 40).map(i -> totals.state("i" + i)).sum()).isEqualTo(342);

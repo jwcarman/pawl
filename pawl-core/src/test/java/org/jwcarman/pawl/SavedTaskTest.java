@@ -463,7 +463,7 @@ class SavedTaskTest {
   void an_instances_id_has_a_longest_length() {
     var notebooks = Notebook.servers(time).get().taskHandler(working(TaskPolicy.once())).engine();
     String longest = "x".repeat(200);
-    assertThat(notebooks.tell(longest, "hello")).isEqualTo(Receipt.ACCEPTED);
+    assertThat(notebooks.tell(longest, "hello")).isInstanceOf(Receipt.Accepted.class);
     String longer = longest + "x";
     assertThatIllegalArgumentException().isThrownBy(() -> notebooks.tell(longer, "hello"));
   }
@@ -480,7 +480,7 @@ class SavedTaskTest {
     void does_not_hold_up_its_instance() {
       notebooks.tell("stuck-1", "do ship");
       shelf.spoilTasks();
-      assertThat(notebooks.tell("stuck-1", "hello")).isEqualTo(Receipt.ACCEPTED);
+      assertThat(notebooks.tell("stuck-1", "hello")).isInstanceOf(Receipt.Accepted.class);
       notebooks.tell("stuck-1", "do charge");
       notebooks.runDue();
       assertThat(notebooks.state("stuck-1").notes())

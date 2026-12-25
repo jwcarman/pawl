@@ -20,6 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
@@ -47,12 +48,12 @@ class ReplyTest {
     var notebooks = notebooks();
     TaskContext asked = asked(notebooks);
     assertThat(notebooks.reply(asked.instanceId(), asked.taskId(), "nonsense"))
-        .isEqualTo(Receipt.IGNORED);
+        .isInstanceOf(Receipt.Ignored.class);
     assertThat(notebooks.openTasks("a")).hasSize(1);
     assertThat(notebooks.reply(asked.instanceId(), asked.taskId(), "yes"))
-        .isEqualTo(Receipt.ACCEPTED);
+        .isInstanceOf(Receipt.Accepted.class);
     assertThat(notebooks.reply(asked.instanceId(), asked.taskId(), "yes again"))
-        .isEqualTo(Receipt.IGNORED);
+        .isInstanceOf(Receipt.Ignored.class);
     assertThat(notebooks.state("a").notes()).containsExactly("do ask", "yes");
   }
 
@@ -62,7 +63,7 @@ class ReplyTest {
     TaskContext asked = asked(notebooks);
     time.advance(Duration.ofDays(1));
     assertThat(notebooks.reply(asked.instanceId(), asked.taskId(), "yes"))
-        .isEqualTo(Receipt.IGNORED);
+        .isInstanceOf(Receipt.Ignored.class);
     notebooks.runDue();
     assertThat(jobs.abandoned)
         .containsExactly(new AbandonedTask.Expired<>(new Notebook.Job("ask")));
@@ -90,7 +91,7 @@ class ReplyTest {
                     TaskPolicy.once(),
                     (job, context) -> {
                       assertThat(other.reply("a", context.taskId(), "yes"))
-                          .isEqualTo(Receipt.ACCEPTED);
+                          .isInstanceOf(Receipt.Accepted.class);
                       return TaskOutcome.awaitReply();
                     }))
             .engine();
@@ -113,7 +114,7 @@ class ReplyTest {
     notebooks.tell("a", "do ask");
     notebooks.runDue();
     String taskId = failing.attempts.getLast().taskId();
-    assertThat(notebooks.reply("a", taskId, "yes")).isEqualTo(Receipt.ACCEPTED);
+    assertThat(notebooks.reply("a", taskId, "yes")).isInstanceOf(Receipt.Accepted.class);
     time.elapse(Duration.ofMinutes(5), notebooks);
     assertThat(failing.attempts).as("answered, so not asked again").hasSize(1);
     assertThat(notebooks.state("a").notes()).containsExactly("do ask", "yes");
@@ -125,7 +126,7 @@ class ReplyTest {
     var engine = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
     engine.tell("a", "do ask");
     String taskId = shelf.open("test").tasks("a").getFirst().id().toString();
-    assertThat(engine.reply("a", taskId, "yes")).isEqualTo(Receipt.IGNORED);
+    assertThat(engine.reply("a", taskId, "yes")).isInstanceOf(Receipt.Ignored.class);
     assertThat(engine.openTasks("a")).hasSize(1);
   }
 
@@ -134,11 +135,13 @@ class ReplyTest {
     var notebooks = notebooks();
     TaskContext asked = asked(notebooks);
     notebooks.tell("b", "hello");
-    assertThat(notebooks.reply("b", asked.taskId(), "yes")).isEqualTo(Receipt.IGNORED);
-    assertThat(notebooks.reply("nobody", asked.taskId(), "yes")).isEqualTo(Receipt.IGNORED);
+    assertThat(notebooks.reply("b", asked.taskId(), "yes"))
+        .isEqualTo(new Receipt.Ignored<>(new Notebook(List.of("hello"))));
+    assertThat(notebooks.reply("nobody", asked.taskId(), "yes"))
+        .isEqualTo(new Receipt.Ignored<>(new Notebook()));
     assertThat(notebooks.reply(asked.taskId(), "a", "yes"))
         .as("the wrong way round")
-        .isEqualTo(Receipt.IGNORED);
+        .isInstanceOf(Receipt.Ignored.class);
     assertThat(notebooks.openTasks("a")).hasSize(1);
     assertThat(notebooks.state("b").notes()).containsExactly("hello");
   }
@@ -148,8 +151,10 @@ class ReplyTest {
   void anything_else_is_ignored(String rubbish) {
     var notebooks = notebooks();
     String taskId = asked(notebooks).taskId();
-    assertThat(notebooks.reply("a", rubbish, "yes")).isEqualTo(Receipt.IGNORED);
-    assertThat(notebooks.reply(rubbish, taskId, "yes")).isEqualTo(Receipt.IGNORED);
+    assertThat(notebooks.reply("a", rubbish, "yes"))
+        .isEqualTo(new Receipt.Ignored<>(new Notebook(List.of("do ask"))));
+    assertThat(notebooks.reply(rubbish, taskId, "yes"))
+        .isEqualTo(new Receipt.Ignored<>(new Notebook()));
   }
 
   @Test
@@ -160,8 +165,8 @@ class ReplyTest {
     TaskContext aboutLeave = asked(leave);
     TaskContext aboutTravel = asked(travel);
     assertThat(aboutLeave.instanceId()).isEqualTo(aboutTravel.instanceId());
-    assertThat(travel.reply("a", aboutLeave.taskId(), "yes")).isEqualTo(Receipt.IGNORED);
-    assertThat(leave.reply("a", aboutLeave.taskId(), "yes")).isEqualTo(Receipt.ACCEPTED);
+    assertThat(travel.reply("a", aboutLeave.taskId(), "yes")).isInstanceOf(Receipt.Ignored.class);
+    assertThat(leave.reply("a", aboutLeave.taskId(), "yes")).isInstanceOf(Receipt.Accepted.class);
     assertThat(leave.openTasks("a")).isEmpty();
     assertThat(travel.openTasks("a")).hasSize(1);
     assertThat(jobs.attempts).extracting(TaskContext::taskId).doesNotHaveDuplicates();

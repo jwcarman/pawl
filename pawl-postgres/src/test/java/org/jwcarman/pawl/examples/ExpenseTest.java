@@ -16,6 +16,7 @@
 package org.jwcarman.pawl.examples;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.jwcarman.pawl.TaskOutcome.awaitReply;
 import static org.jwcarman.pawl.TaskOutcome.done;
@@ -147,10 +148,10 @@ class ExpenseTest {
     var restarted = restarted(servers);
     time.elapse(Duration.ofDays(3), restarted);
     assertEquals(List.of("mo"), reminded);
+    var approved = restarted.reply("e-1", links.get("mo"), new Command.Approve("mo"));
+    assertInstanceOf(Receipt.Accepted.class, approved);
     assertEquals(
-        Receipt.ACCEPTED, restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")));
-    assertEquals(
-        Receipt.IGNORED,
+        new Receipt.Ignored<>(approved.state()),
         restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")),
         "clicked twice");
     // The next reminder still comes due, and is ignored.
@@ -172,9 +173,10 @@ class ExpenseTest {
     assertEquals(new State.Waiting(FLIGHT, 1, 0), expenses.state("e-1"));
     expenses.verify("e-1");
     assertEquals(
-        Receipt.IGNORED, expenses.reply("e-1", links.get("mo"), new Command.Approve("mo")));
-    assertEquals(
-        Receipt.ACCEPTED,
+        new Receipt.Ignored<>(new State.Waiting(FLIGHT, 1, 0)),
+        expenses.reply("e-1", links.get("mo"), new Command.Approve("mo")));
+    assertInstanceOf(
+        Receipt.Accepted.class,
         expenses.reply("e-1", links.get("di"), new Command.Deny("di", "take the train")));
     // What is left are a reminder and a question nobody will answer, neither of which matters now.
     time.elapse(Duration.ofDays(90), expenses);

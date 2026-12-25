@@ -23,6 +23,7 @@ import static org.awaitility.Awaitility.await;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -63,12 +64,15 @@ class RunningStateMachineTest {
   @Test
   void performs_answers_and_remembers() throws Exception {
     try (var notebooks = notebooks(pawl).taskHandler(asking()).tasksAtOnce(2).start()) {
-      assertThat(notebooks.tell("a", "do ship")).isEqualTo(Receipt.ACCEPTED);
-      assertThat(notebooks.tell("a", "nonsense")).isEqualTo(Receipt.IGNORED);
+      assertThat(notebooks.tell("a", "do ship")).isInstanceOf(Receipt.Accepted.class);
+      assertThat(notebooks.tell("a", "nonsense"))
+          .isEqualTo(new Receipt.Ignored<>(new Notebook(List.of("do ship"))));
 
       TaskContext question = asked.take();
-      assertThat(notebooks.reply("a", question.taskId(), "shipped")).isEqualTo(Receipt.ACCEPTED);
-      assertThat(notebooks.reply("a", question.taskId(), "shipped")).isEqualTo(Receipt.IGNORED);
+      assertThat(notebooks.reply("a", question.taskId(), "shipped"))
+          .isInstanceOf(Receipt.Accepted.class);
+      assertThat(notebooks.reply("a", question.taskId(), "shipped"))
+          .isInstanceOf(Receipt.Ignored.class);
 
       assertThat(notebooks.state("a").notes()).containsExactly("do ship", "shipped");
       assertThat(notebooks.history("a"))

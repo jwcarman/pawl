@@ -81,7 +81,8 @@ class GettingStartedTest {
             .taskHandler(new Obliging())
             .start()) {
       Order order = new Order("o-1", "lamp", 4200);
-      assertThat(orders.tell("o-1", new Command.PlaceOrder(order))).isEqualTo(Receipt.ACCEPTED);
+      assertThat(orders.tell("o-1", new Command.PlaceOrder(order)))
+          .isInstanceOf(Receipt.Accepted.class);
       while (!(orders.state("o-1") instanceof State.Shipped)) {
         TimeUnit.MILLISECONDS.sleep(5);
       }

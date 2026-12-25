@@ -185,9 +185,9 @@ class OrderTest {
     var orders = orders(backing);
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue();
-    assertEquals(Receipt.IGNORED, orders.tell("o-1", new Command.CancelOrder()));
-    assertEquals(Receipt.IGNORED, orders.tell("o-1", new Command.PlaceOrder(ORDER)));
-    assertEquals(new State.Shipped(ORDER, "TRACK-1"), orders.state("o-1"));
+    var ignored = new Receipt.Ignored<>(new State.Shipped(ORDER, "TRACK-1"));
+    assertEquals(ignored, orders.tell("o-1", new Command.CancelOrder()));
+    assertEquals(ignored, orders.tell("o-1", new Command.PlaceOrder(ORDER)));
     orders.verify("o-1");
   }
 
@@ -239,9 +239,10 @@ class OrderTest {
     var orders = orders(backing);
     orders.tell("o-1", new Command.PlaceOrder(ORDER));
     orders.runDue(); // charged, but the answer was lost; a retry is pending
-    assertEquals(Receipt.ACCEPTED, orders.tell("o-1", new Command.CancelOrder()));
+    var cancelled = orders.tell("o-1", new Command.CancelOrder());
+    assertInstanceOf(Receipt.Accepted.class, cancelled);
     assertEquals(
-        Receipt.IGNORED,
+        new Receipt.Ignored<>(cancelled.state()),
         orders.tell("o-1", new Command.CancelOrder()),
         "asking twice changes nothing");
     time.elapse(Duration.ofMinutes(1), orders);

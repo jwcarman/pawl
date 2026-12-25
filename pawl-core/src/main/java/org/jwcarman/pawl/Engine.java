@@ -88,25 +88,32 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   }
 
   @Override
-  public Receipt tell(String instanceId, C command) {
+  public Receipt<S, E> tell(String instanceId, C command) {
     Ids.requireValid("an instance's id", instanceId);
     return observations.tell(
-        instanceId, trace -> atomically(instanceId, draft -> draft.tracedBy(trace).step(command)));
+        instanceId,
+        trace -> atomically(instanceId, draft -> draft.tracedBy(trace).tell(command)),
+        Receipt.Accepted.class::isInstance);
   }
 
   @Override
-  public Receipt reply(String instanceId, String taskId, C command) {
-    return Ids.isValid(instanceId)
-        ? parsed(taskId)
-            .map(id ->
-                observations.reply(
-                    instanceId,
-                    id,
-                    () -> instances.traceOf(instanceId, id),
-                    trace ->
-                        atomically(instanceId, id, draft -> draft.tracedBy(trace).reply(command))))
-            .orElse(Receipt.IGNORED)
-        : Receipt.IGNORED;
+  public Receipt<S, E> reply(String instanceId, String taskId, C command) {
+    if (!Ids.isValid(instanceId)) {
+      // Nothing can have happened to it, and the database may not even take such an id.
+      return new Receipt.Ignored<>(decider.initial());
+    }
+    return parsed(taskId)
+        .map(id -> reply(instanceId, id, command))
+        .orElseGet(() -> new Receipt.Ignored<>(state(instanceId)));
+  }
+
+  private Receipt<S, E> reply(String instanceId, UUID taskId, C command) {
+    return observations.reply(
+        instanceId,
+        taskId,
+        () -> instances.traceOf(instanceId, taskId),
+        trace -> atomically(instanceId, taskId, draft -> draft.tracedBy(trace).reply(command)),
+        Receipt.Accepted.class::isInstance);
   }
 
   /** Empty for anything that is not an id, because it may have come from anybody. */
@@ -426,7 +433,8 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
               atomically(
                   open.instanceId(),
                   open.id(),
-                  draft -> draft.tracedBy(trace).finished(open, outcome)));
+                  draft -> draft.tracedBy(trace).finished(open, outcome)),
+          Boolean::booleanValue);
     } else {
       atomically(open.instanceId(), open.id(), draft -> draft.finished(open, outcome));
     }
@@ -491,7 +499,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     /** Applied before writing: an event the state cannot take fails this, not every later read. */
-    Receipt happen(S latest, List<? extends E> several) {
+    boolean happen(S latest, List<? extends E> several) {
       S state = latest;
       for (E event : several) {
         state = decider.apply(state, event);
@@ -503,18 +511,19 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
         savedAt = events;
         toSave = Optional.of(new Snapshot.Saved<>(state, events));
       }
-      return Receipt.ACCEPTED;
+      return true;
     }
 
-    Receipt step(C command) {
+    /** Says whether anything came of the command. */
+    boolean step(C command) {
       S latest = latest();
       Decision<E, T> decision = decider.decide(latest, command, now);
       if (decision.ignored()) {
-        return Receipt.IGNORED;
+        return false;
       }
       happen(latest, decision.events());
       decision.tasks().forEach(this::create);
-      return Receipt.ACCEPTED;
+      return true;
     }
 
     private void create(Decision.Planned<T> planned) {
@@ -537,16 +546,27 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
               trace));
     }
 
-    Receipt reply(C command) {
+    Receipt<S, E> tell(C command) {
+      return receipt(step(command));
+    }
+
+    /** With the state, which is worked out now if the change did not need it. */
+    private Receipt<S, E> receipt(boolean accepted) {
+      return accepted
+          ? new Receipt.Accepted<>(latest(), happened)
+          : new Receipt.Ignored<>(latest());
+    }
+
+    Receipt<S, E> reply(C command) {
       // Any attempt may have asked the question, whether it is still running or has since failed.
       if (task.filter(open -> open.attemptsMade() > 0 && now.isBefore(open.deadline())).isEmpty()) {
-        return Receipt.IGNORED;
+        return receipt(false);
       }
-      Receipt receipt = step(command);
-      if (receipt == Receipt.ACCEPTED) {
+      boolean accepted = step(command);
+      if (accepted) {
         task = Optional.empty();
       }
-      return receipt;
+      return receipt(accepted);
     }
 
     /** Says whether there was anything to do about a task with no attempt left to make. */
@@ -622,14 +642,14 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     /** Says what became of the command, if there was one. */
-    Receipt finished(OpenTask<T> open, TaskOutcome<C> outcome) {
+    boolean finished(OpenTask<T> open, TaskOutcome<C> outcome) {
       return switch (outcome) {
         case TaskOutcome.Finished<C>(Optional<C> command) -> answered(open, command);
         case TaskOutcome.AwaitingReply<C>(Optional<C> command) when stillOurs(open) -> {
           task = Optional.of(open.now(Status.AWAITING_REPLY, open.attemptsMade(), open.deadline()));
-          yield command.map(this::step).orElse(Receipt.ACCEPTED);
+          yield command.map(this::step).orElse(true);
         }
-        case TaskOutcome.AwaitingReply<C> _ -> Receipt.IGNORED;
+        case TaskOutcome.AwaitingReply<C> _ -> false;
       };
     }
 
@@ -637,7 +657,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
      * The first answer wins, whichever attempt it comes from: it is known, and a later attempt may
      * never have one.
      */
-    private Receipt answered(OpenTask<T> open, Optional<C> command) {
+    private boolean answered(OpenTask<T> open, Optional<C> command) {
       if (task.isEmpty()) {
         notes.add(() ->
             LOG.warn(
@@ -647,18 +667,18 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
                 open.describe(),
                 name,
                 open.instanceId()));
-        return Receipt.IGNORED;
+        return false;
       }
       task = Optional.empty();
-      return command.map(this::step).orElse(Receipt.ACCEPTED);
+      return command.map(this::step).orElse(true);
     }
 
-    Receipt failed(OpenTask<T> open, Exception cause) {
+    boolean failed(OpenTask<T> open, Exception cause) {
       if (!stillOurs(open)) {
-        return Receipt.IGNORED;
+        return false;
       }
       tryAgainOrAbandon(open, cause);
-      return Receipt.ACCEPTED;
+      return true;
     }
 
     private void tryAgainOrAbandon(OpenTask<T> open, Exception cause) {

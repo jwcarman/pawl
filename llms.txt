@@ -29,10 +29,12 @@ current version is `0.1.0`. Until 1.0, a new minor version may change the API an
 - `onAbandoned(abandoned, context)` hears of a task that will not be tried again. Its context has the
   instance and task ids. Return empty only if the state machine is not waiting for the task.
 - After `awaitReply()`, deliver the answer with `reply(instanceId, taskId, command)`. Keep both ids with
-  whoever was asked. The first answer wins, and later ones return `Receipt.IGNORED`. A task id is not a
+  whoever was asked. The first answer wins, and later ones return `Receipt.Ignored`. A task id is not a
   secret: the application checks who is replying.
 - The wait for a reply is bounded by the policy's `totalTimeout(duration)`, a week by default. Set it for
   people: `TaskPolicy.retrying(3).totalTimeout(Duration.ofDays(10))`.
+- `tell` and `reply` return a sealed `Receipt<S, E>`: `Accepted(state, events)` or `Ignored(state)`. Use its
+  `state()` rather than calling `state(instanceId)` afterwards. (0.1.0 has an enum, `ACCEPTED` or `IGNORED`.)
 - `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An

@@ -22,16 +22,18 @@ String approve(String signedInUser, String purchaseId, String taskId) {
   if (!requests.isManagerOf(signedInUser, purchaseId)) {
     throw new SecurityException("only the manager may approve this");
   }
-  Receipt receipt =
-      purchases.reply(purchaseId, taskId, new Command.Approve());
-  return receipt == Receipt.ACCEPTED
-      ? "Approved, thank you."
-      : "This was already settled.";
+  return switch (purchases.reply(
+      purchaseId, taskId, new Command.Approve())) {
+    case Receipt.Accepted(_, _) -> "Approved, thank you.";
+    case Receipt.Ignored(_) -> "This was already settled.";
+  };
 }
 ```
 
+In 0.1.0, compare the receipt with `Receipt.ACCEPTED` instead.
+
 `reply` is safe to call with whatever comes in. A reply that is late, repeated, or for a task this
-instance does not have changes nothing and returns `IGNORED`. If the rules ignore the command, the
+instance does not have changes nothing and returns `Receipt.Ignored`. If the rules ignore the command, the
 task goes on waiting for an answer they can use.
 
 ## Check who is answering

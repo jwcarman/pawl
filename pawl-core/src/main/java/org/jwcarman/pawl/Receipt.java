@@ -15,14 +15,44 @@
  */
 package org.jwcarman.pawl;
 
-/** What became of a command. */
-public enum Receipt {
-  /** The state machine recorded something. */
-  ACCEPTED,
+import java.util.List;
+
+/**
+ * What became of a command.
+ *
+ * <p>Inside the caller's transaction none of it is committed yet, and if the caller does not commit
+ * it never happened.
+ *
+ * @param <S> states
+ * @param <E> events
+ */
+public sealed interface Receipt<S, E> {
+
+  /** Where the command left the instance, or found it if it was ignored. */
+  S state();
+
+  /** What the command made happen, oldest first. None if it was ignored. */
+  List<Recorded<E>> events();
+
+  /**
+   * Something happened.
+   *
+   * @param events all that came of the command, which can be more than it asked for
+   */
+  record Accepted<S, E>(S state, List<Recorded<E>> events) implements Receipt<S, E> {
+    public Accepted {
+      events = List.copyOf(events);
+    }
+  }
 
   /**
    * Nothing changed. The state machine had no use for the command, or it was a reply to a task that
    * is over, was never attempted, or does not belong to that instance.
    */
-  IGNORED
+  record Ignored<S, E>(S state) implements Receipt<S, E> {
+    @Override
+    public List<Recorded<E>> events() {
+      return List.of();
+    }
+  }
 }

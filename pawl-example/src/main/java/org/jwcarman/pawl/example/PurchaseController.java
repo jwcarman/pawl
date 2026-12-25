@@ -76,8 +76,9 @@ class PurchaseController {
   }
 
   private String answer(String id, String taskId, Command command) {
-    return purchases.reply(id, taskId, command) == Receipt.ACCEPTED
-        ? "Thank you.\n"
-        : "This was already settled.\n";
+    return switch (purchases.reply(id, taskId, command)) {
+      case Receipt.Accepted(_, _) -> "Thank you.\n";
+      case Receipt.Ignored(_) -> "This was already settled.\n";
+    };
   }
 }

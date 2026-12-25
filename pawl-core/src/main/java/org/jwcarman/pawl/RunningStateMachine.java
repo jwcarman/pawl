@@ -22,12 +22,12 @@ record RunningStateMachine<S, C, E>(StateMachine<S, C, E> engine, Worker worker)
     implements StateMachine<S, C, E> {
 
   @Override
-  public Receipt tell(String instanceId, C command) {
+  public Receipt<S, E> tell(String instanceId, C command) {
     return engine.tell(instanceId, command);
   }
 
   @Override
-  public Receipt reply(String instanceId, String taskId, C command) {
+  public Receipt<S, E> reply(String instanceId, String taskId, C command) {
     return engine.reply(instanceId, taskId, command);
   }
 

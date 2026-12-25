@@ -26,6 +26,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
@@ -46,10 +47,12 @@ record Observations(ObservationRegistry registry, String stateMachine) {
    * Observes a command being given to an instance.
    *
    * @param change is given the trace to save with the tasks it creates
+   * @param accepted whether what the change came to means that the command was
    */
-  Receipt tell(String instanceId, Function<Optional<String>, Receipt> change) {
+  <R> R tell(
+      String instanceId, Function<Optional<String>, R> change, Predicate<? super R> accepted) {
     var sending = new SenderContext<Map<String, String>>(Map::put, Kind.PRODUCER);
-    return command("tell", instanceId, sending, _ -> {}, change);
+    return command("tell", instanceId, sending, _ -> {}, change, accepted);
   }
 
   /**
@@ -57,25 +60,28 @@ record Observations(ObservationRegistry registry, String stateMachine) {
    *
    * @param question finds the trace that asked for the task, if a tracer wants to know
    */
-  Receipt reply(
+  <R> R reply(
       String instanceId,
       UUID taskId,
       Supplier<Optional<String>> question,
-      Function<Optional<String>, Receipt> change) {
+      Function<Optional<String>, R> change,
+      Predicate<? super R> accepted) {
     return command(
         "reply",
         instanceId,
         new ReplyObservation(() -> headers(question.get())),
         observation -> identify(observation, taskId),
-        change);
+        change,
+        accepted);
   }
 
-  private Receipt command(
+  private <R> R command(
       String verb,
       String instanceId,
       SenderContext<Map<String, String>> sending,
       Consumer<Observation> also,
-      Function<Optional<String>, Receipt> change) {
+      Function<Optional<String>, R> change,
+      Predicate<? super R> accepted) {
     Map<String, String> headers = new HashMap<>();
     sending.setCarrier(headers);
     Observation observation =
@@ -86,9 +92,10 @@ record Observations(ObservationRegistry registry, String stateMachine) {
         observation,
         instanceId,
         () -> {
-          Receipt receipt = change.apply(written(headers));
-          observation.lowCardinalityKeyValue(OUTCOME, lowerCase(receipt));
-          return receipt;
+          R result = change.apply(written(headers));
+          observation.lowCardinalityKeyValue(
+              OUTCOME, accepted.test(result) ? "accepted" : "ignored");
+          return result;
         });
   }
 
