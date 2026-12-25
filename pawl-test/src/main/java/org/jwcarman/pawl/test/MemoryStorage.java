@@ -223,6 +223,7 @@ public final class MemoryStorage implements Storage {
     public List<Spent> spent(Instant now, int skip, int limit) {
       return due(now)
           .filter(placed -> isSpent(placed.task(), now))
+          .sorted(Comparator.comparing(placed -> spentSince(placed.task(), now)))
           .skip(skip)
           .limit(limit)
           .map(placed -> new Spent(placed.instanceId(), placed.task().id()))
@@ -231,6 +232,10 @@ public final class MemoryStorage implements Storage {
 
     private Stream<Placed> due(Instant now) {
       return tasks().filter(placed -> !placed.actionableAt().isAfter(now));
+    }
+
+    private static Instant spentSince(SavedTask task, Instant now) {
+      return now.isBefore(task.deadline()) ? task.progress().actionableAt() : task.deadline();
     }
 
     private static boolean isSpent(SavedTask task, Instant now) {

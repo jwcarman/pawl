@@ -320,6 +320,7 @@ final class Shelf implements Storage {
     public List<Spent> spent(Instant now, int skip, int limit) {
       return due(now)
           .filter(waiting -> isSpent(waiting.task(), now))
+          .sorted(Comparator.comparing(waiting -> spentSince(waiting.task(), now)))
           .skip(skip)
           .limit(limit)
           .map(waiting -> new Spent(waiting.instanceId(), waiting.task().id()))
@@ -328,6 +329,10 @@ final class Shelf implements Storage {
 
     private Stream<Waiting> due(Instant now) {
       return waiting().stream().filter(waiting -> !waiting.at().isAfter(now));
+    }
+
+    private static Instant spentSince(SavedTask task, Instant now) {
+      return now.isBefore(task.deadline()) ? task.progress().actionableAt() : task.deadline();
     }
 
     private static boolean isSpent(SavedTask task, Instant now) {

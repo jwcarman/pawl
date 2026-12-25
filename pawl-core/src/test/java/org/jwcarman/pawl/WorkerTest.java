@@ -16,6 +16,7 @@
 package org.jwcarman.pawl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
@@ -178,6 +179,15 @@ class WorkerTest {
     started.await();
     worker.close();
     assertThat(interrupted.await(5, TimeUnit.SECONDS)).isTrue();
+  }
+
+  @Test
+  void closing_again_does_nothing() {
+    var counters = counters(servers(), report);
+    Worker worker = Worker.start(counters, NEVER, 2);
+    counters.tell("a", new Command.Add(1));
+    worker.close();
+    assertThatNoException().isThrownBy(worker::close);
   }
 
   @Test

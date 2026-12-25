@@ -454,11 +454,11 @@ public abstract class StoreContract {
   void spent_tasks_are_those_due_with_no_attempt_left_to_make() {
     Store store = store();
     Instant never = NOON.plus(Duration.ofDays(10));
-    SavedTask expired = at(due(NOON.minusMillis(1)), 0, NOON);
+    SavedTask expired = at(due(NOON.minusMillis(3)), 0, NOON.minusMillis(1));
     SavedTask lost = at(due(NOON), 4, never);
     SavedTask lastAttemptLeft = at(due(NOON), 3, NOON.plusMillis(1));
     SavedTask stillRunning = at(due(NOON.plusMillis(1)), 4, never);
-    SavedTask both = at(due(NOON.plusMillis(-2)), 4, NOON);
+    SavedTask both = at(due(NOON.minusMillis(2)), 4, NOON.minusMillis(2));
     write(store, "a", creating(lost));
     write(store, "b", creating(expired));
     write(store, "c", creating(lastAttemptLeft));

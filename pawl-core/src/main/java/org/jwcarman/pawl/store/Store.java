@@ -98,9 +98,10 @@ public interface Store {
   List<Claimed> claim(Instant now, int limit);
 
   /**
-   * Committed tasks actionable at {@code now} or before with no attempt left to make, soonest
-   * first: the deadline has passed, or every attempt has been made. Fails inside a caller's
-   * transaction, as {@link #claim} does.
+   * Committed tasks actionable at {@code now} or before with no attempt left to make: the deadline
+   * has passed, or every attempt has been made. Ordered by that deadline, or if it has not passed,
+   * by when the last attempt ran out of time. Fails inside a caller's transaction, as {@link
+   * #claim} does.
    */
   List<Spent> spent(Instant now, int skip, int limit);
 

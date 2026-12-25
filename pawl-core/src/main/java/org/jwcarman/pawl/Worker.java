@@ -194,19 +194,27 @@ final class Worker implements AutoCloseable {
 
   /**
    * Starts nothing more, and waits for each running attempt to end or to be out of time. One that
-   * is out of time is presumed lost, so there is nothing more to wait for, and it is interrupted.
+   * is out of time is presumed lost, so it is interrupted, and given a moment to stop. Closing
+   * again does nothing.
    */
   @Override
-  public void close() {
+  public synchronized void close() {
+    if (closing) {
+      return;
+    }
     closing = true;
     detach.run();
     wake.release();
     try {
       loop.join();
       slots.acquire(atOnce);
+      performers.shutdownNow();
+      if (!performers.awaitTermination(1, TimeUnit.SECONDS)) {
+        LOG.warn("closed, though an attempt that is out of time is still running");
+      }
     } catch (InterruptedException _) {
+      performers.shutdownNow();
       Thread.currentThread().interrupt();
     }
-    performers.shutdownNow();
   }
 }

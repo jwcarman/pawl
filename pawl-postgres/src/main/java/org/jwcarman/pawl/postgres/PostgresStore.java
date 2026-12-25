@@ -376,17 +376,24 @@ record PostgresStore(
   @Override
   public List<Spent> spent(Instant now, int skip, int limit) {
     requireNoCaller();
-    // Two searches with an index each. As one, it would read everything that is due.
+    // Two searches, each in the order of its own index, so that neither reads more than it returns
+    // however much is due. No task is found by both.
     return jdbc.sql(
             """
-            SELECT instance_id, id, actionable_at, created_at, position FROM pawl_task
-            WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
-            UNION
-            SELECT instance_id, id, actionable_at, created_at, position FROM pawl_task
-            WHERE state_machine = ? AND actionable_at <= ? AND attempts_made >= max_attempts
-            ORDER BY actionable_at, created_at, position, id OFFSET ? LIMIT ?
+            SELECT instance_id, id FROM (
+              (SELECT instance_id, id, deadline AS since FROM pawl_task
+               WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
+               ORDER BY deadline, id LIMIT ?)
+              UNION ALL
+              (SELECT instance_id, id, actionable_at FROM pawl_task
+               WHERE state_machine = ? AND actionable_at <= ? AND deadline > ?
+                 AND attempts_made >= max_attempts
+               ORDER BY actionable_at, id LIMIT ?)
+            ) spent
+            ORDER BY since, id OFFSET ? LIMIT ?
             """)
-        .params(name, utc(now), utc(now), name, utc(now), skip, limit)
+        .params(name, utc(now), utc(now), skip + limit)
+        .params(name, utc(now), utc(now), skip + limit, skip, limit)
         .query((row, n) -> new Spent(row.getString("instance_id"), row.getObject("id", UUID.class)))
         .list();
   }
