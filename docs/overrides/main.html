@@ -1,8 +1,17 @@
 {#-
+  Adds two things to every page.
+
   Link previews (Open Graph and X cards) for every page. A page's text is the `description` in its
   front matter, else `site_description`; the image is docs/assets/social-card.png, 1200 x 630.
+
+  Page views, counted by Cloudflare Web Analytics with the token of all of jwcarman.org. The token
+  is public: every page carries it.
 -#}
 {% extends "base.html" %}
+
+{% block analytics %}
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "affb443fd82540ddaef22bf23665499e"}'></script>
+{% endblock %}
 
 {% block extrahead %}
   {{ super() }}
