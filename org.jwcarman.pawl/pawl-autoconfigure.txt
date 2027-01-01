@@ -19,7 +19,7 @@ classPath:
 - {name: org.jwcarman.pawl.DefaultStateMachine$1, hash: 1864035949, hierarchicalHash: 9f57e4a0}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Observations, hash: 574018649, hierarchicalHash: 2236d459}
-- {name: org.jwcarman.pawl.Pawl, hash: 2341564260, hierarchicalHash: 8b916f64}
+- {name: org.jwcarman.pawl.Pawl, hash: 3235282292, hierarchicalHash: c0d67d74}
 - {name: org.jwcarman.pawl.PawlTracing, hash: 3141022468, hierarchicalHash: bb383304}
 - {name: org.jwcarman.pawl.Projection, hash: 1328057284, hierarchicalHash: 4f288bc4}
 - {name: org.jwcarman.pawl.Projection$1, hash: 1399936411, hierarchicalHash: a299e15f}
@@ -62,8 +62,9 @@ classPath:
 - {name: org.jwcarman.pawl.Trouble, hash: 3559353567, hierarchicalHash: d4276cdf}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 509990338, hierarchicalHash: f28d42a1}
-- {name: org.jwcarman.pawl.Worker, hash: 887691814, hierarchicalHash: 34e91a26}
-- {name: org.jwcarman.pawl.WorkerGroup, hash: 1143353338, hierarchicalHash: 44262ffa}
+- {name: org.jwcarman.pawl.Worker, hash: 2622820207, hierarchicalHash: 9c550f6f}
+- {name: org.jwcarman.pawl.WorkerGroup, hash: 2959291869, hierarchicalHash: b06335dd}
+- {name: org.jwcarman.pawl.WorkerGroup$Phase, hash: 3241087179, hierarchicalHash: 1719246a8}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration, hash: 2060988224, hierarchicalHash: 7ad82f40}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfiguration$PostgresConfiguration,
   hash: 487783926, hierarchicalHash: 97eb2d36}
@@ -91,7 +92,10 @@ classPath:
   hierarchicalHash: 10aca03d9}
 - {name: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest$PawlPerDatabase,
   hash: 3663345805, hierarchicalHash: 112e22b39}
-- {name: org.jwcarman.pawl.autoconfigure.PawlLifecycle, hash: 1042984738, hierarchicalHash: 3e2aaf22}
+- {name: org.jwcarman.pawl.autoconfigure.PawlLifecycle, hash: 3312694583, hierarchicalHash: c573b537}
+- {name: org.jwcarman.pawl.autoconfigure.PawlLifecycleTest, hash: 463071268, hierarchicalHash: 1b99e824}
+- {name: org.jwcarman.pawl.autoconfigure.PawlLifecycleTest$Holding, hash: 1818750336,
+  hierarchicalHash: 8801d5a4}
 - {name: org.jwcarman.pawl.autoconfigure.PawlProperties, hash: 3824474831, hierarchicalHash: e3f4dacf}
 - {name: org.jwcarman.pawl.autoconfigure.PawlTracingAutoConfiguration, hash: 1024440616,
   hierarchicalHash: 3d0fb928}
@@ -248,15 +252,25 @@ files:
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [11]
       status: TIMED_OUT
-      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]
-    - line: 52
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest,
+        org.jwcarman.pawl.autoconfigure.PawlLifecycleTest]
+    - line: 53
       method: stop
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [11]
       status: TIMED_OUT
-      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]
-    - line: 57
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest,
+        org.jwcarman.pawl.autoconfigure.PawlLifecycleTest]
+    - line: 54
+      method: stop
+      methodDesc: ()V
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [17]
+      status: TIMED_OUT
+      coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest,
+        org.jwcarman.pawl.autoconfigure.PawlLifecycleTest]
+    - line: 59
       method: isRunning
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -265,7 +279,7 @@ files:
       killingTest: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]/[method:they_are_no_longer_once_it_has_stopped()]
       killingTestClass: org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest
       coveringTestClasses: [org.jwcarman.pawl.autoconfigure.PawlAutoConfigurationTest]
-    - line: 57
+    - line: 59
       method: isRunning
       methodDesc: ()Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator

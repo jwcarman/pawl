@@ -37,7 +37,7 @@ classPath:
 - {name: org.jwcarman.pawl.DefaultStateMachine$1, hash: 1864035949, hierarchicalHash: 9f57e4a0}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Observations, hash: 574018649, hierarchicalHash: 2236d459}
-- {name: org.jwcarman.pawl.Pawl, hash: 2341564260, hierarchicalHash: 8b916f64}
+- {name: org.jwcarman.pawl.Pawl, hash: 3235282292, hierarchicalHash: c0d67d74}
 - {name: org.jwcarman.pawl.PawlTracing, hash: 3141022468, hierarchicalHash: bb383304}
 - {name: org.jwcarman.pawl.PostgresTransactionTest, hash: 3972574563, hierarchicalHash: ecc8ad63}
 - {name: org.jwcarman.pawl.PostgresTransactionTest$Inside_the_callers_transaction, hash: 3838004730,
@@ -94,8 +94,9 @@ classPath:
 - {name: org.jwcarman.pawl.Trouble, hash: 3559353567, hierarchicalHash: d4276cdf}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 509990338, hierarchicalHash: f28d42a1}
-- {name: org.jwcarman.pawl.Worker, hash: 887691814, hierarchicalHash: 34e91a26}
-- {name: org.jwcarman.pawl.WorkerGroup, hash: 1143353338, hierarchicalHash: 44262ffa}
+- {name: org.jwcarman.pawl.Worker, hash: 2622820207, hierarchicalHash: 9c550f6f}
+- {name: org.jwcarman.pawl.WorkerGroup, hash: 2959291869, hierarchicalHash: b06335dd}
+- {name: org.jwcarman.pawl.WorkerGroup$Phase, hash: 3241087179, hierarchicalHash: 1719246a8}
 - {name: org.jwcarman.pawl.examples.ExpenseMachine, hash: 761514354, hierarchicalHash: 2d63c972}
 - {name: org.jwcarman.pawl.examples.ExpenseMachine$Claim, hash: 2126904456, hierarchicalHash: ac29c5fa}
 - {name: org.jwcarman.pawl.examples.ExpenseMachine$Command, hash: 2483293768, hierarchicalHash: c167d7ba}
