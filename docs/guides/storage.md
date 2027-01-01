@@ -21,6 +21,12 @@ Pass the transaction manager your application already uses for that `DataSource`
 another is refused the first time something is saved. Pawl uses Spring's
 `JdbcClient` and transactions, and needs nothing else of Spring.
 
+## Only Postgres
+
+Pawl has no store for MySQL, MariaDB, Oracle, SQL Server or H2, so an application on one of those needs a Postgres
+database for Pawl, and cannot save its own tables in the same transaction. Tests need no database at all:
+[`PawlFixture`](testing.md) keeps everything in memory.
+
 It has to be Postgres itself. CockroachDB and YugabyteDB speak its language, but some of their versions accept
 the locks Pawl relies on without taking them. From 0.3.0, `PostgresStorage` refuses both, with an
 `IllegalStateException` the first time it is used.
@@ -61,6 +67,19 @@ transactions.executeWithoutResult(status -> {
 Either both are saved or neither is, and no task starts until you commit. Tasks themselves are
 performed outside any transaction, so a slow one holds no locks.
 
+With JPA, it works the same way in a `@Transactional` method:
+
+```java
+@Transactional
+public void request(String id, Item item) {
+  requests.save(new PurchaseRequest(id, item.name())); // a JPA repository
+  purchases.tell(id, new Command.RequestPurchase(item));
+}
+```
+
+The transaction manager is then your `JpaTransactionManager`. With Spring Boot there is nothing to configure: the starter
+uses the one your application has. Without it, give that one to `PostgresStorage`.
+
 Two commands for the same instance take turns. Different instances do not wait for each other. The answer
 to a task waits its turn too, so keep a transaction that calls `tell` or `reply` short.
 
@@ -89,6 +108,25 @@ too few, tasks and requests wait for one another, so allow for both when you rai
 ### Keep the clocks in step
 
 Deadlines and due times are compared with each server's own clock.
+
+## Finding instances
+
+Pawl looks an instance up by its id, and has no call that lists or searches them. Keep what you search by in a
+table of your own, saved [in the same transaction](#your-transactions) as the first command. Find the ids there,
+and ask `state(id)` about each.
+
+For an occasional look at which are in a given state, ask the database. This lists the purchases that wait for
+their manager:
+
+```sql
+SELECT instance_id, updated_at FROM pawl_instance
+WHERE state_machine = 'purchases'
+  AND convert_from(state, 'UTF8')::jsonb ->> '@type' = 'Waiting';
+```
+
+It reads every purchase, so do not build a page on it. It works only if states are saved as plain JSON, without
+compression or encryption, and after every step, which is how Pawl does it [unless told otherwise](#snapshots). A new version of Pawl may change
+the tables.
 
 ## Deleting old instances
 

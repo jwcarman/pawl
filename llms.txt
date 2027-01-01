@@ -39,7 +39,10 @@ current version is `0.3.0`. Until 1.0, a new minor version may change the API an
   `Accepted(state, events)`, `Ignored(state)` if the rules had no use for the reply and the task still waits, or
   `AlreadyAnswered(state)` or `Expired(state)` if it is too late, or `NotWaiting()` if no such task is waiting or
   remembered.
-- `tell` and `reply` join the caller's Spring transaction. Tasks are performed outside any transaction.
+- Pawl has no call that waits for several tasks: keep what is missing in the state, and carry on when nothing is. It
+  has none that lists or searches instances either: keep what you search by in a table of your own.
+- Postgres is the only database. There is no store for MySQL, MariaDB, Oracle, SQL Server or H2.
+- `tell` and `reply` join the caller's Spring transaction, also with JPA. Tasks are performed outside any transaction.
 - `stateMachine(name, …)`: the name is saved with everything, so it must never change.
 - There is no create step: every instance id is in the initial state until its first accepted command. An id is
   yours to choose, 1 to 200 characters, and appears in logs.

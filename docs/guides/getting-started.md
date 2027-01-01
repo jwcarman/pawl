@@ -9,7 +9,8 @@ the meantime.
 
 ## Add the modules
 
-Pawl needs Java 25, and Postgres 15 or later to keep state machines in. Import the BOM, so that the version is given once:
+Pawl needs Java 25 or later, and Postgres 15 or later to keep state machines in. It does not run on Java 17 or 21, or on
+[any other database](storage.md#only-postgres). Import the BOM, so that the version is given once:
 
 ```xml
 <dependencyManagement>
@@ -78,12 +79,11 @@ Add your Postgres driver if you do not have it already. Pawl has three tables of
 
 ## Say what can happen
 
-The code here leaves out its imports. Pawl's own types are in `org.jwcarman.pawl`, apart from
-`PostgresStorage`, in `org.jwcarman.pawl.postgres`, and `PawlFixture`, in `org.jwcarman.pawl.test`.
-
-Three kinds of message, each a sealed interface of records:
+Three kinds of message, each a sealed interface of records. Each public type goes in a file of its own:
 
 ```java
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
 public record Item(String name, String manager, int cents) {}
 
 public sealed interface Command {
@@ -124,6 +124,11 @@ Each state is a record that knows two things. `decide` says what a command means
 which state an event leads to.
 
 ```java
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.time.Instant;
+import org.jwcarman.pawl.Decision;
+import org.jwcarman.pawl.SmartState;
+
 @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
 public sealed interface State extends SmartState<State, Command, Event, Task> {
 
@@ -228,6 +233,8 @@ The outside world here is a mail server and a supplier. These two interfaces are
 and neither is Pawl's or Java's:
 
 ```java
+import java.io.IOException;
+
 interface Mail {
   void askToApprove(String manager, Item item, String purchaseId, String taskId)
       throws IOException;
@@ -241,6 +248,15 @@ interface Supplier {
 One class does all the work the rules can ask for:
 
 ```java
+import java.io.IOException;
+import java.time.Duration;
+import java.util.Optional;
+import org.jwcarman.pawl.AbandonedTask;
+import org.jwcarman.pawl.TaskContext;
+import org.jwcarman.pawl.TaskHandler;
+import org.jwcarman.pawl.TaskOutcome;
+import org.jwcarman.pawl.TaskPolicy;
+
 final class PurchaseTasks implements TaskHandler<Task, Command> {
 
   private final Mail mail;
@@ -304,6 +320,11 @@ straight away. [Tasks](tasks.md) covers the policies, and what it means for a ta
 Declare the state machine as a bean, made from the `Pawl` that the starter provides:
 
 ```java
+import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.StateMachine;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
 @Configuration
 class PurchaseConfiguration {
 
@@ -324,6 +345,11 @@ Spring starts it with the application, and closes it when the application stops.
 Tell `Pawl` where to keep state machines, and how to save them:
 
 ```java
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
+import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.postgres.PostgresStorage;
+import tools.jackson.databind.json.JsonMapper;
+
 var pawl =
     Pawl.on(
         new PostgresStorage(dataSource, transactionManager),
@@ -337,7 +363,7 @@ var purchases =
 
 `dataSource` is your own. `transactionManager` is the Spring transaction manager you already use with it. If you
 have none, make one with `new JdbcTransactionManager(dataSource)`: Spring's JDBC module comes with
-`pawl-postgres`. `JacksonCodecFactory` is in `org.jwcarman.codec.jackson`, and `JsonMapper` is Jackson's.
+`pawl-postgres`. `JsonMapper` is Jackson 3's.
 
 Close it when the application stops: it finishes what is running and starts nothing more.
 
@@ -358,6 +384,12 @@ the mail carried. [Replies](replies.md) shows how.
 ## Test it
 
 ```java
+import java.time.Duration;
+import org.junit.jupiter.api.Test;
+import org.jwcarman.codec.jackson.JacksonCodecFactory;
+import org.jwcarman.pawl.test.PawlFixture;
+import tools.jackson.databind.json.JsonMapper;
+
 class PurchaseTest {
 
   private static final Item CHAIR = new Item("chair", "mo@example.com", 240_00);

@@ -1,6 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/jwcarman/pawl",
+  "public_key": "pk_teuqTJ1f9Z3tSlPtgF1K9",
   "projectTitle": "pawl (durable state machines in your own database)",
   "description": "pawl (org.jwcarman.pawl) is a Java 25 library for durable state machines kept in the application's own Postgres. Rules are pure functions (decide and apply); each step's events and tasks are saved in one transaction, then the tasks are performed at least once each, with retries, timeouts, delays and replies that arrive later.",
   "folders": [
@@ -12,9 +13,9 @@
     "docs/overrides"
   ],
   "rules": [
-    "Keep decide and apply pure: no I/O, clock or randomness. Use the now passed to decide, and put outside work in a task.",
-    "Tasks are performed at least once, never exactly once: pass TaskContext.taskId() to the outside service as the idempotency key.",
-    "A state machine's name, and the simple class names of its states, events and tasks, are saved with its data: never rename them without @JsonTypeName keeping the old name.",
+    "decide and apply are pure: no I/O, clock or randomness; use the now given to decide. Outside work is a task, performed at least once, never exactly once: pass TaskContext.taskId() to the outside service as the idempotency key.",
+    "A task that returns awaitReply() is answered later with reply(instanceId, taskId, command). It waits a week unless TaskPolicy.totalTimeout says otherwise, so set that when a person answers. The task id is no secret: check who is replying.",
+    "Never rename a state machine, or a state, event or task class, once it is in use: those names are saved in the database. To rename a class, keep its old name with @JsonTypeName.",
     "A Spring Boot application adds pawl-spring-boot-starter, declares each state machine as a bean from the injected Pawl, and sets spring.liquibase.enabled=false if it has no Liquibase changelog of its own.",
     "Test with PawlFixture from pawl-test, given the application's own CodecFactory: never sleep or mock, and never use MemoryStorage in production."
   ]

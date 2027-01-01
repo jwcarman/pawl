@@ -64,6 +64,97 @@ A decision can hold more:
 
 A task must be explained by an event, so a decision with tasks and no event is refused.
 
+## Doing something later
+
+`performAfter` saves a task now and performs it when the time comes, even if every server has restarted since. This
+asks the manager at once, and sends a reminder three days later if nobody has answered:
+
+```java
+// In New, when the purchase is requested:
+happened(new Event.PurchaseRequested(item))
+    .perform(new Task.AskManager(item))
+    .performAfter(Duration.ofDays(3), new Task.RemindLater());
+
+// In the TaskHandler, when those three days are up. It only asks:
+case Task.RemindLater() -> TaskOutcome.tell(new Command.Remind());
+
+// In Waiting. Every other state ignores Remind, so nobody is reminded in vain:
+case Command.Remind() ->
+    happened(new Event.ReminderDue()).perform(new Task.SendReminder(item));
+```
+
+`apply` leaves the state as it is for `ReminderDue`. To remind every three days, add another `performAfter` to that
+last decision.
+
+## Several tasks, then carry on
+
+The tasks of one decision are performed side by side, up to `tasksAtOnce` of them on each server. Pawl has no call that waits for
+all of them. Keep what is still missing in the state, and carry on when nothing is:
+
+```java
+record New() implements State {
+  @Override
+  public Decision<Event, Task> decide(Command command, Instant now) {
+    return command instanceof Command.Compare(Set<String> suppliers)
+            && !suppliers.isEmpty()
+        ? happened(new Event.QuotesRequested(suppliers))
+            .performAll(suppliers.stream().map(Task.GetQuote::new).toList())
+        : ignore();
+  }
+
+  @Override
+  public State apply(Event event) {
+    return event instanceof Event.QuotesRequested(Set<String> suppliers)
+        ? new Collecting(suppliers, Map.of())
+        : unexpected(event);
+  }
+}
+
+record Collecting(Set<String> missing, Map<String, Integer> quotes)
+    implements State {
+
+  @Override
+  public Decision<Event, Task> decide(Command command, Instant now) {
+    return switch (command) {
+      case Command.RecordQuote(String supplier, int cents)
+          when missing.contains(supplier) ->
+          carryOn(new Event.QuoteReceived(supplier, cents));
+      case Command.RecordNoQuote(String supplier)
+          when missing.contains(supplier) ->
+          carryOn(new Event.QuoteMissed(supplier));
+      default -> ignore();
+    };
+  }
+
+  private Decision<Event, Task> carryOn(Event event) {
+    Collecting next = apply(event);
+    return next.missing().isEmpty()
+        ? happened(event).perform(new Task.SendComparison(next.quotes()))
+        : happened(event);
+  }
+
+  @Override
+  public Collecting apply(Event event) {
+    var stillMissing = new HashSet<>(missing);
+    var received = new HashMap<>(quotes);
+    switch (event) {
+      case Event.QuoteReceived(String supplier, int cents) -> {
+        stillMissing.remove(supplier);
+        received.put(supplier, cents);
+      }
+      case Event.QuoteMissed(String supplier) -> stillMissing.remove(supplier);
+      default -> throw new IllegalStateException("cannot happen here");
+    }
+    return new Collecting(stillMissing, received);
+  }
+}
+```
+
+Commands for one instance take turns, so exactly one of them finds that nothing is missing any more. Have
+`onAbandoned` return `RecordNoQuote`, or one supplier that never answers would hold up the rest forever.
+[ImportMachine](https://github.com/jwcarman/pawl/blob/main/pawl-postgres/src/test/java/org/jwcarman/pawl/examples/ImportMachine.java)
+does the same for the chunks of a file, a few at a time.
+
 ## What the caller gets back
 
 `tell` returns a `TellOutcome`:
@@ -89,11 +180,7 @@ you can rely on is the state. Record that the order was cancelled, and let `deci
 means from then on: a charge that went through after all needs a refund, and the rest can be ignored.
 
 Do the same for a task that is due later. When its time comes, have it ask before it does anything that
-cannot be undone:
-
-1. The task's handler returns `tell(new Remind())` and does nothing else.
-2. `decide` ignores that if somebody has answered. If not, it asks for the real work with
-   `.perform(new SendReminder())`.
+cannot be undone, as [the reminder above](#doing-something-later) does.
 
 ## Time
 
