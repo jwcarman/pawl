@@ -1,0 +1,6 @@
+org.jwcarman.pawl
+org.jwcarman.pawl.autoconfigure
+org.jwcarman.pawl.postgres
+org.jwcarman.pawl.snapshot
+org.jwcarman.pawl.store
+org.jwcarman.pawl.test
