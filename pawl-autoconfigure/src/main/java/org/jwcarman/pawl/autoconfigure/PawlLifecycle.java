@@ -49,6 +49,8 @@ final class PawlLifecycle implements SmartLifecycle {
   @Override
   public void stop() {
     running = false;
+    // All of them first, so that none takes another task while one before it finishes.
+    pawls.forEach(Pawl::stop);
     pawls.forEach(Pawl::close);
   }
 

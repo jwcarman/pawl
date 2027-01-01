@@ -99,7 +99,8 @@ PostgresBackend pawlBackend(
 ```
 
 Or declare your own `Pawl` to settle everything yourself. The starter then leaves that one to you, except that it still
-starts and closes it. You can have several, for two databases say: each is started.
+starts and closes it. You can have several, for two databases say: each is started. When the application stops,
+they all stop taking tasks before the starter waits for any of them to finish.
 
 ### How it is saved
 

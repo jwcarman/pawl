@@ -28,6 +28,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
@@ -181,6 +182,31 @@ class WorkerTest {
     started.await();
     worker.close();
     assertThat(interrupted.await(5, TimeUnit.SECONDS)).isTrue();
+  }
+
+  @Test
+  void closing_waits_even_if_somebody_else_gave_up_waiting() throws Exception {
+    CountDownLatch started = new CountDownLatch(1);
+    Semaphore finish = new Semaphore(0);
+    var counters =
+        counters(
+            servers(),
+            context -> {
+              started.countDown();
+              finish.acquireUninterruptibly();
+              report.accept(context);
+            });
+    counters.tell("a", new Command.Add(1));
+    Worker worker = Worker.start(counters.runner(), NEVER, 1);
+    started.await();
+    Thread impatient = Thread.startVirtualThread(worker::close);
+    impatient.interrupt();
+    impatient.join();
+    Thread closer = Thread.startVirtualThread(worker::close);
+    assertThat(closer.join(Duration.ofMillis(200))).isFalse();
+    finish.release();
+    closer.join();
+    assertThat(reported).containsExactly("a");
   }
 
   @Test

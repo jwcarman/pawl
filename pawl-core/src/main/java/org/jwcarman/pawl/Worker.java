@@ -46,7 +46,6 @@ final class Worker implements AutoCloseable {
   private final ExecutorService performers = Executors.newVirtualThreadPerTaskExecutor();
   private final Thread loop;
   private volatile boolean closing;
-  private boolean closed;
   // Only the loop uses this.
   private long nextSettling = System.nanoTime();
 
@@ -215,19 +214,17 @@ final class Worker implements AutoCloseable {
 
   /**
    * Starts nothing more, and waits for each running attempt to end or to be out of time. One that
-   * is out of time is presumed lost, so it is interrupted, and given a moment to stop. Closing
-   * again does nothing.
+   * is out of time is presumed lost, so it is interrupted, and given a moment to stop. Several may
+   * close it at once, and all of them wait.
    */
   @Override
-  public synchronized void close() {
-    if (closed) {
-      return;
-    }
-    closed = true;
+  public void close() {
     stop();
     try {
       loop.join();
       slots.acquire(atOnce);
+      // For anybody else who is closing this, or will.
+      slots.release(atOnce);
       performers.shutdownNow();
       if (!performers.awaitTermination(1, TimeUnit.SECONDS)) {
         LOG.warn("closed, though an attempt that is out of time is still running");

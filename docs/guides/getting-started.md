@@ -377,7 +377,8 @@ have none, make one with `new JdbcTransactionManager(dataSource)`: Spring's JDBC
 
 `start` covers every state machine made from that `Pawl`, before or after. Without it, commands are accepted and tasks
 are saved, but this server performs none. Call `pawl.close()` when the application stops: it finishes what is running and
-starts nothing more.
+starts nothing more. That can take as long as the longest attempt timeout. If you cannot wait, `pawl.stop()` takes no more
+tasks and returns at once, and the tasks not yet started stay saved for another server.
 
 ## Use it
 

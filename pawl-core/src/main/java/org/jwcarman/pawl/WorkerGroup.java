@@ -25,15 +25,26 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** The state machines of one {@link Pawl}, and the worker of each while they are started. */
+/**
+ * The state machines of one {@link Pawl}, and the worker of each while they are started.
+ *
+ * <p>Nothing waits while holding the lock, so that stopping never has to wait for a close.
+ */
 final class WorkerGroup {
 
   private static final Logger LOG = LoggerFactory.getLogger(WorkerGroup.class);
 
+  private enum Phase {
+    IDLE,
+    STARTED,
+    /** From when it is told to stop or close, until a close has seen every worker finish. */
+    STOPPED
+  }
+
   private final Map<String, Supplier<Worker>> starters = new LinkedHashMap<>();
   private final List<Worker> running = new ArrayList<>();
   private final Set<String> idle = ConcurrentHashMap.newKeySet();
-  private volatile boolean started;
+  private volatile Phase phase = Phase.IDLE;
 
   /** Starts its worker at once if the others have been. */
   synchronized void add(String stateMachine, Supplier<Worker> starter) {
@@ -43,24 +54,29 @@ final class WorkerGroup {
               + stateMachine
               + ", and two would take each other's tasks");
     }
-    if (started) {
+    if (phase == Phase.STARTED) {
       running.add(starter.get());
     }
   }
 
   synchronized void start() {
-    if (!started) {
-      started = true;
+    if (phase == Phase.STOPPED) {
+      throw new IllegalStateException(
+          "this was stopped and may still be finishing tasks; call close(), which waits for them,"
+              + " before starting it again");
+    }
+    if (phase == Phase.IDLE) {
+      phase = Phase.STARTED;
       starters.values().forEach(starter -> running.add(starter.get()));
     }
   }
 
   /**
-   * Says so, once, if a task is due and nobody here would perform it. Must not wait for {@link
-   * #close}, which waits for the tasks that lead here.
+   * Says so, once, if a task is due and nobody here would perform it. Takes no lock, because the
+   * tasks that {@link #close} waits for lead here.
    */
   void due(String stateMachine) {
-    if (!started && idle.add(stateMachine)) {
+    if (phase != Phase.STARTED && idle.add(stateMachine)) {
       LOG.info(
           "a task of {} is due, but this server is not performing any, so it is left until this one is"
               + " started or another gets to it",
@@ -68,11 +84,31 @@ final class WorkerGroup {
     }
   }
 
-  synchronized void close() {
-    started = false;
+  synchronized void stop() {
+    if (phase == Phase.STARTED) {
+      phase = Phase.STOPPED;
+      running.forEach(Worker::stop);
+    }
+  }
+
+  void close() {
     // All of them first, so that they finish side by side and not one after another.
-    running.forEach(Worker::stop);
-    running.forEach(Worker::close);
-    running.clear();
+    List<Worker> stopped = stopAll();
+    stopped.forEach(Worker::close);
+    closed(stopped);
+  }
+
+  /** At one go, or another start could come between, and its workers be taken for these. */
+  private synchronized List<Worker> stopAll() {
+    stop();
+    return List.copyOf(running);
+  }
+
+  /** If somebody else closed them first, there may be others running by now. */
+  private synchronized void closed(List<Worker> workers) {
+    running.removeAll(workers);
+    if (phase == Phase.STOPPED && running.isEmpty()) {
+      phase = Phase.IDLE;
+    }
   }
 }

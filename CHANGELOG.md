@@ -6,6 +6,13 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `pawl.stop()` takes no more tasks and returns at once, for an application that must shut down within a limit. What is
+  running carries on, and `pawl.close()` still waits for it. Calling `start()` while a `close()` is waiting now throws
+  `IllegalStateException`, where it used to wait as well. With several `Pawl`s, the Spring Boot starter stops them all
+  before it waits for any.
+
 ## [0.4.0] - 2027-01-01
 
 The tables are as they were in 0.3.0, so existing data carries on, and servers on 0.3.0 and on 0.4.0 can share a database
