@@ -151,14 +151,15 @@ class PostgresBackendTest extends BackendContract {
       eventStore(backend, "purchases");
       eventStore(backend, "orders");
       backend.starting();
+      backend.starting();
     } finally {
       logger.detachAppender(logged);
     }
     assertThat(logged.list)
         .extracting(ILoggingEvent::getFormattedMessage)
         .containsExactly(
-            "there are snapshot settings for purchase, but no state machine of that name; there are"
-                + " [orders, purchases]");
+            "there are snapshot settings for purchase, but no state machine of that name so far; there"
+                + " are [orders, purchases]");
   }
 
   /** They all say their name is PostgreSQL. Only what {@code version()} returns gives them away. */

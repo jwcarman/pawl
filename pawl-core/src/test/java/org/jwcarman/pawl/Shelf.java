@@ -69,6 +69,7 @@ final class Shelf implements Backend {
 
   private record Kept(String stateMachine, SavedTask task) {}
 
+  private final AtomicInteger starts = new AtomicInteger();
   private final ReentrantLock lock = new ReentrantLock();
   private Map<Key, List<SavedEvent>> events = new HashMap<>();
   private Map<UUID, Kept> tasks = new LinkedHashMap<>();
@@ -84,7 +85,7 @@ final class Shelf implements Backend {
 
   /** One whose rules are settled, but not what performs its tasks. */
   record Ruled<S, C, E, T>(
-      StateMachineBuilder.NeedsTasks<S, E> settled, Class<T> tasks, Decider<S, C, E, T> decider) {
+      StateMachineBuilder.NeedsTask<S, E> settled, Class<T> tasks, Decider<S, C, E, T> decider) {
     StateMachineBuilder<S, C, E, T> tasks(TaskHandler<T, C> handler) {
       return settled.tasks(tasks, handler).decider(decider);
     }
@@ -243,6 +244,15 @@ final class Shelf implements Backend {
 
   private static boolean isOver(SavedTask task) {
     return task.progress().status().isOver();
+  }
+
+  @Override
+  public void starting() {
+    starts.incrementAndGet();
+  }
+
+  int starts() {
+    return starts.get();
   }
 
   @Override

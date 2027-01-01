@@ -27,17 +27,30 @@ import org.jwcarman.specular.TypeRef;
 record Basis(String name, Backend backend, CodecFactory codecs, Surroundings surroundings) {
 
   /**
+   * What a class is, if that says all there is to know. What is in a {@code List} it does not, and
+   * then nobody could read one back.
+   *
    * @param what its values are, for a message
    */
-  <X> Codec<X> codec(String what, Class<X> type) {
+  static <X> TypeRef<X> whole(String what, Class<X> type) {
     Objects.requireNonNull(type, () -> "the type of the " + what + " must not be null");
-    return codec(what, TypeRef.of(type));
+    if (type.getTypeParameters().length > 0) {
+      throw new IllegalArgumentException(
+          type.getName()
+              + " does not say what is in it, so the "
+              + what
+              + " could not be read back: give a TypeRef, as in new TypeRef<"
+              + type.getSimpleName()
+              + "<...>>() {}");
+    }
+    return TypeRef.of(type);
   }
 
   /**
    * @param what its values are, for a message
    */
   <X> Codec<X> codec(String what, TypeRef<X> type) {
+    Objects.requireNonNull(type, () -> "the type of the " + what + " must not be null");
     Codec<X> codec = codecs.create(type);
     return surroundings.testable() ? new CheckedCodec<>(what, codec) : codec;
   }

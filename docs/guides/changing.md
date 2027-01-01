@@ -43,7 +43,8 @@ var backend =
         .revision("purchases", 2);
 ```
 
-Mind the name. Pawl logs a warning when it starts if there is no state machine called that.
+Mind the name. When a `Pawl` starts, it logs a warning if no state machine of that name has been made by then. A server
+that performs no tasks is never started, and so never warns.
 
 With Spring Boot, [declare that backend as a bean](spring-boot.md#changing-it).
 

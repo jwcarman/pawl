@@ -23,7 +23,7 @@ import java.time.Instant;
  *
  * <p>Both methods must be pure: no I/O, no clocks and no randomness. It is a {@link Projection} and
  * a {@link Decider} in one. To keep the rules apart from the states, or to give them something from
- * the application such as a limit, use {@link StateMachineBuilder.NeedsStates#states}.
+ * the application such as a limit, use {@link StateMachineBuilder.NeedsState#states}.
  *
  * @param <S> the sealed interface itself
  * @param <C> commands: requests, named as instructions

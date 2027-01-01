@@ -62,7 +62,8 @@ final class WorkerGroup {
   void due(String stateMachine) {
     if (!started && idle.add(stateMachine)) {
       LOG.info(
-          "a task of {} is due, and is left to other servers because this one is not performing any",
+          "a task of {} is due, but this server is not performing any, so it is left until this one is"
+              + " started or another gets to it",
           stateMachine);
     }
   }

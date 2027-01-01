@@ -43,8 +43,8 @@ public interface Backend {
   TaskStore taskStore(String stateMachine);
 
   /**
-   * Somebody is about to perform tasks here, and has normally made every state machine by now. A
-   * chance to complain of a setting for one that was never made.
+   * Called each time a {@link org.jwcarman.pawl.Pawl} starts. Most state machines have been made by
+   * then, so it is a chance to complain of a setting for one that has not.
    */
   default void starting() {}
 

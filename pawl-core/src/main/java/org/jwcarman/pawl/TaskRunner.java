@@ -331,7 +331,8 @@ final class TaskRunner<S, C, E, T> {
       Trouble.report(LOG, "deal with", spent.id(), "leaving it for " + LOOK_AGAIN, e);
       return backend.inTransaction(() -> {
         Instant now = stepper.now();
-        Optional<Task<T>> task = locked(spent);
+        // Unless an attempt thought lost has ended meanwhile.
+        Optional<Task<T>> task = locked(spent).filter(open -> open.isSpent(now));
         task.ifPresent(open -> taskStore.save(open.leftUntil(now.plus(LOOK_AGAIN), now)));
         return task.isPresent();
       });

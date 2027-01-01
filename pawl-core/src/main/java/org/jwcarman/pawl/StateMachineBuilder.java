@@ -58,10 +58,10 @@ public final class StateMachineBuilder<S, C, E, T> {
   private record History<S, E>(Codec<S> states, Codec<E> events, Projection<S, E> projection) {}
 
   /** The first step: what an instance can be. */
-  public static final class NeedsStates {
+  public static final class NeedsState {
     private final Basis basis;
 
-    NeedsStates(Basis basis) {
+    NeedsState(Basis basis) {
       this.basis = basis;
     }
 
@@ -71,8 +71,16 @@ public final class StateMachineBuilder<S, C, E, T> {
      *     id -> new State.New()}. Called each time, so it must give the same answer for the same
      *     id.
      */
-    public <S> NeedsEvents<S> states(Class<S> states, Function<String, S> initial) {
-      return new NeedsEvents<>(
+    public <S> NeedsEvent<S> states(Class<S> states, Function<String, ? extends S> initial) {
+      return states(Basis.whole("states", states), initial);
+    }
+
+    /**
+     * As {@link #states(Class, Function)}, for a generic type: {@code new TypeRef<Pair<A, B>>()
+     * {}}.
+     */
+    public <S> NeedsEvent<S> states(TypeRef<S> states, Function<String, ? extends S> initial) {
+      return new NeedsEvent<>(
           basis,
           basis.codec("states", states),
           Objects.requireNonNull(initial, "initial must not be null"));
@@ -89,13 +97,14 @@ public final class StateMachineBuilder<S, C, E, T> {
      * @throws IllegalArgumentException if the states do not say what the events and tasks are
      */
     public <S extends SmartState<S, C, E, T>, C, E, T> NeedsTaskHandler<S, C, E, T> smartStates(
-        Class<S> states, Function<String, S> initial) {
-      Codec<S> codec = basis.codec("states", states);
+        Class<S> states, Function<String, ? extends S> initial) {
+      Objects.requireNonNull(states, "the type of the states must not be null");
       TypeRef<S> type = TypeRef.of(states);
+      Codec<S> codec = basis.codec("states", type);
       Codec<E> events = basis.codec("events", named(type, "events", 2));
       Codec<T> tasks = basis.codec("tasks", named(type, "tasks", 3));
       return new NeedsTaskHandler<>(
-          new NeedsTasks<>(
+          new NeedsTask<>(
               basis, new History<>(codec, events, Projection.of(initial, SmartState::apply))),
           tasks);
     }
@@ -109,7 +118,7 @@ public final class StateMachineBuilder<S, C, E, T> {
           .filter(type -> type.unresolvedVariables().isEmpty())
           .orElseThrow(() ->
               new IllegalArgumentException(
-                  states
+                  states.erasure().getName()
                       + " does not say what its "
                       + what
                       + " are: give SmartState all four types"))
@@ -118,12 +127,12 @@ public final class StateMachineBuilder<S, C, E, T> {
   }
 
   /** The second step: what can happen to an instance. */
-  public static final class NeedsEvents<S> {
+  public static final class NeedsEvent<S> {
     private final Basis basis;
     private final Codec<S> states;
-    private final Function<String, S> initial;
+    private final Function<String, ? extends S> initial;
 
-    private NeedsEvents(Basis basis, Codec<S> states, Function<String, S> initial) {
+    private NeedsEvent(Basis basis, Codec<S> states, Function<String, ? extends S> initial) {
       this.basis = basis;
       this.states = states;
       this.initial = initial;
@@ -134,19 +143,28 @@ public final class StateMachineBuilder<S, C, E, T> {
      * @param apply gives the state an event leads to from another. Called again for old events, so
      *     it must not change what they mean.
      */
-    public <E> NeedsTasks<S, E> events(Class<E> events, BiFunction<S, E, S> apply) {
-      return new NeedsTasks<>(
+    public <E> NeedsTask<S, E> events(
+        Class<E> events, BiFunction<? super S, ? super E, ? extends S> apply) {
+      return events(Basis.whole("events", events), apply);
+    }
+
+    /**
+     * As {@link #events(Class, BiFunction)}, for a generic type: {@code new TypeRef<List<A>>() {}}.
+     */
+    public <E> NeedsTask<S, E> events(
+        TypeRef<E> events, BiFunction<? super S, ? super E, ? extends S> apply) {
+      return new NeedsTask<>(
           basis,
           new History<>(states, basis.codec("events", events), Projection.of(initial, apply)));
     }
   }
 
   /** The third step: what is to be done, and what does it. */
-  public static final class NeedsTasks<S, E> {
+  public static final class NeedsTask<S, E> {
     private final Basis basis;
     private final History<S, E> history;
 
-    private NeedsTasks(Basis basis, History<S, E> history) {
+    private NeedsTask(Basis basis, History<S, E> history) {
       this.basis = basis;
       this.history = history;
     }
@@ -156,6 +174,13 @@ public final class StateMachineBuilder<S, C, E, T> {
      * @param handler performs them, and so says what the commands are
      */
     public <C, T> NeedsDecider<S, C, E, T> tasks(Class<T> tasks, TaskHandler<T, C> handler) {
+      return tasks(Basis.whole("tasks", tasks), handler);
+    }
+
+    /**
+     * As {@link #tasks(Class, TaskHandler)}, for a generic type: {@code new TypeRef<Send<A>>() {}}.
+     */
+    public <C, T> NeedsDecider<S, C, E, T> tasks(TypeRef<T> tasks, TaskHandler<T, C> handler) {
       return new NeedsDecider<>(this, basis.codec("tasks", tasks), handler);
     }
   }
@@ -167,7 +192,7 @@ public final class StateMachineBuilder<S, C, E, T> {
     private final Codec<T> tasks;
     private final TaskHandler<T, C> handler;
 
-    private NeedsDecider(NeedsTasks<S, E> settled, Codec<T> tasks, TaskHandler<T, C> handler) {
+    private NeedsDecider(NeedsTask<S, E> settled, Codec<T> tasks, TaskHandler<T, C> handler) {
       this.basis = settled.basis;
       this.history = settled.history;
       this.tasks = tasks;
@@ -182,10 +207,10 @@ public final class StateMachineBuilder<S, C, E, T> {
 
   /** The last step for states that carry their own rules: what performs the tasks. */
   public static final class NeedsTaskHandler<S extends SmartState<S, C, E, T>, C, E, T> {
-    private final NeedsTasks<S, E> settled;
+    private final NeedsTask<S, E> settled;
     private final Codec<T> tasks;
 
-    private NeedsTaskHandler(NeedsTasks<S, E> settled, Codec<T> tasks) {
+    private NeedsTaskHandler(NeedsTask<S, E> settled, Codec<T> tasks) {
       this.settled = settled;
       this.tasks = tasks;
     }
@@ -220,6 +245,7 @@ public final class StateMachineBuilder<S, C, E, T> {
    *     remember nothing. A change affects waits that end from then on.
    */
   public StateMachineBuilder<S, C, E, T> rememberReplies(Duration howLong) {
+    Objects.requireNonNull(howLong, "howLong must not be null");
     boolean sensible =
         howLong.compareTo(Duration.ofMillis(1)) >= 0 && howLong.compareTo(LONGEST_MEMORY) <= 0;
     if (!howLong.isZero() && !sensible) {

@@ -367,4 +367,22 @@ class PawlFixtureTest {
         .expectEvents("hi" + NINE);
     assertThat(types).hasSize(3);
   }
+
+  @Test
+  void types_may_be_generic() {
+    var then =
+        PawlFixture.with(JSON)
+            .of(
+                new TypeRef<List<Ask>>() {},
+                new TypeRef<List<Ask>>() {},
+                new TypeRef<List<Ask>>() {},
+                Projection.<List<Ask>, List<Ask>>of(_ -> List.of(), (_, event) -> event),
+                (List<Ask> _, String command, Instant _) ->
+                    Decision.happened(List.of(new Ask(command))))
+            .given()
+            .when()
+            .command("mo")
+            .then();
+    assertThatNoException().isThrownBy(() -> then.expectState(List.of(new Ask("mo"))));
+  }
 }

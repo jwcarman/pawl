@@ -26,7 +26,11 @@ import ch.qos.logback.core.read.ListAppender;
 import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.InstantSource;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -334,6 +338,36 @@ class SavedTaskTest {
       time.advance(Duration.ofSeconds(30));
       assertThat(engine.runner().giveUpOrPutOff(spent)).isTrue();
       assertThat(jobs.abandoned).containsExactly(new AbandonedTask.Expired<>(new Job("ship")));
+    }
+
+    @Test
+    void does_not_put_off_a_task_that_is_no_longer_spent() {
+      var now = new AtomicReference<>(Instant.parse("2026-01-05T09:00:00Z"));
+      InstantSource source = now::get;
+      TaskHandler<Job, String> handler =
+          new TaskHandler<>() {
+            @Override
+            public TaskPolicy policyFor(Job task) {
+              return TaskPolicy.once();
+            }
+
+            @Override
+            public TaskOutcome<String> perform(Job task, TaskContext context) {
+              return TaskOutcome.done();
+            }
+
+            @Override
+            public Optional<String> onAbandoned(AbandonedTask<Job> task, TaskContext context) {
+              now.set(now.get().minus(Duration.ofDays(1)));
+              throw new IllegalStateException("not today");
+            }
+          };
+      var other =
+          Notebook.servers(shelf, source.withZone(ZoneOffset.UTC)).get().tasks(handler).testable();
+      SavedTask before = shelf.task("a");
+      now.set(before.deadline());
+      assertThat(other.runner().giveUpOrPutOff(before)).isFalse();
+      assertThat(shelf.task("a")).isEqualTo(before);
     }
 
     @Test

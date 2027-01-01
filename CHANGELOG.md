@@ -15,17 +15,21 @@ while you deploy.
   `stateMachine("purchases", new State.New()).taskHandler(tasks)` becomes
   `stateMachine("purchases").smartStates(State.class, id -> new State.New()).tasks(tasks)`. The initial state is made by a
   function of the instance's id. `PawlFixture.of(new State.New())` becomes
-  `PawlFixture.of(State.class, id -> new State.New())`.
+  `PawlFixture.of(State.class, id -> new State.New())`, and with rules apart
+  `PawlFixture.of(State.class, Event.class, Task.class, projection, decider)`.
+- `Decider.startingAt` is gone, because the initial state is no longer the decider's.
 - `Decider` only decides, and can be a lambda. For rules apart from the states, `stateMachine("purchases", decider)` becomes
   `stateMachine("purchases").states(State.class, id -> new State.New()).events(Event.class, rules::apply)
   .tasks(Task.class, tasks).decider(rules)`. Pawl saves what those classes say, and no longer works it out from the
-  decider's.
+  decider's. For a generic type, give a `TypeRef` in place of the class: `.events(new TypeRef<List<Line>>() {}, …)`.
 - `start()` on the builder is now `build()`, and `pawl.start()` starts all of a `Pawl`'s state machines at once.
   `pawl.close()` stops them, and `StateMachine` has no `close()` any more. The Spring Boot starter calls both for you.
 - `PostgresStorage` and `MemoryStorage` are now `PostgresBackend` and `MemoryBackend`. In Spring, a `Storage` bean of your
-  own becomes a `Backend`.
+  own becomes a `Backend`, and the one the starter makes is called `pawlBackend`.
 - `Snapshots` on the builder is now a `SnapshotStrategy` on `PostgresBackend`, as is the revision:
   `new PostgresBackend(…).snapshots("purchases", SnapshotStrategy.every(20)).revision("purchases", 2)`.
+  If you had set a revision, carry its number over: without it the backend goes back to 1, and may believe states that older
+  rules led to.
 - `Recorded` has the event's number, counting from 1, as its first component.
 - One `Pawl` refuses two state machines of the same name.
 - A store of your own has to be written again, as a `Backend` with an `EventStore` and a `TaskStore`. `StoreContract` is now
