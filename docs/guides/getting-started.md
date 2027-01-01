@@ -17,7 +17,7 @@ Pawl needs Java 25, and Postgres 15 or later to keep state machines in. Import t
     <dependency>
       <groupId>org.jwcarman.pawl</groupId>
       <artifactId>pawl-bom</artifactId>
-      <version>0.2.0</version>
+      <version>0.3.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
