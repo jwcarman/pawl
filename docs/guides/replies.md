@@ -26,7 +26,7 @@ String approve(String signedInUser, String purchaseId, String taskId) {
       purchaseId, taskId, new Command.Approve())) {
     case ReplyOutcome.Accepted(_, _) -> "Approved, thank you.";
     case ReplyOutcome.Ignored(_) -> "This no longer needs an answer.";
-    case ReplyOutcome.NotWaiting() -> "This was already settled.";
+    case ReplyOutcome.NotWaiting() -> "Nothing is waiting for this answer.";
   };
 }
 ```
@@ -41,7 +41,20 @@ An answer can be ignored because it makes no sense, or because the state machine
 longer matters. The state in `Ignored` says which, if the person who answered should be told.
 
 `reply` is safe to call with whatever comes in. Pawl does not keep tasks that are over, so it cannot say
-which kind of `NotWaiting` it was.
+which kind of `NotWaiting` it was. Do not tell people it was settled: the link may have been wrong, or the time
+may have run out.
+
+To say where things stand instead, look at the state, once you have checked that they may see it:
+
+```java
+return switch (purchases.state(purchaseId)) {
+  case State.Denied(_, String reason) -> "This was denied: " + reason;
+  case State.Ordered _ -> "This has been ordered.";
+  default -> "Nothing is waiting for this answer.";
+};
+```
+
+An id nobody has used is [in the initial state](writing-rules.md#where-an-instance-begins), so leave that to the `default`.
 
 ## Check who is answering
 

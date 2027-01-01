@@ -3,7 +3,7 @@ description: Pawl's Postgres tables, how it joins your transactions, snapshots, 
 ---
 # Storage
 
-`pawl-postgres` keeps state machines in Postgres, beside your own tables.
+`pawl-postgres` keeps state machines in Postgres 15 or later, beside your own tables.
 
 ```java
 var pawl =
@@ -20,6 +20,10 @@ var purchases =
 Pass the transaction manager your application already uses for that `DataSource`. One that belongs to
 another is refused the first time something is saved. Pawl uses Spring's
 `JdbcClient` and transactions, and needs nothing else of Spring.
+
+It has to be Postgres itself. CockroachDB and YugabyteDB speak its language, but some of their versions accept
+the locks Pawl relies on without taking them. From 0.3.0, `PostgresStorage` refuses both, with an
+`IllegalStateException` the first time it is used.
 
 ## The tables
 

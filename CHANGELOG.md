@@ -6,6 +6,16 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- `PostgresStorage` refuses a database that only looks like Postgres, such as CockroachDB or YugabyteDB, with an
+  `IllegalStateException` the first time it is used. Some of their versions accept the locks Pawl relies on without
+  taking them.
+
+### Requirements
+
+- Postgres 15 or later. The tests now run on 15 as well as 18.
+
 ## [0.2.0] - 2026-12-25
 
 The tables are as they were in 0.1.0, so existing data carries on.

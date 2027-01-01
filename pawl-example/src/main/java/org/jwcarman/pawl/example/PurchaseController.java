@@ -79,7 +79,7 @@ class PurchaseController {
     return switch (purchases.reply(id, taskId, command)) {
       case ReplyOutcome.Accepted(_, _) -> "Thank you.\n";
       case ReplyOutcome.Ignored(_) -> "This no longer needs an answer.\n";
-      case ReplyOutcome.NotWaiting() -> "This was already settled.\n";
+      case ReplyOutcome.NotWaiting() -> "Nothing is waiting for this answer.\n";
     };
   }
 }

@@ -20,13 +20,20 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
+import java.sql.SQLException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
+import java.util.Properties;
 import java.util.UUID;
+import javax.sql.DataSource;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.store.Change;
 import org.jwcarman.pawl.store.SavedEvent;
@@ -36,6 +43,7 @@ import org.jwcarman.pawl.test.StoreContract;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 
@@ -77,6 +85,47 @@ class PostgresStorageTest extends StoreContract {
         .isThrownBy(() -> store.claim(Instant.EPOCH, 1))
         .withMessageContaining("transaction manager");
     assertThat(storage().open(name).events("a", 0)).isEmpty();
+  }
+
+  /** They all say their name is PostgreSQL. Only what {@code version()} returns gives them away. */
+  @ParameterizedTest
+  @CsvSource({
+    "CockroachDB, CockroachDB CCL v24.1.0 (x86_64-pc-linux-gnu)",
+    "YugabyteDB, PostgreSQL 11.2-YB-2024.1.0.0-b0 on x86_64-pc-linux-gnu"
+  })
+  void a_database_that_only_looks_like_postgres_is_refused(String product, String version)
+      throws SQLException {
+    String name = "impostor-" + UUID.randomUUID();
+    DataSource impostor = saying(version);
+    var storage = new PostgresStorage(impostor, new JdbcTransactionManager(impostor));
+    Store store = storage.open(name);
+    UUID task = UUID.randomUUID();
+    assertRefused(product, () -> store.update("a", before -> adding("one")));
+    assertRefused(product, () -> store.tryUpdate("a", task, (before, found) -> adding("one")));
+    assertRefused(product, () -> store.claim(Instant.EPOCH, 1));
+    assertThat(storage().open(name).events("a", 0)).isEmpty();
+  }
+
+  private static void assertRefused(String product, ThrowingCallable use) {
+    assertThatIllegalStateException().isThrownBy(use).withMessageEndingWith("is " + product);
+  }
+
+  /** The real database, with a function of its own found ahead of Postgres's. */
+  private static DataSource saying(String version) throws SQLException {
+    String schema = "impostor_" + UUID.randomUUID().toString().replace("-", "");
+    var jdbc = JdbcClient.create(Backing.dataSource());
+    jdbc.sql("CREATE SCHEMA " + schema).update();
+    jdbc.sql(
+            "CREATE FUNCTION %s.version() RETURNS text LANGUAGE sql AS $$ SELECT '%s' $$"
+                .formatted(schema, version))
+        .update();
+    HikariDataSource real = Backing.dataSource().unwrap(HikariDataSource.class);
+    var searchPath = new Properties();
+    searchPath.setProperty("currentSchema", schema + ",pg_catalog,public");
+    var impostor =
+        new DriverManagerDataSource(real.getJdbcUrl(), real.getUsername(), real.getPassword());
+    impostor.setConnectionProperties(searchPath);
+    return impostor;
   }
 
   @Test

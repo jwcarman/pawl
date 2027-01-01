@@ -60,6 +60,7 @@
         <spring-boot.version>4.2.1</spring-boot.version>
         <migratory.version>0.2.0</migratory.version>
         <mimeo.version>0.2.0</mimeo.version>
+        <accent.version>0.1.0</accent.version>
         <testcontainers.version>2.0.5</testcontainers.version>
         <!-- Measurements, not checks. Run them with -Dpawl.excludedGroups= -Dtest=ReplayCostTest -->
         <pawl.excludedGroups>cost</pawl.excludedGroups>
@@ -140,6 +141,11 @@
                 <groupId>org.jwcarman.mimeo</groupId>
                 <artifactId>mimeo</artifactId>
                 <version>${mimeo.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.accent</groupId>
+                <artifactId>accent</artifactId>
+                <version>${accent.version}</version>
             </dependency>
             <!-- Liquibase asks for these at one version, and opencsv, which it also uses, at an older
                  one. Pinned to Liquibase's own. -->

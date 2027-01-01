@@ -15,7 +15,7 @@ It suits you if
 
 Look elsewhere if
 
-- you are not on Java 25 and Postgres;
+- you are not on Java 25 and Postgres 15 or later;
 - the process is one long list of steps, which reads better as ordinary code than as states;
 - you need a dashboard, or workflows in several languages;
 - all you need is to run a job later;

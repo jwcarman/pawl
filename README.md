@@ -26,7 +26,7 @@ retries, delays and people who take days to answer.
 
 ## Start
 
-With Spring Boot, on Java 25 and Postgres:
+With Spring Boot, on Java 25 and Postgres 15 or later:
 
 ```xml
 <dependency>

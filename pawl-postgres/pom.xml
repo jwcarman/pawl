@@ -50,6 +50,10 @@
             <groupId>org.springframework</groupId>
             <artifactId>spring-tx</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.jwcarman.accent</groupId>
+            <artifactId>accent</artifactId>
+        </dependency>
         <!-- Makes the tables, from the changelog META-INF/migratory.properties declares. An application
              adds this itself, or runs that changelog its own way. -->
         <dependency>
@@ -127,6 +131,25 @@
 
     <build>
         <plugins>
+            <!-- The same tests again, on the oldest Postgres the documentation says will do. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>oldest-postgres</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <reportNameSuffix>oldest-postgres</reportNameSuffix>
+                            <systemPropertyVariables>
+                                <mimeo.postgres.image>postgres:15-alpine</mimeo.postgres.image>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Only loaded when the tests run, never referenced from their code. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

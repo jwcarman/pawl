@@ -9,7 +9,7 @@ the meantime.
 
 ## Add the modules
 
-Pawl needs Java 25, and Postgres to keep state machines in. Import the BOM, so that the version is given once:
+Pawl needs Java 25, and Postgres 15 or later to keep state machines in. Import the BOM, so that the version is given once:
 
 ```xml
 <dependencyManagement>

@@ -119,7 +119,7 @@ class PurchaseApplicationTest {
     assertThat(answer(link + "/approve")).startsWith("Thank you");
     await().until(() -> look(purchase).contains("\"@type\":\"Ordered\""));
     assertThat(look(purchase)).contains("PO-1", "PurchaseApproved");
-    assertThat(answer(link + "/deny")).startsWith("This was already settled");
+    assertThat(answer(link + "/deny")).startsWith("Nothing is waiting for this answer");
   }
 
   @Test

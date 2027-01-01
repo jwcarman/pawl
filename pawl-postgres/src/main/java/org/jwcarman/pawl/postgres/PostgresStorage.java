@@ -31,12 +31,17 @@ import org.springframework.transaction.support.TransactionTemplate;
  *
  * <p>The tables are made by the Liquibase changelog that {@code META-INF/migratory.properties}
  * names. Run it with Migratory, or as part of the application's own.
+ *
+ * <p>Needs PostgreSQL itself, 15 or later. A database that only speaks its language, such as
+ * CockroachDB or YugabyteDB, is refused with an {@link IllegalStateException} the first time it is
+ * used to change an instance or to look for tasks.
  */
 public final class PostgresStorage implements Storage {
 
   private final JdbcOperations operations;
   private final JdbcClient jdbc;
   private final TransactionTemplate transactions;
+  private final OnlyPostgres onlyPostgres = new OnlyPostgres();
 
   /**
    * @param transactions the application's own manager for {@code dataSource}, so a command can join
@@ -54,6 +59,6 @@ public final class PostgresStorage implements Storage {
 
   @Override
   public Store open(String stateMachine) {
-    return new PostgresStore(stateMachine, operations, jdbc, transactions);
+    return new PostgresStore(stateMachine, operations, jdbc, transactions, onlyPostgres);
   }
 }

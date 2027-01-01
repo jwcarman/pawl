@@ -54,7 +54,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * not see. The number of events will do for that, as an instance only changes when it has another.
  */
 record PostgresStore(
-    String name, JdbcOperations operations, JdbcClient jdbc, TransactionTemplate transactions)
+    String name,
+    JdbcOperations operations,
+    JdbcClient jdbc,
+    TransactionTemplate transactions,
+    OnlyPostgres onlyPostgres)
     implements Store {
 
   private static final String TASK_COLUMNS =
@@ -185,10 +189,15 @@ record PostgresStore(
 
   /** Without one, each statement would commit alone and the lock would be let go at once. */
   private void requireTransaction() {
-    if (Boolean.TRUE.equals(operations.execute(Connection::getAutoCommit))) {
+    if (Boolean.TRUE.equals(operations.execute(this::commitsAlone))) {
       throw new IllegalStateException(
           "the transaction manager given to PostgresStorage is not the one for its DataSource");
     }
+  }
+
+  private boolean commitsAlone(Connection connection) throws SQLException {
+    onlyPostgres.require(connection);
+    return connection.getAutoCommit();
   }
 
   /** Advisory locks are shared by the whole database, hence the prefix. */
