@@ -78,10 +78,25 @@ public final class Pawl implements AutoCloseable {
    *
    * <p>Each state machine has a thread that looks for its tasks, and one more for each task while
    * it is performed. Starting again does nothing, unless this has been closed since.
+   *
+   * @throws IllegalStateException after {@link #stop}, until {@link #close} has returned, and while
+   *     a close is still waiting
    */
   public void start() {
     backend.starting();
     surroundings.workers().start();
+  }
+
+  /**
+   * Takes no more tasks, and does not wait: those running carry on to their end, and what came of
+   * them is saved. The rest stay saved, for another server or for when this is started again. A
+   * look for tasks that is already under way may still start what it finds.
+   *
+   * <p>The state machines still take commands. {@link #close} waits for what is running, and must
+   * come before another {@link #start}. Stopping what is not started does nothing.
+   */
+  public void stop() {
+    surroundings.workers().stop();
   }
 
   /**

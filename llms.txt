@@ -51,7 +51,8 @@ current version is `0.4.0`. Until 1.0, a new minor version may change the API an
   `happened(event).perform(task)` and `ignore()`. In a lambda, write `Decision.<Event, Task>happened(event).perform(task)`.
 - `decide` returns events and tasks, never the next state, and must not need `apply`: work from the state it is given.
 - Without Spring Boot, call `pawl.start()` once, or no task is performed, and `pawl.close()` at the end. They cover every
-  state machine made from that `Pawl`.
+  state machine made from that `Pawl`. `close()` waits for running attempts. `pawl.stop()` only takes no more tasks, and
+  returns at once; after it, `start()` throws until `close()` has returned.
 - Snapshots and the revision are set on the backend by the state machine's name:
   `new PostgresBackend(dataSource, transactionManager).snapshots(name, SnapshotStrategy.every(20)).revision(name, 2)`.
 - `stateMachine(name)`: the name is saved with everything, so it must never change.
