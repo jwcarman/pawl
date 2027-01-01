@@ -27,7 +27,6 @@ import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
 import org.jwcarman.codec.fory.ForyCodecFactory;
 import org.jwcarman.codec.transform.compress.GzipCodec;
-import org.jwcarman.pawl.store.SavedEvent;
 
 /** A state machine that is not saved as JSON. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -52,9 +51,10 @@ class OwnCodecsTest {
     record CloseIt() implements Chore {}
   }
 
-  private static final class Doors implements Decider<Door, String, Moved, Chore> {
+  private static final class Doors
+      implements Projection<Door, Moved>, Decider<Door, String, Moved, Chore> {
     @Override
-    public Door initial() {
+    public Door initial(String instanceId) {
       return new Door.Shut();
     }
 
@@ -103,7 +103,12 @@ class OwnCodecsTest {
   private final Pawl pawl = Pawl.on(shelf, FORY).clock(new VirtualTime(START));
 
   private static TestableStateMachine<Door, String, Moved> doors(Pawl pawl) {
-    return pawl.stateMachine("doors", new Doors()).taskHandler(new Porter()).engine();
+    return pawl.stateMachine("doors")
+        .states(Door.class, new Doors()::initial)
+        .events(Moved.class, new Doors()::apply)
+        .tasks(Chore.class, new Porter())
+        .decider(new Doors())
+        .testable();
   }
 
   @Test
@@ -124,8 +129,8 @@ class OwnCodecsTest {
   void is_transformed_as_json_would_be() {
     var gzip = new GzipCodec();
     doors(Pawl.on(shelf, FORY.andThen(gzip))).tell("a", "mo");
-    List<SavedEvent> events = shelf.open("doors").events("a", 0);
-    assertThat(FORY.create(Moved.class).decode(gzip.decode(events.getFirst().body())))
+    List<byte[]> events = shelf.savedEvents("doors", "a");
+    assertThat(FORY.create(Moved.class).decode(gzip.decode(events.getFirst())))
         .isEqualTo(new Moved.Opened("mo"));
   }
 
@@ -136,9 +141,9 @@ class OwnCodecsTest {
 
   @Test
   void is_refused_when_the_factory_refuses_one_of_its_types() {
-    var notebook = new Notebook();
     assertThatIllegalArgumentException()
-        .isThrownBy(() -> pawl.stateMachine("notebooks", notebook))
+        .isThrownBy(
+            () -> pawl.stateMachine("notebooks").smartStates(Notebook.class, _ -> new Notebook()))
         .withMessageContaining("Notebook");
   }
 }

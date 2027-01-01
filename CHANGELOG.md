@@ -6,6 +6,46 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+The tables are as they were in 0.3.0, so existing data carries on, and servers on 0.3.0 and on this can share a database
+while you deploy.
+
+### Breaking changes
+
+- A state machine is made a step at a time, and each step offers only the next. For smart states,
+  `stateMachine("purchases", new State.New()).taskHandler(tasks)` becomes
+  `stateMachine("purchases").smartStates(State.class, id -> new State.New()).tasks(tasks)`. The initial state is made by a
+  function of the instance's id. `PawlFixture.of(new State.New())` becomes
+  `PawlFixture.of(State.class, id -> new State.New())`.
+- `Decider` only decides, and can be a lambda. For rules apart from the states, `stateMachine("purchases", decider)` becomes
+  `stateMachine("purchases").states(State.class, id -> new State.New()).events(Event.class, rules::apply)
+  .tasks(Task.class, tasks).decider(rules)`. Pawl saves what those classes say, and no longer works it out from the
+  decider's.
+- `start()` on the builder is now `build()`, and `pawl.start()` starts all of a `Pawl`'s state machines at once.
+  `pawl.close()` stops them, and `StateMachine` has no `close()` any more. The Spring Boot starter calls both for you.
+- `PostgresStorage` and `MemoryStorage` are now `PostgresBackend` and `MemoryBackend`. In Spring, a `Storage` bean of your
+  own becomes a `Backend`.
+- `Snapshots` on the builder is now a `SnapshotStrategy` on `PostgresBackend`, as is the revision:
+  `new PostgresBackend(…).snapshots("purchases", SnapshotStrategy.every(20)).revision("purchases", 2)`.
+- `Recorded` has the event's number, counting from 1, as its first component.
+- One `Pawl` refuses two state machines of the same name.
+- A store of your own has to be written again, as a `Backend` with an `EventStore` and a `TaskStore`. `StoreContract` is now
+  `BackendContract`.
+
+### Added
+
+- `pawl.perform-tasks=false` in Spring Boot, for a server that takes commands and leaves the tasks to others. Without Spring
+  Boot, do not call `pawl.start()`.
+- A `SnapshotStrategy` can be one of your own.
+- A warning when a `Pawl` starts if `PostgresBackend` has settings for a state machine that is not there, because its name
+  may be mistyped.
+
+### Changed
+
+- With Spring Boot, tasks are performed only once every bean is in place, and no longer once it begins to stop.
+- A reply that no task is waiting for no longer locks the instance.
+- An attempt at a task that has nothing to tell the state machine, because it is done, waits for a reply or is to be tried
+  again, no longer waits for a transaction that is changing the same instance.
+
 ## [0.3.0] - 2027-01-01
 
 The tables are as they were in 0.2.0, so existing data carries on.

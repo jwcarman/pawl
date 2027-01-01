@@ -43,6 +43,14 @@
             <version>${project.version}</version>
         </dependency>
         <dependency>
+            <groupId>org.jwcarman.codec</groupId>
+            <artifactId>codec-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-jdbc</artifactId>
         </dependency>
@@ -109,11 +117,6 @@
         </dependency>
         <dependency>
             <groupId>org.jwcarman.codec</groupId>
-            <artifactId>codec-core</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.jwcarman.codec</groupId>
             <artifactId>codec-jackson</artifactId>
             <scope>test</scope>
         </dependency>
@@ -125,6 +128,16 @@
         <dependency>
             <groupId>org.liquibase</groupId>
             <artifactId>liquibase-core</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-core</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

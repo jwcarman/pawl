@@ -41,11 +41,7 @@ import org.jwcarman.codec.crypto.JceDataKeyProvider;
 import org.jwcarman.codec.transform.compress.GzipCodec;
 import org.jwcarman.codec.versioned.VersionedCodec;
 import org.jwcarman.pawl.Notebook.Jobs;
-import org.jwcarman.pawl.store.SavedEvent;
-import org.jwcarman.pawl.store.SavedInstance;
-import org.jwcarman.pawl.store.SavedState;
 import org.jwcarman.pawl.store.SavedTask;
-import org.jwcarman.pawl.store.Store;
 
 /** What an application may do to the bytes of everything saved. */
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -69,25 +65,25 @@ class TransformTest {
   }
 
   private TestableStateMachine<Notebook, String, String> notebooks(Pawl pawl) {
-    return pawl.clock(time).stateMachine("test", new Notebook()).taskHandler(jobs).engine();
+    return pawl.clock(time)
+        .stateMachine("test")
+        .smartStates(Notebook.class, _ -> new Notebook())
+        .tasks(jobs)
+        .testable();
   }
 
   private TestableStateMachine<Notebook, String, String> notebooks(Codec<byte[]> transform) {
     return notebooks(Pawl.on(shelf, Shelf.JSON.andThen(transform)));
   }
 
-  /** The state, the events and the tasks of one instance, as they were given to the storage. */
+  /** The events and the tasks of one instance, as they were given to the storage. */
   private List<byte[]> saved(String instanceId) {
-    Store store = shelf.open("test");
-    SavedInstance instance = store.load(instanceId);
     List<byte[]> bodies =
-        Stream.of(
-                instance.state().stream().map(SavedState::body),
-                store.events(instanceId, 0).stream().map(SavedEvent::body),
-                store.tasks(instanceId).stream().map(SavedTask::body))
-            .flatMap(body -> body)
+        Stream.concat(
+                shelf.savedEvents("test", instanceId).stream(),
+                shelf.taskStore("test").open(instanceId).stream().map(SavedTask::body))
             .toList();
-    assertThat(bodies).as("a state, an event and a task").hasSize(3);
+    assertThat(bodies).as("an event and a task").hasSize(2);
     return bodies;
   }
 
@@ -105,7 +101,7 @@ class TransformTest {
     }
 
     @Test
-    void transforms_states_events_and_tasks() {
+    void transforms_events_and_tasks() {
       var gzip = new GzipCodec();
       notebooks(gzip).tell("a", "do ship");
       assertThat(saved("a"))
@@ -295,9 +291,10 @@ class TransformTest {
       var notebooks =
           Pawl.on(shelf, Shelf.JSON.andThen(keptElsewhere))
               .clock(time)
-              .stateMachine("test", new Notebook())
-              .taskHandler(interrupted)
-              .engine();
+              .stateMachine("test")
+              .smartStates(Notebook.class, id -> new Notebook())
+              .tasks(interrupted)
+              .testable();
       notebooks.tell("a", "do ship");
       assertThatExceptionOfType(TransientCodecException.class).isThrownBy(notebooks::runDue);
       away.set(false);

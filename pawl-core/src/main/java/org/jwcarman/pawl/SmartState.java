@@ -21,8 +21,9 @@ import java.time.Instant;
  * A state that knows its own rules. The suggested way to write a state machine: extend this with a
  * sealed interface, and make each state a record that implements that.
  *
- * <p>Both methods must be pure: no I/O, no clocks and no randomness. To keep the rules apart from
- * the states, implement {@link Decider} instead.
+ * <p>Both methods must be pure: no I/O, no clocks and no randomness. It is a {@link Projection} and
+ * a {@link Decider} in one. To keep the rules apart from the states, or to give them something from
+ * the application such as a limit, use {@link StateMachineBuilder.NeedsStates#states}.
  *
  * @param <S> the sealed interface itself
  * @param <C> commands: requests, named as instructions

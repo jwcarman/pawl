@@ -43,16 +43,16 @@ class TroubleTest {
   private final VirtualTime time = new VirtualTime(Instant.EPOCH);
   private final Shelf shelf = new Shelf();
   private final List<String> reported = Collections.synchronizedList(new ArrayList<>());
-  private final Engine<Integer, Command, Event, Task> counters =
+  private final TestableMachine<Integer, Command, Event, Task> counters =
       shelf
-          .servers(time, new Counter())
+          .servers(time, Integer.class, Event.class, Counter.Task.class, new Counter())
           .get()
-          .taskHandler(new Counter.Reporter(context -> reported.add(context.instanceId())))
-          .engine();
+          .tasks(new Counter.Reporter(context -> reported.add(context.instanceId())))
+          .testable();
 
   /** More than a page of expired tasks that come first and that nobody can deal with. */
   private void fillAPageWithBusyInstances() {
-    List<String> busy = IntStream.range(0, Engine.PAGE).mapToObj(i -> "busy-" + i).toList();
+    List<String> busy = IntStream.range(0, TaskRunner.PAGE).mapToObj(i -> "busy-" + i).toList();
     busy.forEach(id -> counters.tell(id, new Command.Add(1)));
     shelf.keepBusy(busy);
     time.advance(Duration.ofMillis(1));
@@ -71,7 +71,7 @@ class TroubleTest {
   @Test
   void nor_from_a_worker() {
     fillAPageWithBusyInstances();
-    try (var _ = Worker.start(counters, OFTEN, 2)) {
+    try (var _ = Worker.start(counters.runner(), OFTEN, 2)) {
       await().until(() -> counters.openTasks("free").isEmpty());
     }
     assertThat(reported).isEmpty();
@@ -79,9 +79,9 @@ class TroubleTest {
 
   @Test
   void a_worker_starts_more_than_a_page_at_once() {
-    int many = Engine.PAGE + 1;
+    int many = TaskRunner.PAGE + 1;
     IntStream.range(0, many).forEach(i -> counters.tell("m-" + i, new Command.Add(1)));
-    try (var _ = Worker.start(counters, Duration.ofHours(1), many)) {
+    try (var _ = Worker.start(counters.runner(), Duration.ofHours(1), many)) {
       await().until(() -> reported.size() == many);
     }
   }
@@ -102,7 +102,7 @@ class TroubleTest {
   void a_worker_that_cannot_look_for_work_looks_again() {
     shelf.failNextClaims(2);
     counters.tell("a", new Command.Add(1));
-    try (var _ = Worker.start(counters, OFTEN, 1)) {
+    try (var _ = Worker.start(counters.runner(), OFTEN, 1)) {
       await().until(() -> reported.contains("a"));
     }
     assertThat(counters.openTasks("a")).isEmpty();
@@ -112,8 +112,9 @@ class TroubleTest {
   void a_worker_that_cannot_abandon_a_task_tries_again() {
     counters.tell("a", new Command.Add(1));
     time.advance(Duration.ofMinutes(1));
-    shelf.failNextTries(2);
-    try (var _ = Worker.start(counters, OFTEN, 1)) {
+    shelf.failNextTries(1);
+    shelf.failNextTaskLocks(1);
+    try (var _ = Worker.start(counters.runner(), OFTEN, 1)) {
       await().until(() -> counters.openTasks("a").isEmpty());
     }
     assertThat(reported).isEmpty();
@@ -122,17 +123,17 @@ class TroubleTest {
   @Test
   void a_task_somebody_else_has_just_taken_or_finished_is_left_alone() {
     counters.tell("a", new Command.Add(1));
-    var taken = counters.claim(2);
+    var taken = counters.runner().claim(2);
     assertThat(taken).hasSize(1);
-    assertThat(counters.claim(1)).isEmpty();
-    counters.perform(taken.getFirst());
-    assertThat(counters.claim(1)).isEmpty();
+    assertThat(counters.runner().claim(1)).isEmpty();
+    counters.runner().perform(taken.getFirst());
+    assertThat(counters.runner().claim(1)).isEmpty();
     assertThat(reported).hasSize(1);
   }
 
   @Test
   void closing_from_an_interrupted_thread_still_stops_it() {
-    Worker worker = Worker.start(counters, OFTEN, 1);
+    Worker worker = Worker.start(counters.runner(), OFTEN, 1);
     Thread.currentThread().interrupt();
     worker.close();
     assertThat(Thread.interrupted()).as("the interruption is passed on").isTrue();

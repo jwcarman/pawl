@@ -8,12 +8,12 @@ happened, when something else does, then this should come of it. It needs no dat
 
 ## The rules
 
-Give it the codecs your application [saves with](#what-is-saved), and the state every instance starts in:
+Give it the codecs your application [saves with](#what-is-saved), and what makes the state every instance starts in:
 
 ```java
 private final PawlFixture<State, Command, Event> purchases =
     PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
-        .of(new State.New());
+        .of(State.class, id -> new State.New());
 
 @Test
 void approving_orders_the_item() {
@@ -28,12 +28,22 @@ void approving_orders_the_item() {
 }
 ```
 
-Nothing performs the tasks here, so there is nothing to fake. If your rules are in a `Decider`, give it that
-instead.
+Nothing performs the tasks here, so there is nothing to fake. For
+[rules apart from the states](writing-rules.md#rules-apart-from-the-states), give `of` all three types and the rules:
+
+```java
+PawlFixture.with(codecs)
+    .of(
+        State.class,
+        Event.class,
+        Task.class,
+        Projection.of(id -> new State.New(), PurchaseRules::apply),
+        new PurchaseRules());
+```
 
 ## The whole process
 
-To test what performs the tasks as well, give it what your application does to start the state machine. It
+To test what performs the tasks as well, give it what your application does to make the state machine. It
 passes you a `Pawl` that keeps everything in memory and has a clock of its own. This one checks that an
 order is tried again when the supplier is down:
 
@@ -47,12 +57,13 @@ class RetryTest {
   private final PawlFixture<State, Command, Event> purchases =
       PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
           .running(pawl ->
-              pawl.stateMachine("purchases", new State.New())
-                  .taskHandler(
+              pawl.stateMachine("purchases")
+                  .smartStates(State.class, id -> new State.New())
+                  .tasks(
                       new PurchaseTasks(
                           (manager, item, purchaseId, taskId) -> {},
                           (item, idempotencyKey) -> order()))
-                  .start());
+                  .build());
 
   private String order() throws IOException {
     if (supplierFailures-- > 0) {

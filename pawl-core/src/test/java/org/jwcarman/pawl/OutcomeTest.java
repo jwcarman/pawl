@@ -36,7 +36,7 @@ class OutcomeTest {
   private final VirtualTime time = new VirtualTime(NINE);
   private final Notebook.Jobs jobs = Notebook.Jobs.awaitingReplies();
   private final TestableStateMachine<Notebook, String, String> notebooks =
-      Notebook.servers(time).get().taskHandler(jobs).engine();
+      Notebook.servers(time).get().tasks(jobs).testable();
 
   private static Notebook noting(String... notes) {
     return new Notebook(List.of(notes));
@@ -59,7 +59,7 @@ class OutcomeTest {
           .isEqualTo(
               new TellOutcome.Accepted<>(
                   noting("one", "two"),
-                  List.of(new Recorded<>(NINE.plus(Duration.ofMinutes(1)), "two"))));
+                  List.of(new Recorded<>(2, NINE.plus(Duration.ofMinutes(1)), "two"))));
     }
 
     @Test
@@ -74,16 +74,6 @@ class OutcomeTest {
     void that_was_ignored_by_a_new_instance_has_the_initial_state() {
       assertThat(notebooks.tell("a", "nonsense")).isEqualTo(new TellOutcome.Ignored<>(noting()));
     }
-
-    @Test
-    void has_the_whole_state_when_little_of_it_is_saved() {
-      var sparing =
-          Notebook.servers(time).get().taskHandler(jobs).snapshots(Snapshots.every(100)).engine();
-      sparing.tell("a", "one");
-      sparing.tell("a", "two");
-      assertThat(sparing.tell("a", "three").state()).isEqualTo(noting("one", "two", "three"));
-      assertThat(sparing.tell("a", "nonsense").state()).isEqualTo(noting("one", "two", "three"));
-    }
   }
 
   @Nested
@@ -95,7 +85,7 @@ class OutcomeTest {
       assertThat(notebooks.reply("a", taskId, "yes"))
           .isEqualTo(
               new ReplyOutcome.Accepted<>(
-                  noting("do ask", "yes"), List.of(new Recorded<>(NINE, "yes"))));
+                  noting("do ask", "yes"), List.of(new Recorded<>(2, NINE, "yes"))));
     }
 
     @Test
@@ -108,12 +98,11 @@ class OutcomeTest {
     @Test
     void that_nothing_waits_for_is_known_without_reading_the_instance() {
       Shelf shelf = new Shelf();
-      var server = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
+      var server = Notebook.servers(shelf, time).get().tasks(jobs).testable();
       server.tell("a", "do ask");
       server.runDue();
       String taskId = jobs.attempts.getLast().taskId();
       server.reply("a", taskId, "yes");
-      shelf.spoilStates();
       shelf.spoilEvents(1);
       assertThatExceptionOfType(InvalidPayloadException.class).isThrownBy(() -> server.state("a"));
       assertThat(server.reply("a", taskId, "yes again")).isEqualTo(new ReplyOutcome.NotWaiting<>());
@@ -123,7 +112,7 @@ class OutcomeTest {
 
   @Test
   void keeps_its_events_whatever_becomes_of_the_list_it_was_given() {
-    List<Recorded<String>> events = new ArrayList<>(List.of(new Recorded<>(NINE, "one")));
+    List<Recorded<String>> events = new ArrayList<>(List.of(new Recorded<>(1, NINE, "one")));
     var told = new TellOutcome.Accepted<>(noting("one"), events);
     var replied = new ReplyOutcome.Accepted<>(noting("one"), events);
     events.clear();

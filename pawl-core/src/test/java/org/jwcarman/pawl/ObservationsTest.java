@@ -81,9 +81,10 @@ class ObservationsTest {
       Pawl pawl, ObservationRegistry registry, Jobs jobs) {
     return pawl.clock(time)
         .observations(registry)
-        .stateMachine("notebooks", new Notebook())
-        .taskHandler(jobs)
-        .engine();
+        .stateMachine("notebooks")
+        .smartStates(Notebook.class, id -> new Notebook())
+        .tasks(jobs)
+        .testable();
   }
 
   private TestableStateMachine<Notebook, String, String> notebooks(
@@ -219,8 +220,13 @@ class ObservationsTest {
                 throw new AssertionError("broken");
               });
       var pawl = Pawl.on(shelf, Shelf.JSON).observations(registry);
-      try (var running =
-          pawl.stateMachine("notebooks", new Notebook()).taskHandler(breaking).start()) {
+      var running =
+          pawl.stateMachine("notebooks")
+              .smartStates(Notebook.class, _ -> new Notebook())
+              .tasks(breaking)
+              .build();
+      try (pawl) {
+        pawl.start();
         running.tell("a", "do ship");
         await().until(() -> stopped.stream().anyMatch(it -> it.getName().equals("pawl.task")));
       }

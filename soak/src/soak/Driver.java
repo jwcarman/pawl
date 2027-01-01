@@ -38,7 +38,6 @@ import org.jwcarman.pawl.Recorded;
 import org.jwcarman.pawl.ReplyOutcome;
 import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.TestableStateMachine;
-import org.jwcarman.pawl.postgres.PostgresStorage;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -106,10 +105,10 @@ final class Driver {
     this.jdbc = JdbcClient.create(pool);
     var manager = new JdbcTransactionManager(pool);
     this.transactions = new TransactionTemplate(manager);
-    var pawl = Pawl.on(new PostgresStorage(pool, manager), Worker.JSON)
+    var pawl = Pawl.on(Worker.backend(pool, manager, 1), Worker.JSON)
             .observations(telemetry.registry())
             .testable();
-    this.machine = TestableStateMachine.of(Worker.builder(pawl, new Worker(ledger, "driver"), 1).start());
+    this.machine = TestableStateMachine.of(Worker.builder(pawl, new Worker(ledger, "driver")).build());
   }
 
   public static void main(String[] args) throws Exception {
@@ -423,7 +422,7 @@ final class Driver {
     if (events.isEmpty()) {
       return;
     }
-    Errand replayed = Errands.RULES.initial();
+    Errand replayed = Errands.RULES.initial(id);
     for (Event event : events) {
       replayed = Errands.RULES.apply(replayed, event);
     }

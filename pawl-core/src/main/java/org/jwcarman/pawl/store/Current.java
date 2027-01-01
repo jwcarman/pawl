@@ -13,21 +13,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jwcarman.pawl;
-
-import java.util.Optional;
+package org.jwcarman.pawl.store;
 
 /**
- * An instance as it stands. Its events are read separately, because a step only needs those since
- * the state was saved.
- *
- * @param events how many events it has
- * @param saved the last state saved. Empty when there is none that this revision can use.
+ * An instance as it stands. An {@link EventStore} is given back the one it gave, so it may be of a
+ * kind that knows more.
  */
-record Snapshot<S>(String instanceId, int events, Optional<Saved<S>> saved) {
+public interface Current<S> {
 
-  /**
-   * @param events how many events led to this state
-   */
-  record Saved<S>(S state, int events) {}
+  String instanceId();
+
+  S state();
+
+  /** How many events have happened to it. */
+  int version();
 }

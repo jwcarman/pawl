@@ -37,7 +37,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.ReplyOutcome;
-import org.jwcarman.pawl.StateMachineBuilder;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
@@ -64,8 +63,9 @@ class ExpenseTest {
   private final List<String> reminded = new ArrayList<>();
   private final List<String> paid = new ArrayList<>();
 
-  private Supplier<StateMachineBuilder<State, Command, Event, Task>> servers(Backing backing) {
-    return backing.servers(time, new ExpenseMachine());
+  private Supplier<Backing.Ruled<State, Command, Event, Task>> servers(Backing backing) {
+    return backing.servers(
+        time, State.class, Event.class, Task.class, new ExpenseMachine(), new ExpenseMachine());
   }
 
   private TestableStateMachine<State, Command, Event> expenses(Backing backing) {
@@ -73,9 +73,9 @@ class ExpenseTest {
   }
 
   private TestableStateMachine<State, Command, Event> restarted(
-      Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
+      Supplier<Backing.Ruled<State, Command, Event, Task>> servers) {
     return Backing.testable(
-        servers.get().taskHandler(new ExpenseTasks()).rememberReplies(Duration.ofDays(30)));
+        servers.get().tasks(new ExpenseTasks()).rememberReplies(Duration.ofDays(30)));
   }
 
   private final class ExpenseTasks implements TaskHandler<Task, Command> {

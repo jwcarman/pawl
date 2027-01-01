@@ -16,7 +16,7 @@
     "decide and apply are pure: no I/O, clock or randomness; use the now given to decide. Outside work is a task, performed at least once, never exactly once: pass TaskContext.taskId() to the outside service as the idempotency key.",
     "A task that returns awaitReply() is answered later with reply(instanceId, taskId, command). It waits a week unless TaskPolicy.totalTimeout says otherwise, so set that when a person answers. The task id is no secret: check who is replying.",
     "Never rename a state machine, or a state, event or task class, once it is in use: those names are saved in the database. To rename a class, keep its old name with @JsonTypeName.",
-    "A Spring Boot application adds pawl-spring-boot-starter, declares each state machine as a bean from the injected Pawl, and sets spring.liquibase.enabled=false if it has no Liquibase changelog of its own.",
-    "Test with PawlFixture from pawl-test, given the application's own CodecFactory: never sleep or mock, and never use MemoryStorage in production."
+    "A Spring Boot application adds pawl-spring-boot-starter, declares each state machine as a bean from the injected Pawl, ending in .build(), and sets spring.liquibase.enabled=false if it has no Liquibase changelog of its own.",
+    "Test with PawlFixture from pawl-test, given the application's own CodecFactory: never sleep or mock, and never use MemoryBackend in production."
   ]
 }

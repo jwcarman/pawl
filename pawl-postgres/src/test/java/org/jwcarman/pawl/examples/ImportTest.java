@@ -60,7 +60,16 @@ class ImportTest {
 
   private TestableStateMachine<State, Command, Event> imports(Backing backing) {
     return Backing.testable(
-        backing.servers(time, new ImportMachine()).get().taskHandler(new ImportTasks()));
+        backing
+            .servers(
+                time,
+                State.class,
+                Event.class,
+                Task.class,
+                new ImportMachine(),
+                new ImportMachine())
+            .get()
+            .tasks(new ImportTasks()));
   }
 
   private final class ImportTasks implements TaskHandler<Task, Command> {

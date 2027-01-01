@@ -24,17 +24,20 @@ import java.util.UUID;
 import org.jwcarman.pawl.Backoff;
 
 /**
- * A task that is not over. Only its progress ever changes.
+ * A task, as it is kept. One that is over is kept only to remember how it ended.
  *
  * @param id different for every task, in any instance
+ * @param body the task itself, as bytes that only the state machine can read
  * @param position its place among the tasks created by the same step
  * @param firstDue when it was first to be performed. The same as {@code createdAt}, unless it was
  *     put off on purpose.
+ * @param deadline when it expires. If it is over, when to forget it.
  * @param traceContext the trace that asked for it, as the headers a tracer would send with a
  *     request, each on a line of its own. Empty if nobody was tracing.
  */
 public record SavedTask(
     UUID id,
+    String instanceId,
     int position,
     byte[] body,
     Limits limits,
@@ -44,12 +47,37 @@ public record SavedTask(
     Optional<String> traceContext,
     Progress progress) {
 
+  /** As it is once it has got this far. */
+  public SavedTask with(Progress next) {
+    return new SavedTask(
+        id, instanceId, position, body, limits, createdAt, firstDue, deadline, traceContext, next);
+  }
+
+  /** What is left of it once it is over: how it ended, until a moment that is still to come. */
+  public SavedTask over(Status ending, Instant until) {
+    if (!ending.isOver()) {
+      throw new IllegalArgumentException(ending + " is not how a task ends");
+    }
+    return new SavedTask(
+        id,
+        instanceId,
+        position,
+        new byte[0],
+        limits,
+        createdAt,
+        firstDue,
+        until,
+        Optional.empty(),
+        new Progress(ending, progress.attemptsMade(), until));
+  }
+
   @Override
   public boolean equals(Object other) {
     return other
             instanceof
             SavedTask(
                 var itsId,
+                var itsInstanceId,
                 var itsPosition,
                 var itsBody,
                 var itsLimits,
@@ -59,6 +87,7 @@ public record SavedTask(
                 var itsTraceContext,
                 var itsProgress)
         && id.equals(itsId)
+        && instanceId.equals(itsInstanceId)
         && position == itsPosition
         && Arrays.equals(body, itsBody)
         && limits.equals(itsLimits)
@@ -73,6 +102,7 @@ public record SavedTask(
   public int hashCode() {
     return Objects.hash(
         id,
+        instanceId,
         position,
         Arrays.hashCode(body),
         limits,
@@ -89,6 +119,9 @@ public record SavedTask(
     return "SavedTask["
         + "id="
         + id
+        + ", "
+        + "instanceId="
+        + instanceId
         + ", "
         + "position="
         + position
@@ -121,13 +154,21 @@ public record SavedTask(
    * How far a task has got.
    *
    * @param actionableAt when to look at it again: to start it, to presume an attempt lost, or to
-   *     abandon it
+   *     abandon it. If it is over, when to forget it.
    */
   public record Progress(Status status, int attemptsMade, Instant actionableAt) {}
 
   public enum Status {
     PENDING,
     RUNNING,
-    AWAITING_REPLY
+    AWAITING_REPLY,
+    /** Over: a reply was accepted. */
+    ANSWERED,
+    /** Over: it waited for a reply, and its deadline passed first. */
+    EXPIRED;
+
+    public boolean isOver() {
+      return this == ANSWERED || this == EXPIRED;
+    }
   }
 }

@@ -19,44 +19,30 @@ import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Function;
-import java.util.function.IntFunction;
 import java.util.random.RandomGenerator;
-import java.util.stream.Stream;
-import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.CodecFactory;
-import org.jwcarman.pawl.store.Storage;
-import org.jwcarman.specular.TypeRef;
+import org.jwcarman.pawl.store.Backend;
 
 /**
  * Durable state machines in the database an application already has. This says where and how they
  * are kept; {@link #stateMachine} says what they do.
  *
- * <p>Immutable: each setting returns a changed copy.
+ * <p>Each setting returns a changed copy. They all share the state machines made from any of them,
+ * so {@link #start} on one starts them all.
  */
-public final class Pawl {
+public final class Pawl implements AutoCloseable {
 
   private static final Duration USUAL_POLL_INTERVAL = Duration.ofSeconds(1);
 
-  private final Storage storage;
+  private final Backend backend;
   private final CodecFactory codecs;
   private final Surroundings surroundings;
-  private final Duration pollInterval;
-  private final boolean testable;
 
-  private Pawl(
-      Storage storage,
-      CodecFactory codecs,
-      Surroundings surroundings,
-      Duration pollInterval,
-      boolean testable) {
-    this.storage = Objects.requireNonNull(storage, "storage must not be null");
+  private Pawl(Backend backend, CodecFactory codecs, Surroundings surroundings) {
+    this.backend = Objects.requireNonNull(backend, "backend must not be null");
     this.codecs = Objects.requireNonNull(codecs, "codecs must not be null");
     this.surroundings = surroundings;
-    this.pollInterval = pollInterval;
-    this.testable = testable;
   }
 
   /**
@@ -64,7 +50,7 @@ public final class Pawl {
    * kinds was saved. {@code JsonTypeInfo.Id.SIMPLE_NAME} is a good choice: a class saved under its
    * simple name can be moved, though not renamed.
    *
-   * @param storage where to keep them, such as {@code PostgresStorage} from {@code pawl-postgres}
+   * @param backend where to keep them, such as {@code PostgresBackend} from {@code pawl-postgres}
    * @param codecs how to save states, events and tasks, such as {@code JacksonCodecFactory} from
    *     {@code codec-jackson}. What was saved with one may not be readable with another, so settle
    *     this first, and test with the same one. Its codecs must be safe to share between threads,
@@ -72,28 +58,52 @@ public final class Pawl {
    *     compress or encrypt everything, add that with {@link CodecFactory#andThen}. Ids, names,
    *     versions, times and policies are saved as they are, because work is found by them.
    */
-  public static Pawl on(Storage storage, CodecFactory codecs) {
+  public static Pawl on(Backend backend, CodecFactory codecs) {
     return new Pawl(
-        storage,
+        backend,
         codecs,
         new Surroundings(
             Clock.systemUTC(),
             () -> ThreadLocalRandom.current().nextLong(),
-            ObservationRegistry.NOOP),
-        USUAL_POLL_INTERVAL,
-        false);
+            ObservationRegistry.NOOP,
+            USUAL_POLL_INTERVAL,
+            false,
+            new WorkerGroup()));
+  }
+
+  /**
+   * Starts performing tasks in the background: those of every state machine made from this, and of
+   * any made later. Until then they are only saved, so a server that never calls this leaves them
+   * to those that do.
+   *
+   * <p>Each state machine has a thread that looks for its tasks, and one more for each task while
+   * it is performed. Starting again does nothing, unless this has been closed since.
+   */
+  public void start() {
+    backend.starting();
+    surroundings.workers().start();
+  }
+
+  /**
+   * Starts no more tasks, and waits for those running to finish, but not beyond the {@link
+   * TaskPolicy#attemptTimeout} of each. Any still running then are interrupted. The state machines
+   * still take commands.
+   */
+  @Override
+  public void close() {
+    surroundings.workers().close();
   }
 
   /** What time it is. The clocks of servers sharing a database should agree. */
   public Pawl clock(Clock time) {
     Objects.requireNonNull(time, "time must not be null");
-    return in(new Surroundings(time, surroundings.random(), surroundings.observations()));
+    return new Pawl(backend, codecs, surroundings.withClock(time));
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
   Pawl random(RandomGenerator source) {
     Objects.requireNonNull(source, "source must not be null");
-    return in(new Surroundings(surroundings.clock(), source, surroundings.observations()));
+    return new Pawl(backend, codecs, surroundings.withRandom(source));
   }
 
   /**
@@ -106,11 +116,7 @@ public final class Pawl {
    */
   public Pawl observations(ObservationRegistry registry) {
     Objects.requireNonNull(registry, "registry must not be null");
-    return in(new Surroundings(surroundings.clock(), surroundings.random(), registry));
-  }
-
-  private Pawl in(Surroundings changed) {
-    return new Pawl(storage, codecs, changed, pollInterval, testable);
+    return new Pawl(backend, codecs, surroundings.withObservations(registry));
   }
 
   /**
@@ -121,102 +127,27 @@ public final class Pawl {
     if (interval.toMillis() < 1) {
       throw new IllegalArgumentException("the interval must be at least a millisecond");
     }
-    return new Pawl(storage, codecs, surroundings, interval, testable);
+    return new Pawl(backend, codecs, surroundings.withPollInterval(interval));
   }
 
   /**
-   * For test tools, such as {@code PawlFixture} from {@code pawl-test}. What is started from this
-   * is a {@link TestableStateMachine}: it performs nothing until told to, and fails if anything it
+   * For test tools, such as {@code PawlFixture} from {@code pawl-test}. What is built from this is
+   * a {@link TestableStateMachine}: it performs nothing until told to, and fails if anything it
    * saves cannot be read back. Pauses are exactly as long as the {@link Backoff} says, with no
    * jitter, so that a test does the same thing every time.
    */
   public Pawl testable() {
-    Pawl steady = random(() -> 0);
-    return new Pawl(storage, codecs, steady.surroundings, pollInterval, true);
+    return new Pawl(backend, codecs, surroundings.forTesting());
   }
 
   /**
-   * A state machine whose states carry their own rules.
+   * Begins a state machine. What this returns asks for one thing at a time, and then offers {@link
+   * StateMachineBuilder#build}.
    *
    * @param name kept with everything saved, so it must not change
-   * @param initial where every instance starts
-   * @throws IllegalArgumentException if a type it saves could be anything
    */
-  public <S extends SmartState<S, C, E, T>, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
-      String name, S initial) {
-    return stateMachine(name, Decider.startingAt(initial));
-  }
-
-  /**
-   * A state machine whose rules are all in one place.
-   *
-   * @param name kept with everything saved, so it must not change
-   * @throws IllegalArgumentException if a type it saves could be anything
-   */
-  public <S, C, E, T> StateMachineBuilder<S, C, E, T> stateMachine(
-      String name, Decider<S, C, E, T> decider) {
+  public StateMachineBuilder.NeedsStates stateMachine(String name) {
     Ids.requireValid("a state machine's name", name);
-    IntFunction<Optional<TypeRef<?>>> declared = declaration(decider);
-    Instances.Codecs<S, E, T> saving =
-        new Instances.Codecs<>(
-            codec("states", declared.apply(0)),
-            codec("events", declared.apply(2)),
-            codec("tasks", declared.apply(3)));
-    return new StateMachineBuilder<>(
-        name,
-        decider,
-        storage.open(name),
-        saving,
-        surroundings,
-        Optional.of(pollInterval).filter(_ -> !testable));
-  }
-
-  /**
-   * @param what its values are, for the message
-   * @param <X> what the decider says it is, which reflection finds and the compiler cannot
-   */
-  private <X> Codec<X> codec(String what, Optional<TypeRef<?>> declared) {
-    TypeRef<X> type =
-        declared
-            .filter(found -> !isVague(found))
-            .orElseThrow(() ->
-                new IllegalArgumentException(
-                    "cannot tell the type of the "
-                        + what
-                        + ": name it where the class is declared, or fill it in with a subclass, as in"
-                        + " new Rules<Order>() {}"))
-            .coerced();
-    Codec<X> codec = codecs.create(type);
-    return testable ? new CheckedCodec<>(what, codec) : codec;
-  }
-
-  /** Whether any part of it could be anything at all, so nobody could say how to read it back. */
-  private static boolean isVague(TypeRef<?> type) {
-    return type.type() == Object.class
-        || type.isRaw()
-        || type.isTypeVariable()
-        || Stream.of(
-                type.componentType().stream(),
-                type.typeArguments().stream(),
-                type.upperBounds().stream())
-            .flatMap(Function.identity())
-            .anyMatch(Pawl::isVague);
-  }
-
-  /** The types a decider works in, by position, from where the application wrote them down. */
-  private static IntFunction<Optional<TypeRef<?>>> declaration(Decider<?, ?, ?, ?> decider) {
-    return decider instanceof SmartStateDecider<?, ?, ?, ?>(var initial)
-        ? position -> declaredBy(initial.getClass()).typeArgument(SmartState.class, position)
-        : position -> declaredBy(decider.getClass()).typeArgument(Decider.class, position);
-  }
-
-  /**
-   * A generic class with its type variables standing for themselves. Without them it would be a raw
-   * type, which forgets all it says of its supertypes, even what has no type variable in it.
-   */
-  private static TypeRef<?> declaredBy(Class<?> type) {
-    TypeRef<?>[] variables =
-        Stream.of(type.getTypeParameters()).map(TypeRef::of).toArray(TypeRef<?>[]::new);
-    return variables.length == 0 ? TypeRef.of(type) : TypeRef.parameterized(type, variables);
+    return new StateMachineBuilder.NeedsStates(new Basis(name, backend, codecs, surroundings));
   }
 }

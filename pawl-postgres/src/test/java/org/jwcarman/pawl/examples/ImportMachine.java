@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Set;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.examples.ImportMachine.Command;
 import org.jwcarman.pawl.examples.ImportMachine.Event;
 import org.jwcarman.pawl.examples.ImportMachine.State;
@@ -35,7 +36,8 @@ import org.jwcarman.pawl.examples.ImportMachine.Task;
  * chunk costs that chunk and not the job. Cancelling stops new chunks and waits for the ones
  * already handed out, so the final count is true.
  */
-public final class ImportMachine implements Decider<State, Command, Event, Task> {
+public final class ImportMachine
+    implements Projection<State, Event>, Decider<State, Command, Event, Task> {
 
   public record Job(String file, int chunks, int atOnce) {}
 
@@ -94,53 +96,65 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
   }
 
   @Override
-  public State initial() {
+  public State initial(String instanceId) {
     return new State.Empty();
   }
 
   @Override
   public Decision<Event, Task> decide(State state, Command command, Instant now) {
     return switch (state) {
-      case State.Empty() ->
-          command instanceof Command.StartImport(Job job)
-              ? carryOn(state, new Event.Started(job))
-              : ignore();
+      case State.Empty() -> command instanceof Command.StartImport(Job job) ? start(job) : ignore();
       case State.Importing importing ->
           switch (command) {
             case Command.RecordChunk(int chunk, int rows)
                 when importing.running().contains(chunk) ->
-                carryOn(state, new Event.ChunkImported(chunk, rows));
+                carryOn(
+                    happened(new Event.ChunkImported(chunk, rows)),
+                    importing,
+                    importing.rows() + rows,
+                    importing.failed());
             case Command.RecordLostChunk(int chunk) when importing.running().contains(chunk) ->
-                carryOn(state, new Event.ChunkLost(chunk));
+                carryOn(
+                    happened(new Event.ChunkLost(chunk)),
+                    importing,
+                    importing.rows(),
+                    with(importing.failed(), chunk));
             case Command.CancelImport() when !importing.cancelling() ->
-                carryOn(state, new Event.CancelRequested());
+                happened(new Event.CancelRequested());
             default -> ignore();
           };
       case State.Finished _ -> ignore();
     };
   }
 
-  /** Records what happened, then either tops up the running chunks or finishes. */
-  private Decision<Event, Task> carryOn(State before, Event event) {
-    Decision<Event, Task> decision = happened(event);
-    State.Importing now = (State.Importing) apply(before, event);
-    while (!now.cancelling()
-        && now.next() < now.job().chunks()
-        && now.running().size() < now.job().atOnce()) {
-      Event handedOut = new Event.ChunkHandedOut(now.next());
-      decision =
-          decision.and(handedOut).perform(new Task.ImportChunk(now.job().file(), now.next()));
-      now = (State.Importing) apply(now, handedOut);
+  private Decision<Event, Task> start(Job job) {
+    Decision<Event, Task> so = happened(new Event.Started(job));
+    int first = Math.min(job.atOnce(), job.chunks());
+    for (int chunk = 0; chunk < first; chunk++) {
+      so = handOut(so, job, chunk);
     }
-    if (now.running().isEmpty()) {
-      decision =
-          decision
-              .and(new Event.ImportFinished())
-              .perform(
-                  new Task.SendReport(
-                      now.job().file(), now.rows(), now.failed(), now.cancelling()));
+    return first == 0 ? finish(so, job, 0, List.of(), false) : so;
+  }
+
+  /** One chunk is over: hand out the next, or finish if that was the last one running. */
+  private static Decision<Event, Task> carryOn(
+      Decision<Event, Task> so, State.Importing before, int rows, List<Integer> failed) {
+    Job job = before.job();
+    if (!before.cancelling() && before.next() < job.chunks()) {
+      return handOut(so, job, before.next());
     }
-    return decision;
+    boolean last = before.running().size() == 1;
+    return last ? finish(so, job, rows, failed, before.cancelling()) : so;
+  }
+
+  private static Decision<Event, Task> handOut(Decision<Event, Task> so, Job job, int chunk) {
+    return so.and(new Event.ChunkHandedOut(chunk)).perform(new Task.ImportChunk(job.file(), chunk));
+  }
+
+  private static Decision<Event, Task> finish(
+      Decision<Event, Task> so, Job job, int rows, List<Integer> failed, boolean cancelled) {
+    return so.and(new Event.ImportFinished())
+        .perform(new Task.SendReport(job.file(), rows, failed, cancelled));
   }
 
   @Override
@@ -160,17 +174,25 @@ public final class ImportMachine implements Decider<State, Command, Event, Task>
       case Event.ChunkImported(int chunk, int rows) ->
           new State.Importing(
               s.job(), s.next(), without(s, chunk), s.rows() + rows, s.failed(), s.cancelling());
-      case Event.ChunkLost(int chunk) -> {
-        List<Integer> failed = new ArrayList<>(s.failed());
-        failed.add(chunk);
-        yield new State.Importing(
-            s.job(), s.next(), without(s, chunk), s.rows(), failed, s.cancelling());
-      }
+      case Event.ChunkLost(int chunk) ->
+          new State.Importing(
+              s.job(),
+              s.next(),
+              without(s, chunk),
+              s.rows(),
+              with(s.failed(), chunk),
+              s.cancelling());
       case Event.CancelRequested() ->
           new State.Importing(s.job(), s.next(), s.running(), s.rows(), s.failed(), true);
       case Event.ImportFinished() ->
           new State.Finished(s.job(), s.rows(), s.failed(), s.cancelling());
     };
+  }
+
+  private static List<Integer> with(List<Integer> failed, int chunk) {
+    List<Integer> more = new ArrayList<>(failed);
+    more.add(chunk);
+    return more;
   }
 
   private static Set<Integer> without(State.Importing state, int chunk) {

@@ -28,16 +28,18 @@ import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
 import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.examples.OrderMachine.Command;
+import org.jwcarman.pawl.examples.OrderMachine.Event;
 import org.jwcarman.pawl.examples.OrderMachine.Order;
 import org.jwcarman.pawl.examples.OrderMachine.State;
 import org.jwcarman.pawl.examples.OrderMachine.Task;
-import org.jwcarman.pawl.postgres.PostgresStorage;
+import org.jwcarman.pawl.postgres.PostgresBackend;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -72,14 +74,16 @@ class GettingStartedTest {
   @Test
   void an_order_ships_in_the_background() throws Exception {
     var dataSource = Backing.dataSource();
-    var pawl =
+    try (var pawl =
         Pawl.on(
-            new PostgresStorage(dataSource, new JdbcTransactionManager(dataSource)),
-            new JacksonCodecFactory(new JsonMapper()));
-    try (var orders =
-        pawl.stateMachine("orders-" + UUID.randomUUID(), new State.Empty())
-            .taskHandler(new Obliging())
-            .start()) {
+            new PostgresBackend(dataSource, new JdbcTransactionManager(dataSource)),
+            new JacksonCodecFactory(new JsonMapper()))) {
+      StateMachine<State, Command, Event> orders =
+          pawl.stateMachine("orders-" + UUID.randomUUID())
+              .smartStates(State.class, id -> new State.Empty())
+              .tasks(new Obliging())
+              .build();
+      pawl.start();
       Order order = new Order("o-1", "lamp", 4200);
       assertThat(orders.tell("o-1", new Command.PlaceOrder(order)))
           .isInstanceOf(TellOutcome.Accepted.class);

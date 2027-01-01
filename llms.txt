@@ -14,7 +14,7 @@ current version is `0.3.0`. Until 1.0, a new minor version may change the API an
   with `IllegalArgumentException`. A task cannot be called off: let `decide` ignore what comes of it.
 - Commands are imperative (`Approve`), events are past tense (`PurchaseApproved`). Write each as a
   sealed interface of records.
-- `Pawl.on(storage, codecs)` takes a `CodecFactory`, usually `new JacksonCodecFactory(jsonMapper)` from
+- `Pawl.on(backend, codecs)` takes a `CodecFactory`, usually `new JacksonCodecFactory(jsonMapper)` from
   `org.jwcarman.codec:codec-jackson`. With the Spring starter it is the `CodecFactory` bean. To compress or
   encrypt, use `codecs.andThen(…)`, or in Spring a `CodecFactoryCustomizer` bean.
 - Put Jackson's `@JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)` on every sealed type that is saved:
@@ -41,12 +41,24 @@ current version is `0.3.0`. Until 1.0, a new minor version may change the API an
   remembered.
 - Pawl has no call that waits for several tasks: keep what is missing in the state, and carry on when nothing is. It
   has none that lists or searches instances either: keep what you search by in a table of your own.
-- Postgres is the only database. There is no store for MySQL, MariaDB, Oracle, SQL Server or H2.
+- Postgres is the only database. There is no backend for MySQL, MariaDB, Oracle, SQL Server or H2.
 - `tell` and `reply` join the caller's Spring transaction, also with JPA. Tasks are performed outside any transaction.
-- `stateMachine(name, …)`: the name is saved with everything, so it must never change.
+- For states that extend `SmartState`, which have `decide(command, now)` and `apply(event)`:
+  `pawl.stateMachine(name).smartStates(State.class, id -> new State.New()).tasks(taskHandler).build()`.
+- To keep the rules apart from the states: `pawl.stateMachine(name).states(State.class, id -> new State.New())
+  .events(Event.class, (state, event) -> …).tasks(Task.class, taskHandler).decider((state, command, now) -> …).build()`.
+  The order is fixed. Prefer a class that implements `Decider<State, Command, Event, Task>` for the decider: it has
+  `happened(event).perform(task)` and `ignore()`. In a lambda, write `Decision.<Event, Task>happened(event).perform(task)`.
+- `decide` returns events and tasks, never the next state, and must not need `apply`: work from the state it is given.
+- Without Spring Boot, call `pawl.start()` once, or no task is performed, and `pawl.close()` at the end. They cover every
+  state machine made from that `Pawl`.
+- Snapshots and the revision are set on the backend by the state machine's name:
+  `new PostgresBackend(dataSource, transactionManager).snapshots(name, SnapshotStrategy.every(20)).revision(name, 2)`.
+- `stateMachine(name)`: the name is saved with everything, so it must never change.
 - There is no create step: every instance id is in the initial state until its first accepted command. An id is
   yours to choose, 1 to 200 characters, and appears in logs.
-- Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.start()`. An
+- Spring Boot: declare each state machine as a bean from the injected `Pawl`, ending in `.build()`. The starter starts and stops
+  the `Pawl`. An
   application with no Liquibase changelog of its own must set `spring.liquibase.enabled=false`.
 - Metrics and traces go to a Micrometer `ObservationRegistry`: the application's bean with the Spring starter,
   otherwise `Pawl.on(…).observations(registry)`, with `PawlTracing` ahead of Micrometer's tracing handlers to have
@@ -54,8 +66,8 @@ current version is `0.3.0`. Until 1.0, a new minor version may change the API an
 - Native images work with the Spring starter. Declare beans with their real types,
   `StateMachine<State, Command, Event>` and not `StateMachine<?, ?, ?>`, so that what is saved is found.
 - Test with `PawlFixture` from `pawl-test`, not with sleeps or mocks. For the rules:
-  `PawlFixture.with(codecs).of(new Initial()).given().event(e).when().command(c).then().expectEvents(…).expectTasks(…).expectState(s)`.
-  For the task handler too: `PawlFixture.with(codecs).running(pawl -> …start())`, where tasks are performed only by
+  `PawlFixture.with(codecs).of(State.class, id -> new State.New()).given().event(e).when().command(c).then().expectEvents(…).expectTasks(…).expectState(s)`.
+  For the task handler too: `PawlFixture.with(codecs).running(pawl -> ….build())`, where tasks are performed only by
   `timePasses(duration)` and `reply(command)` answers the one that is waiting. It also checks that
   everything saved can be read back, so give it the application's own
   `CodecFactory`.
@@ -64,7 +76,7 @@ current version is `0.3.0`. Until 1.0, a new minor version may change the API an
 
 - [Is Pawl a Good Fit?](https://jwcarman.org/pawl/guides/choosing/index.md): when to use it, when not to, and how it differs from the alternatives
 - [Getting Started](https://jwcarman.org/pawl/guides/getting-started/index.md): a purchase approval, from the rules to a running state machine
-- [Spring Boot](https://jwcarman.org/pawl/guides/spring-boot/index.md): the starter, its beans, its one property, and Liquibase
+- [Spring Boot](https://jwcarman.org/pawl/guides/spring-boot/index.md): the starter, its beans, its properties, and Liquibase
 
 ## Writing state machines
 
@@ -75,7 +87,7 @@ current version is `0.3.0`. Until 1.0, a new minor version may change the API an
 
 ## Operating
 
-- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, deleting old instances, snapshots, compression and encryption, formats other than JSON, other stores
+- [Storage](https://jwcarman.org/pawl/guides/storage/index.md): the Postgres tables, transactions, several servers, deleting old instances, snapshots, compression and encryption, formats other than JSON, other backends
 - [Metrics and Traces](https://jwcarman.org/pawl/guides/observability/index.md): what is reported, its tags, and traces that carry on after a restart
 - [Changing a Running State Machine](https://jwcarman.org/pawl/guides/changing/index.md): changing rules and types while instances are part way through
 - [Native Images](https://jwcarman.org/pawl/guides/native-images/index.md): building a GraalVM native image with the starter

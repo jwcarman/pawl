@@ -21,6 +21,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.stream.Stream;
 import org.jwcarman.pawl.Decider;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.SmartState;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskHandler;
@@ -36,7 +37,7 @@ import org.springframework.core.ResolvableType;
  * when it was built.
  *
  * <p>They are found in what the application's beans are declared to be: a {@link StateMachine}, its
- * {@link Decider} or its {@link TaskHandler}.
+ * {@link Projection}, its {@link Decider} or its {@link TaskHandler}.
  */
 final class SavedTypesAotProcessor implements BeanRegistrationAotProcessor {
 
@@ -54,6 +55,7 @@ final class SavedTypesAotProcessor implements BeanRegistrationAotProcessor {
   private static Set<Class<?>> savedBy(ResolvableType bean) {
     ResolvableType state = bean.as(StateMachine.class).getGeneric(0);
     ResolvableType rules = bean.as(Decider.class);
+    ResolvableType projection = bean.as(Projection.class);
     Set<Class<?>> saved = new LinkedHashSet<>();
     Stream.of(
             state,
@@ -64,6 +66,8 @@ final class SavedTypesAotProcessor implements BeanRegistrationAotProcessor {
             rules.getGeneric(0),
             rules.getGeneric(2),
             rules.getGeneric(3),
+            projection.getGeneric(0),
+            projection.getGeneric(1),
             bean.as(TaskHandler.class).getGeneric(0))
         .forEach(type -> collect(type, saved));
     return saved;

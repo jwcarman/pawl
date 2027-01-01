@@ -17,7 +17,40 @@ package org.jwcarman.pawl;
 
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.random.RandomGenerator;
 
-/** What a state machine needs of the world outside, other than somewhere to keep things. */
-record Surroundings(Clock clock, RandomGenerator random, ObservationRegistry observations) {}
+/**
+ * What a state machine needs of the world outside, other than somewhere to keep things.
+ *
+ * @param testable whether it performs nothing until told to
+ * @param workers shared by every copy, so that whichever is started starts them all
+ */
+record Surroundings(
+    Clock clock,
+    RandomGenerator random,
+    ObservationRegistry observations,
+    Duration pollInterval,
+    boolean testable,
+    WorkerGroup workers) {
+
+  Surroundings withClock(Clock time) {
+    return new Surroundings(time, random, observations, pollInterval, testable, workers);
+  }
+
+  Surroundings withRandom(RandomGenerator source) {
+    return new Surroundings(clock, source, observations, pollInterval, testable, workers);
+  }
+
+  Surroundings withObservations(ObservationRegistry registry) {
+    return new Surroundings(clock, random, registry, pollInterval, testable, workers);
+  }
+
+  Surroundings withPollInterval(Duration interval) {
+    return new Surroundings(clock, random, observations, interval, testable, workers);
+  }
+
+  Surroundings forTesting() {
+    return new Surroundings(clock, () -> 0, observations, pollInterval, true, workers);
+  }
+}

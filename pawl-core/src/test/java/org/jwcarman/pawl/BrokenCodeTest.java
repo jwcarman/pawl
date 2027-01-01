@@ -96,17 +96,24 @@ class BrokenCodeTest {
     }
   }
 
+  private static final class Deaf implements Decider<Notebook, String, String, Job> {
+    @Override
+    public Decision<String, Job> decide(Notebook state, String command, Instant now) {
+      return ignore();
+    }
+  }
+
   private final Shelf shelf = new Shelf();
 
-  private Engine<Notebook, String, String, Job> notebooks(Clock clock, Breaking handler) {
-    return Notebook.servers(shelf, clock).get().taskHandler(handler).engine();
+  private TestableMachine<Notebook, String, String, Job> notebooks(Clock clock, Breaking handler) {
+    return Notebook.servers(shelf, clock).get().tasks(handler).testable();
   }
 
   @ParameterizedTest
   @EnumSource
   void an_attempt_that_breaks_has_failed(Failure failure) {
     var notebooks = notebooks(Clock.systemUTC(), new Breaking(failure));
-    try (var _ = Worker.start(notebooks, OFTEN, 1)) {
+    try (var _ = Worker.start(notebooks.runner(), OFTEN, 1)) {
       notebooks.tell("a", "do break");
       await().until(() -> notebooks.state("a").notes().contains("abandoned"));
       notebooks.tell("b", "do ship");
@@ -122,7 +129,7 @@ class BrokenCodeTest {
     var notebooks = notebooks(time, handler);
     notebooks.tell("a", "do spoil");
     time.advance(Duration.ofDays(7));
-    try (var _ = Worker.start(notebooks, OFTEN, 1)) {
+    try (var _ = Worker.start(notebooks.runner(), OFTEN, 1)) {
       for (int i = 0; i < 20; i++) {
         String id = "ok-" + i;
         notebooks.tell(id, "do ship");
@@ -140,7 +147,7 @@ class BrokenCodeTest {
   void being_told_of_an_abandoned_task_breaks_only_once(Failure failure) {
     var handler = new Breaking(failure);
     var notebooks = notebooks(new VirtualTime(Instant.EPOCH), handler);
-    try (var _ = Worker.start(notebooks, OFTEN, 1)) {
+    try (var _ = Worker.start(notebooks.runner(), OFTEN, 1)) {
       notebooks.tell("a", "do spoil");
       await().until(() -> handler.toldOfSpoil.get() > 0);
       // There is one slot, so by now the other is dealt with.
@@ -161,27 +168,19 @@ class BrokenCodeTest {
         shelf
             .servers(
                 time,
-                new Decider<Notebook, String, String, Job>() {
-                  @Override
-                  public Notebook initial() {
-                    return new Notebook();
-                  }
-
-                  @Override
-                  public Notebook apply(Notebook state, String event) {
-                    failure.happen();
-                    return state;
-                  }
-
-                  @Override
-                  public Decision<String, Job> decide(Notebook state, String command, Instant now) {
-                    return ignore();
-                  }
-                })
+                Notebook.class,
+                String.class,
+                Job.class,
+                Projection.of(
+                    _ -> new Notebook(),
+                    (Notebook state, String event) -> {
+                      failure.happen();
+                      return state;
+                    }),
+                new Deaf())
             .get()
-            .snapshots(Snapshots.<Notebook>everyStep().revision(2))
-            .taskHandler(handler)
-            .engine();
+            .tasks(handler)
+            .testable();
     assertThatThrownBy(broken::runDue).isInstanceOf(RuntimeException.class);
     assertThat(handler.performed).hasValue(0);
     time.advance(Duration.ofMinutes(1));
@@ -207,9 +206,9 @@ class BrokenCodeTest {
     var notebooks = notebooks(time, handler);
     notebooks.tell("a", "do ship");
     shelf.spoilTasks();
-    shelf.failNextSettlements(1);
-    try (var _ = Worker.start(notebooks, OFTEN, 1)) {
-      await().until(() -> shelf.open("test").tasks("a").getFirst().progress().attemptsMade() == 1);
+    shelf.failNextTaskLocks(1);
+    try (var _ = Worker.start(notebooks.runner(), OFTEN, 1)) {
+      await().until(() -> shelf.task("a").progress().attemptsMade() == 1);
       notebooks.tell("b", "do ship");
       await().until(() -> notebooks.state("b").notes().contains("done"));
     }

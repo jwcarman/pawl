@@ -47,15 +47,17 @@ class PurchaseConfiguration {
   @Bean
   StateMachine<State, Command, Event> purchases(
       Pawl pawl, Mail mail, Supplier supplier) {
-    return pawl.stateMachine("purchases", new State.New())
-        .taskHandler(new PurchaseTasks(mail, supplier))
-        .start();
+    return pawl.stateMachine("purchases")
+        .smartStates(State.class, id -> new State.New())
+        .tasks(new PurchaseTasks(mail, supplier))
+        .build();
   }
 }
 ```
 
-Inject `StateMachine<State, Command, Event>` wherever you need to tell it something. Spring starts it with
-the application and closes it before the database.
+Inject `StateMachine<State, Command, Event>` wherever you need to tell it something. Its tasks are performed from
+when every bean is in place, which is before any `ApplicationRunner` runs, until the application begins to stop. Do not
+call `pawl.start()` yourself.
 
 !!! warning "If you have no Liquibase changelog of your own"
 
@@ -80,11 +82,24 @@ the application and closes it before the database.
 | Property | Default | What it is |
 |---|---|---|
 | `pawl.poll-interval` | `1s` | How late a delayed task, a retry, or a task left by another server may be noticed |
+| `pawl.perform-tasks` | `true` | Whether this server performs tasks. One that does not only saves them, for [the others](storage.md#several-servers) |
 
 ## Changing it
 
-Declare your own `Storage` bean to keep state machines somewhere else, or your own `Pawl` to settle
-everything yourself. The starter then leaves that one to you.
+Declare your own `Backend` bean for [snapshots](storage.md#snapshots) or [a new revision](changing.md#changing-the-rules):
+
+```java
+@Bean
+@DependsOnDatabaseInitialization
+PostgresBackend pawlBackend(
+    DataSource dataSource, PlatformTransactionManager transactions) {
+  return new PostgresBackend(dataSource, transactions)
+      .revision("purchases", 2);
+}
+```
+
+Or declare your own `Pawl` to settle everything yourself. The starter then leaves that one to you, except that it still
+starts and closes it. You can have several, for two databases say: each is started.
 
 ### How it is saved
 
@@ -111,13 +126,13 @@ CodecFactoryCustomizer compressedAndEncrypted(EnvelopeCodec encryption) {
 ```
 
 That applies to everything using the bean, caches included. To encrypt only what Pawl saves, declare your
-own `Pawl`. Take the starter's `Storage`, so that it still keeps everything in your database:
+own `Pawl`. Take the starter's `Backend`, so that it still keeps everything in your database:
 
 ```java
 @Bean
 Pawl pawl(
-    Storage storage, CodecFactory codecs, EnvelopeCodec encryption) {
-  return Pawl.on(storage, codecs.andThen(encryption));
+    Backend backend, CodecFactory codecs, EnvelopeCodec encryption) {
+  return Pawl.on(backend, codecs.andThen(encryption));
 }
 ```
 

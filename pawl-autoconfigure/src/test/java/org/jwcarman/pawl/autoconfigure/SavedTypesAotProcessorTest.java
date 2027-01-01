@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.SmartState;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
@@ -87,9 +88,9 @@ class SavedTypesAotProcessorTest {
     }
   }
 
-  static class Rules implements Decider<String, Command, Event, Task> {
+  static class Rules implements Projection<String, Event>, Decider<String, Command, Event, Task> {
     @Override
-    public String initial() {
+    public String initial(String instanceId) {
       return "";
     }
 

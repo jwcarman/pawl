@@ -52,27 +52,31 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 @Timeout(60)
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
-class PostgresStoreTest {
+class PostgresTransactionTest {
 
   private final String type = "counter-" + UUID.randomUUID();
   private final List<String> reported = Collections.synchronizedList(new ArrayList<>());
   private final TestableStateMachine<Integer, Command, Event> counters =
-      Counter.builder(type, context -> reported.add(context.instanceId())).engine();
+      Counter.builder(type, context -> reported.add(context.instanceId())).testable();
   private final JdbcClient app = JdbcClient.create(Backing.dataSource());
   private final TransactionTemplate caller =
       new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
   private final ExecutorService threads = Executors.newVirtualThreadPerTaskExecutor();
 
-  private Engine<Integer, Command, Event, Counter.Task> engine() {
-    return engine(Clock.systemUTC());
+  private TestableMachine<Integer, Command, Event, Counter.Task> counters() {
+    return counters(Clock.systemUTC());
   }
 
-  private Engine<Integer, Command, Event, Counter.Task> engine(Clock clock) {
+  private TestableMachine<Integer, Command, Event, Counter.Task> counters(Clock clock) {
     return Backing.pawl()
         .clock(clock)
-        .stateMachine(type, new Counter())
-        .taskHandler(new Counter.Reporter(context -> reported.add(context.instanceId())))
-        .engine();
+        .stateMachine(type)
+        .states(Integer.class, new Counter()::initial)
+        .events(Event.class, new Counter()::apply)
+        .tasks(
+            Counter.Task.class, new Counter.Reporter(context -> reported.add(context.instanceId())))
+        .decider(new Counter())
+        .testable();
   }
 
   @BeforeEach
@@ -192,7 +196,7 @@ class PostgresStoreTest {
       CountDownLatch commit = new CountDownLatch(1);
       Future<?> slow = slowCaller(told, commit);
       told.await();
-      try (var _ = Worker.start(engine(), Duration.ofMillis(20), 2)) {
+      try (var _ = Worker.start(counters().runner(), Duration.ofMillis(20), 2)) {
         await().until(() -> counters.openTasks("b").isEmpty());
         assertThat(slow.isDone()).isFalse();
         // The other's answer waits for the caller, and is then saved after it.
@@ -265,12 +269,12 @@ class PostgresStoreTest {
     }
 
     private String taskOf(String instanceId) {
-      return Backing.postgres().open(type).tasks(instanceId).getFirst().id().toString();
+      return Backing.postgres().taskStore(type).open(instanceId).getFirst().id().toString();
     }
 
     private void rivalClaims() {
       try {
-        assertThat(threads.submit(() -> engine().claim(1)).get()).hasSize(1);
+        assertThat(threads.submit(() -> counters().runner().claim(1)).get()).hasSize(1);
       } catch (Exception e) {
         throw new IllegalStateException(e);
       }
@@ -308,17 +312,18 @@ class PostgresStoreTest {
       String taskId = taskOf("a");
       rivalClaims();
       // Its attempt is lost, so it would be due again.
-      var later = engine(Clock.offset(Clock.systemUTC(), Duration.ofSeconds(3)));
+      var later = counters(Clock.offset(Clock.systemUTC(), Duration.ofSeconds(3)));
       caller.executeWithoutResult(status -> {
         assertThat(counters.reply("a", taskId, new Command.RecordReport()))
             .isInstanceOf(ReplyOutcome.Accepted.class);
         try {
-          assertThat(threads.submit(() -> later.claim(1)).get(5, TimeUnit.SECONDS)).isEmpty();
+          assertThat(threads.submit(() -> later.runner().claim(1)).get(5, TimeUnit.SECONDS))
+              .isEmpty();
         } catch (Exception e) {
           throw new IllegalStateException(e);
         }
       });
-      assertThat(later.claim(1)).isEmpty();
+      assertThat(later.runner().claim(1)).isEmpty();
       assertThat(counters.openTasks("a")).isEmpty();
     }
 
@@ -386,12 +391,15 @@ class PostgresStoreTest {
     void one_reply_is_accepted_and_the_others_are_told_so() throws Exception {
       var remembering =
           Backing.pawl()
-              .stateMachine(type, new Counter())
-              .taskHandler(new Counter.Reporter(context -> {}))
+              .stateMachine(type)
+              .states(Integer.class, new Counter()::initial)
+              .events(Event.class, new Counter()::apply)
+              .tasks(Counter.Task.class, new Counter.Reporter(context -> {}))
+              .decider(new Counter())
               .rememberReplies(Duration.ofHours(1))
-              .engine();
+              .testable();
       remembering.tell("a", new Command.Add(1));
-      String taskId = remembering.claim(1).getFirst().id().toString();
+      String taskId = remembering.runner().claim(1).getFirst().id().toString();
       Callable<ReplyOutcome<Integer, Event>> reply =
           () -> remembering.reply("a", taskId, new Command.RecordReport());
       int accepted = 0;

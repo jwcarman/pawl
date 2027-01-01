@@ -37,8 +37,10 @@ import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backoff;
+import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.SmartState;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
@@ -99,10 +101,14 @@ class PawlFixtureTest {
   }
 
   private StateMachine<Survey, String, String> surveys(Pawl pawl) {
-    return pawl.stateMachine("surveys", BLANK).taskHandler(new Asking()).start();
+    return pawl.stateMachine("surveys")
+        .smartStates(Survey.class, _ -> BLANK)
+        .tasks(new Asking())
+        .build();
   }
 
-  private final PawlFixture<Survey, String, String> rules = PawlFixture.with(JSON).of(BLANK);
+  private final PawlFixture<Survey, String, String> rules =
+      PawlFixture.with(JSON).of(Survey.class, _ -> BLANK);
   private final PawlFixture<Survey, String, String> surveys =
       PawlFixture.with(JSON).running(this::surveys);
 
@@ -208,17 +214,11 @@ class PawlFixtureTest {
     }
 
     @Test
-    void must_be_started_from_the_pawl_it_is_given() {
-      var astray =
-          PawlFixture.with(JSON)
-              .running(_ -> {
-                try (var other = surveys(Pawl.on(new MemoryStorage(), JSON))) {
-                  return other;
-                }
-              });
+    void must_be_built_from_the_pawl_it_is_given() {
+      var astray = PawlFixture.with(JSON).running(_ -> surveys(Pawl.on(new MemoryBackend(), JSON)));
       assertThatIllegalArgumentException()
           .isThrownBy(astray::given)
-          .withMessage("only a testable Pawl starts one that can be tested");
+          .withMessage("only a testable Pawl builds one that can be tested");
     }
   }
 
@@ -258,6 +258,34 @@ class PawlFixtureTest {
     }
   }
 
+  /** Counts for itself, apart from what it is asked. */
+  private static final class Counting implements Decider<Integer, String, String, Ask> {
+    @Override
+    public Decision<String, Ask> decide(Integer state, String command, Instant now) {
+      return happened(command);
+    }
+  }
+
+  @Test
+  void tests_rules_that_are_kept_apart_from_the_states() {
+    var then =
+        PawlFixture.with(JSON)
+            .of(
+                Integer.class,
+                String.class,
+                Ask.class,
+                Projection.of(String::length, (count, _) -> count + 1),
+                new Counting())
+            .given()
+            .event("one")
+            .when()
+            .command("two")
+            .then();
+    assertThatNoException()
+        .as("four letters in its id, and two events")
+        .isThrownBy(() -> then.expectEvents("two").expectState(6));
+  }
+
   /** Forgets who said it once saved. */
   record Remark(String text, @JsonIgnore String who) {}
 
@@ -276,7 +304,7 @@ class PawlFixtureTest {
   /** Though the test asks about something else entirely. */
   @Test
   void notices_what_is_lost_when_saved() {
-    var when = PawlFixture.with(JSON).of(new Remarks(0)).given().when();
+    var when = PawlFixture.with(JSON).of(Remarks.class, _ -> new Remarks(0)).given().when();
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> when.command("hi"))
         .withMessageStartingWith("events are saved as Remark[text=hi, who=mo] but read back as");
@@ -305,7 +333,11 @@ class PawlFixtureTest {
         };
     var when =
         PawlFixture.with(JSON)
-            .running(pawl -> pawl.stateMachine("surveys", BLANK).taskHandler(failing).start())
+            .running(pawl ->
+                pawl.stateMachine("surveys")
+                    .smartStates(Survey.class, _ -> BLANK)
+                    .tasks(failing)
+                    .build())
             .given()
             .command("ask mo")
             .when();
@@ -327,7 +359,7 @@ class PawlFixtureTest {
           }
         };
     PawlFixture.with(codecs)
-        .of(BLANK)
+        .of(Survey.class, _ -> BLANK)
         .given()
         .when()
         .command("hi")

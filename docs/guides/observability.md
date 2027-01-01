@@ -7,7 +7,7 @@ Pawl reports what it does to a [Micrometer](https://micrometer.io/) `Observation
 Boot starter that is your application's own, and there is nothing to set up in Pawl. Anywhere else, say which:
 
 ```java
-var pawl = Pawl.on(storage, codecs).observations(registry);
+var pawl = Pawl.on(backend, codecs).observations(registry);
 ```
 
 What becomes of it is up to the registry. With no registry, or an empty one, nothing is reported.

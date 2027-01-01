@@ -12,13 +12,18 @@ A state machine has two rules:
 
 Both must be pure: no I/O, no clocks and no randomness. `apply` runs again for
 events that are years old. `decide` runs once for each command on Postgres, and other commands for the same
-instance wait meanwhile. A store that does not lock, like the one your tests use, may run it again when two
-arrive together.
+instance wait meanwhile.
+
+`decide` never says what the next state is. It says what happened, and Pawl works out the state with `apply`.
 
 ## Where an instance begins
 
 There is nothing to create. Every id is in the initial state until something happens to it, so the first
-command to be accepted is what saves an instance. `state` therefore answers for an id nobody has used, and
+command to be accepted is what saves an instance. You say what that state is when you make the state machine, with a
+function that is given the id: `id -> new State.New()`, or `State.Draft::new` if the state wants to know it. It must be
+as pure as `apply`, because it is called each time.
+
+`state` therefore answers for an id nobody has used, and
 `history` is empty for it.
 
 The id is yours to choose: an order number, say, or a random one. It must be 1 to 200 characters, not blank,
@@ -118,39 +123,49 @@ record Collecting(Set<String> missing, Map<String, Integer> quotes)
     return switch (command) {
       case Command.RecordQuote(String supplier, int cents)
           when missing.contains(supplier) ->
-          carryOn(new Event.QuoteReceived(supplier, cents));
+          carryOn(new Event.QuoteReceived(supplier, cents), with(supplier, cents));
       case Command.RecordNoQuote(String supplier)
           when missing.contains(supplier) ->
-          carryOn(new Event.QuoteMissed(supplier));
+          carryOn(new Event.QuoteMissed(supplier), quotes);
       default -> ignore();
     };
   }
 
-  private Decision<Event, Task> carryOn(Event event) {
-    Collecting next = apply(event);
-    return next.missing().isEmpty()
-        ? happened(event).perform(new Task.SendComparison(next.quotes()))
+  private Decision<Event, Task> carryOn(
+      Event event, Map<String, Integer> received) {
+    boolean last = missing.size() == 1;
+    return last
+        ? happened(event).perform(new Task.SendComparison(received))
         : happened(event);
   }
 
   @Override
-  public Collecting apply(Event event) {
-    var stillMissing = new HashSet<>(missing);
+  public State apply(Event event) {
+    return switch (event) {
+      case Event.QuoteReceived(String supplier, int cents) ->
+          new Collecting(without(supplier), with(supplier, cents));
+      case Event.QuoteMissed(String supplier) ->
+          new Collecting(without(supplier), quotes);
+      default -> unexpected(event);
+    };
+  }
+
+  private Set<String> without(String supplier) {
+    var others = new HashSet<>(missing);
+    others.remove(supplier);
+    return others;
+  }
+
+  private Map<String, Integer> with(String supplier, int cents) {
     var received = new HashMap<>(quotes);
-    switch (event) {
-      case Event.QuoteReceived(String supplier, int cents) -> {
-        stillMissing.remove(supplier);
-        received.put(supplier, cents);
-      }
-      case Event.QuoteMissed(String supplier) -> stillMissing.remove(supplier);
-      default -> throw new IllegalStateException("cannot happen here");
-    }
-    return new Collecting(stillMissing, received);
+    received.put(supplier, cents);
+    return received;
   }
 }
 ```
 
-Commands for one instance take turns, so exactly one of them finds that nothing is missing any more. Have
+`decide` looks at the state as it is: if only one quote is missing, this is the last. Commands for one instance
+take turns, so exactly one of them finds that. Have
 `onAbandoned` return `RecordNoQuote`, or one supplier that never answers would hold up the rest forever.
 [ImportMachine](https://github.com/jwcarman/pawl/blob/main/pawl-postgres/src/test/java/org/jwcarman/pawl/examples/ImportMachine.java)
 does the same for the chunks of a file, a few at a time.
@@ -195,21 +210,60 @@ return now.isAfter(offer.expires())
 `apply` gets no time, because it must give the same state whenever it runs. If a state needs to know
 when something happened, put the moment in the event.
 
-## Smart states, or one decider
+## Rules apart from the states
 
-The examples here extend `SmartState`, so each state carries its own rules. To keep the rules in one
-place, implement `Decider` and pass it instead:
+The examples here extend `SmartState`: a state that decides for itself. To keep your states as plain data, give the rules
+as functions instead:
 
 ```java
-pawl.stateMachine("expenses", new ExpenseMachine())
+pawl.stateMachine("purchases")
+    .states(State.class, id -> new State.New())
+    .events(Event.class, PurchaseRules::apply)
+    .tasks(Task.class, new PurchaseTasks(mail, supplier))
+    .decider(new PurchaseRules())
+    .build();
 ```
 
-It has the same `decide` and `apply`, with the state as the first argument, and an `initial()` state.
+| Step | Says | Is given |
+|---|---|---|
+| `states` | what an instance can be, and where it begins | its id |
+| `events` | where each event leads | the state and the event |
+| `tasks` | what is to be done, and what performs it | |
+| `decider` | what a command means | the state, the command and `now` |
+
+They come in this order, and each step offers only the next. The classes are what Pawl saves. Commands are not saved, and
+what they are is clear from your task handler.
+
+`decide` is easiest to write in a class that implements `Decider`, which gives it `happened` and `ignore`:
+
+```java
+final class PurchaseRules
+    implements Decider<State, Command, Event, Task> {
+
+  @Override
+  public Decision<Event, Task> decide(
+      State state, Command command, Instant now) {
+    return state instanceof State.New
+            && command instanceof Command.RequestPurchase(Item item)
+        ? happened(new Event.PurchaseRequested(item))
+            .perform(new Task.AskManager(item))
+        : ignore();
+  }
+
+  static State apply(State state, Event event) {
+    return switch (event) {
+      case Event.PurchaseRequested(Item item) ->
+          new State.Waiting(item);
+      default -> state;
+    };
+  }
+}
+```
+
+It can be a lambda or a method reference as well. Outside a `Decider`, start with
+`Decision.<Event, Task>happened(event)`, because Java does not work those two types out if `perform` follows.
+
 [ExpenseMachine](https://github.com/jwcarman/pawl/blob/main/pawl-postgres/src/test/java/org/jwcarman/pawl/examples/ExpenseMachine.java)
-is written that way, with reminders and escalation.
+is both in one class, with reminders and escalation.
 [OrderMachine](https://github.com/jwcarman/pawl/blob/main/pawl-postgres/src/test/java/org/jwcarman/pawl/examples/OrderMachine.java)
 uses smart states, and undoes earlier steps when a later one fails.
-
-A generic class must say what it is made of, because Java forgets what a plain `new` was given. Fill the
-types in with a subclass, such as `new Approvals<Invoice>() {}`. `stateMachine` refuses one that
-leaves them out.

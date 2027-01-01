@@ -17,11 +17,12 @@ package org.jwcarman.pawl.autoconfigure;
 
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
+import java.util.List;
 import javax.sql.DataSource;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.postgres.PostgresStorage;
-import org.jwcarman.pawl.store.Storage;
+import org.jwcarman.pawl.postgres.PostgresBackend;
+import org.jwcarman.pawl.store.Backend;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -36,7 +37,8 @@ import org.springframework.transaction.PlatformTransactionManager;
 
 /**
  * A {@link Pawl} on the application's own database. The application declares its state machines as
- * beans made from it, and Spring closes them before the database.
+ * beans made from it. Their tasks are performed from when all its beans are in place until they
+ * begin to stop.
  *
  * <p>States, events and tasks are saved with the application's {@link CodecFactory}, such as the
  * one codec's own starter provides. What was saved with one factory may not be readable with
@@ -54,31 +56,38 @@ public class PawlAutoConfiguration {
    * @param observations where the application collects its metrics and traces, if it does
    */
   @Bean
-  @ConditionalOnBean(Storage.class)
+  @ConditionalOnBean(Backend.class)
   @ConditionalOnMissingBean
   public Pawl pawl(
-      Storage storage,
+      Backend backend,
       PawlProperties properties,
       CodecFactory codecs,
       ObjectProvider<Clock> clock,
       ObjectProvider<ObservationRegistry> observations) {
-    return Pawl.on(storage, codecs)
+    return Pawl.on(backend, codecs)
         .pollEvery(properties.pollInterval())
         .clock(clock.getIfUnique(Clock::systemUTC))
         .observations(observations.getIfUnique(() -> ObservationRegistry.NOOP));
   }
 
+  /** For those the application declared itself, too, however many. */
+  @Bean
+  @ConditionalOnBean(Pawl.class)
+  PawlLifecycle pawlLifecycle(List<Pawl> pawls, PawlProperties properties) {
+    return new PawlLifecycle(pawls, properties.performTasks());
+  }
+
   @Configuration(proxyBeanMethods = false)
-  @ConditionalOnClass(PostgresStorage.class)
+  @ConditionalOnClass(PostgresBackend.class)
   @ConditionalOnSingleCandidate(DataSource.class)
-  @ConditionalOnMissingBean(Storage.class)
+  @ConditionalOnMissingBean(Backend.class)
   static class PostgresConfiguration {
 
     /** Waits for whatever makes the tables, so nothing looks for work before they exist. */
     @Bean
     @DependsOnDatabaseInitialization
-    PostgresStorage pawlStorage(DataSource dataSource, PlatformTransactionManager transactions) {
-      return new PostgresStorage(dataSource, transactions);
+    PostgresBackend pawlBackend(DataSource dataSource, PlatformTransactionManager transactions) {
+      return new PostgresBackend(dataSource, transactions);
     }
   }
 }

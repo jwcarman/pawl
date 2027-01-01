@@ -43,9 +43,10 @@ class AttemptTest {
   /** One kind of task, and no sealed interface to wrap it in. */
   record Errand(String name) {}
 
-  private static final class Listening implements Decider<Diary, String, Diary, Errand> {
+  private static final class Listening
+      implements Projection<Diary, Diary>, Decider<Diary, String, Diary, Errand> {
     @Override
-    public Diary initial() {
+    public Diary initial(String instanceId) {
       return new Diary(List.of(), Instant.EPOCH);
     }
 
@@ -83,12 +84,13 @@ class AttemptTest {
   private Work work = context -> tell("ok");
 
   private TestableStateMachine<Diary, String, Diary> diaries() {
-    return diaries(new Shelf().servers(time, new Listening()));
+    return diaries(
+        new Shelf().servers(time, Diary.class, Diary.class, Errand.class, new Listening()));
   }
 
   private TestableStateMachine<Diary, String, Diary> diaries(
-      Supplier<StateMachineBuilder<Diary, String, Diary, Errand>> servers) {
-    return servers.get().taskHandler(new Errands()).engine();
+      Supplier<Shelf.Ruled<Diary, String, Diary, Errand>> servers) {
+    return servers.get().tasks(new Errands()).testable();
   }
 
   private final class Errands implements TaskHandler<Errand, String> {

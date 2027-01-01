@@ -47,8 +47,9 @@ sealed interface State extends SmartState<State, Command, Event, Task> {
 Pawl saves the event and the task in one transaction, then performs the task: after a crash, after
 a failure, or after somebody has taken a week to answer.
 
-`SmartState` is optional. To keep your states as plain data, put all the rules in one class that
-implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) instead.
+`SmartState` is optional. To keep your states as plain data, keep the
+[rules apart from them](guides/writing-rules.md#rules-apart-from-the-states): one function for where each event leads, and
+one for what each command means.
 
 !!! warning "Pawl is young"
     Until 1.0, a new minor version may change the API and the tables, and may not carry existing data
@@ -74,7 +75,7 @@ implements [`Decider`](guides/writing-rules.md#smart-states-or-one-decider) inst
 | `pawl-core` | writing and running state machines |
 | `pawl-postgres` | keeping them in Postgres |
 | `pawl-spring-boot-starter` | all of that, set up in a Spring Boot application |
-| `pawl-test` | testing them without a database, and testing new stores |
+| `pawl-test` | testing them without a database, and testing new backends |
 | `pawl-bom` | one version for all of them |
 
 Start with [Getting Started](guides/getting-started.md), or see [whether Pawl is a good fit](guides/choosing.md).

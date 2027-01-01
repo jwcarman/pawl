@@ -26,7 +26,8 @@ import org.jwcarman.pawl.Counter.Event;
 import org.jwcarman.pawl.Counter.Task;
 
 /** The least state machine there is: each Add asks for one Report, and a negative one breaks it. */
-class Counter implements Decider<Integer, Command, Event, Task> {
+class Counter
+    implements Projection<Integer, Counter.Event>, Decider<Integer, Command, Event, Task> {
 
   sealed interface Command {
     record Add(int n) implements Command {}
@@ -49,7 +50,7 @@ class Counter implements Decider<Integer, Command, Event, Task> {
   }
 
   @Override
-  public Integer initial() {
+  public Integer initial(String instanceId) {
     return 0;
   }
 
@@ -75,8 +76,11 @@ class Counter implements Decider<Integer, Command, Event, Task> {
       String name, Consumer<TaskContext> reporter) {
     return Backing.pawl()
         .clock(Clock.systemUTC())
-        .stateMachine(name, new Counter())
-        .taskHandler(new Reporter(reporter));
+        .stateMachine(name)
+        .states(Integer.class, new Counter()::initial)
+        .events(Event.class, new Counter()::apply)
+        .tasks(Task.class, new Reporter(reporter))
+        .decider(new Counter());
   }
 
   record Reporter(Consumer<TaskContext> reporter) implements TaskHandler<Task, Command> {

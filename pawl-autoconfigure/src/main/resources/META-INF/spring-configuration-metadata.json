@@ -13,6 +13,13 @@
       "description": "How late a delayed task, a retry, or a task left by another server may be noticed.",
       "sourceType": "org.jwcarman.pawl.autoconfigure.PawlProperties",
       "defaultValue": "1s"
+    },
+    {
+      "name": "pawl.perform-tasks",
+      "type": "java.lang.Boolean",
+      "description": "Whether this server performs tasks. One that does not only saves them, and leaves them to those that do.",
+      "sourceType": "org.jwcarman.pawl.autoconfigure.PawlProperties",
+      "defaultValue": true
     }
   ]
 }
