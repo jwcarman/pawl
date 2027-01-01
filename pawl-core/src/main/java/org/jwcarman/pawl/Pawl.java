@@ -146,8 +146,8 @@ public final class Pawl implements AutoCloseable {
    *
    * @param name kept with everything saved, so it must not change
    */
-  public StateMachineBuilder.NeedsStates stateMachine(String name) {
+  public StateMachineBuilder.NeedsState stateMachine(String name) {
     Ids.requireValid("a state machine's name", name);
-    return new StateMachineBuilder.NeedsStates(new Basis(name, backend, codecs, surroundings));
+    return new StateMachineBuilder.NeedsState(new Basis(name, backend, codecs, surroundings));
   }
 }

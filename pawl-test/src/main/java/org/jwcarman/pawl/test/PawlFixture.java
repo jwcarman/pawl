@@ -39,6 +39,7 @@ import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
 import org.jwcarman.pawl.TellOutcome;
 import org.jwcarman.pawl.TestableStateMachine;
+import org.jwcarman.specular.TypeRef;
 
 /**
  * Tests a state machine: given what has happened, when something else does, then this should come
@@ -91,7 +92,7 @@ public final class PawlFixture<S, C, E> {
      * @param initial makes the state an instance starts in, from the instance's id
      */
     public <S extends SmartState<S, C, E, T>, C, E, T> PawlFixture<S, C, E> of(
-        Class<S> states, Function<String, S> initial) {
+        Class<S> states, Function<String, ? extends S> initial) {
       return running(pawl ->
           pawl.stateMachine("rules")
               .smartStates(states, initial)
@@ -104,6 +105,22 @@ public final class PawlFixture<S, C, E> {
         Class<S> states,
         Class<E> events,
         Class<T> tasks,
+        Projection<S, E> projection,
+        Decider<S, C, E, T> decider) {
+      return running(pawl ->
+          pawl.stateMachine("rules")
+              .states(states, projection::initial)
+              .events(events, projection::apply)
+              .tasks(tasks, new Unperformed<T, C>())
+              .decider(decider)
+              .build());
+    }
+
+    /** As {@link #of(Class, Class, Class, Projection, Decider)}, for when a type is generic. */
+    public <S, C, E, T> PawlFixture<S, C, E> of(
+        TypeRef<S> states,
+        TypeRef<E> events,
+        TypeRef<T> tasks,
         Projection<S, E> projection,
         Decider<S, C, E, T> decider) {
       return running(pawl ->

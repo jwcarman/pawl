@@ -21,6 +21,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import javax.sql.DataSource;
@@ -59,6 +60,7 @@ public final class PostgresBackend implements Backend {
   private final Database database;
   private final Map<String, Snapshotting> snapshotting;
   private final Set<String> made = ConcurrentHashMap.newKeySet();
+  private final AtomicBoolean started = new AtomicBoolean();
 
   /**
    * @param transactions the application's own manager for {@code dataSource}, so a command can join
@@ -118,6 +120,7 @@ public final class PostgresBackend implements Backend {
   }
 
   private PostgresBackend with(String stateMachine, UnaryOperator<Snapshotting> change) {
+    Objects.requireNonNull(stateMachine, "stateMachine must not be null");
     Map<String, Snapshotting> changed = new HashMap<>(snapshotting);
     changed.put(stateMachine, change.apply(snapshottingOf(stateMachine)));
     return new PostgresBackend(database, Map.copyOf(changed));
@@ -140,15 +143,22 @@ public final class PostgresBackend implements Backend {
     return new PostgresTaskStore(stateMachine, database);
   }
 
-  /** A mistyped name would otherwise have states believed that the old rules led to. */
+  /**
+   * Warns, the first time, of settings for a state machine that has not been made. If its name is
+   * mistyped, states are believed that the old rules led to. So make them all before starting.
+   */
   @Override
   public void starting() {
+    if (started.getAndSet(true)) {
+      return;
+    }
     snapshotting.keySet().stream()
         .filter(name -> !made.contains(name))
         .sorted()
         .forEach(name ->
             LOG.warn(
-                "there are snapshot settings for {}, but no state machine of that name; there are {}",
+                "there are snapshot settings for {}, but no state machine of that name so far; there are"
+                    + " {}",
                 name,
                 new TreeSet<>(made)));
   }

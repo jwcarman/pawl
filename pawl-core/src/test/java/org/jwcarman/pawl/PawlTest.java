@@ -344,6 +344,38 @@ class PawlTest {
   }
 
   @Test
+  void a_type_that_does_not_say_what_is_in_it_is_refused() {
+    var needsEvent = pawl.stateMachine("lists").states(String.class, _ -> "");
+    assertThatIllegalArgumentException()
+        .isThrownBy(() -> needsEvent.events(List.class, (state, _) -> state))
+        .withMessageContaining("java.util.List does not say what is in it")
+        .withMessageContaining("new TypeRef<List<...>>() {}");
+  }
+
+  @Test
+  void a_type_reference_says_what_is_in_it() {
+    record Line(String text) {}
+    var lists =
+        pawl.stateMachine("lists")
+            .states(new TypeRef<List<Line>>() {}, _ -> List.of())
+            .events(new TypeRef<List<Line>>() {}, (_, event) -> event)
+            .tasks(new TypeRef<Optional<String>>() {}, new Idle<Optional<String>, String>())
+            .decider((_, command, _) -> Decision.happened(List.of(new Line(command))))
+            .build();
+    lists.tell("a", "hello");
+    assertThat(lists.state("a")).containsExactly(new Line("hello"));
+    assertThat(lists.history("a"))
+        .extracting(Recorded::event)
+        .containsExactly(List.of(new Line("hello")));
+  }
+
+  @Test
+  void tells_its_backend_that_it_is_starting() {
+    pawl.start();
+    assertThat(shelf.starts()).isEqualTo(1);
+  }
+
+  @Test
   void the_smallest_settings_are_allowed() {
     var frequent = notebooks(pawl.pollEvery(Duration.ofMillis(1))).tasks(asking());
     assertThatNoException().isThrownBy(() -> frequent.tasksAtOnce(1));

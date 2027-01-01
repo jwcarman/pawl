@@ -26,6 +26,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -49,6 +50,7 @@ import org.jwcarman.pawl.TaskPolicy;
 import org.jwcarman.pawl.postgres.PostgresBackend;
 import org.jwcarman.pawl.store.Backend;
 import org.jwcarman.pawl.store.EventStore;
+import org.jwcarman.pawl.store.TaskStore;
 import org.jwcarman.pawl.test.MemoryBackend;
 import org.jwcarman.pawl.test.VirtualTime;
 import org.jwcarman.specular.TypeRef;
@@ -375,7 +377,7 @@ class PawlAutoConfigurationTest {
       application.withBean(Backend.class, MemoryBackend::new).withUserConfiguration(Errands.class);
 
   @Test
-  void tasks_are_performed_once_the_application_is_ready() {
+  void tasks_are_performed_while_the_application_is_running() {
     withErrands.run(context -> {
       var errands = errandsOf(context);
       errands.tell("after", "go");
@@ -394,7 +396,7 @@ class PawlAutoConfigurationTest {
 
   /** As when it has two databases. */
   @Configuration(proxyBeanMethods = false)
-  static class TwoPawls {
+  static class PawlPerDatabase {
     @Bean
     Pawl here(CodecFactory codecs) {
       return Pawl.on(new MemoryBackend(), codecs);
@@ -409,7 +411,7 @@ class PawlAutoConfigurationTest {
   @Test
   void every_pawl_it_has_is_started_and_stopped() {
     application
-        .withUserConfiguration(TwoPawls.class)
+        .withUserConfiguration(PawlPerDatabase.class)
         .run(context -> {
           var here = new Errands().errands(context.getBean("here", Pawl.class));
           var there = new Errands().errands(context.getBean("there", Pawl.class));
@@ -418,6 +420,51 @@ class PawlAutoConfigurationTest {
           context.getSourceApplicationContext().stop();
           assertNothingIsPerformed(here);
           assertNothingIsPerformed(there);
+        });
+  }
+
+  /** One that does not let anybody start. */
+  private record Broken(Backend backend) implements Backend {
+    @Override
+    public <S, E> EventStore<S, E> eventStore(
+        String stateMachine, Projection<S, E> projection, Codec<S> states, Codec<E> events) {
+      return backend.eventStore(stateMachine, projection, states, events);
+    }
+
+    @Override
+    public TaskStore taskStore(String stateMachine) {
+      return backend.taskStore(stateMachine);
+    }
+
+    @Override
+    public void starting() {
+      throw new IllegalStateException("not today");
+    }
+
+    @Override
+    public <R> R inTransaction(Supplier<R> work) {
+      return backend.inTransaction(work);
+    }
+
+    @Override
+    public void afterCommit(Runnable action) {
+      backend.afterCommit(action);
+    }
+  }
+
+  @Test
+  void none_is_left_running_when_one_does_not_start() {
+    CodecFactory codecs = marking(new ArrayList<>());
+    Pawl first = Pawl.on(new MemoryBackend(), codecs);
+    Pawl second = Pawl.on(new Broken(new MemoryBackend()), codecs);
+    var errands = new Errands().errands(first);
+    // Or Spring would close it, whatever started it does.
+    application
+        .withBean("first", Pawl.class, () -> first, bean -> bean.setDestroyMethodName(""))
+        .withBean("second", Pawl.class, () -> second, bean -> bean.setDestroyMethodName(""))
+        .run(context -> {
+          assertThat(context).hasFailed();
+          assertNothingIsPerformed(errands);
         });
   }
 

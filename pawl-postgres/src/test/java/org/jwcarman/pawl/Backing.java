@@ -53,7 +53,7 @@ public enum Backing {
 
   /** One whose rules are settled, but not what performs its tasks. */
   public record Ruled<S, C, E, T>(
-      StateMachineBuilder.NeedsTasks<S, E> settled, Class<T> tasks, Decider<S, C, E, T> decider) {
+      StateMachineBuilder.NeedsTask<S, E> settled, Class<T> tasks, Decider<S, C, E, T> decider) {
     public StateMachineBuilder<S, C, E, T> tasks(TaskHandler<T, C> handler) {
       return settled.tasks(tasks, handler).decider(decider);
     }
