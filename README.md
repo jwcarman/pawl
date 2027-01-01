@@ -32,7 +32,7 @@ With Spring Boot, on Java 25 and Postgres 15 or later:
 <dependency>
   <groupId>org.jwcarman.pawl</groupId>
   <artifactId>pawl-spring-boot-starter</artifactId>
-  <version>0.3.0</version>
+  <version>0.4.0</version>
 </dependency>
 ```
 

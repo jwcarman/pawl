@@ -11,7 +11,7 @@ Import the BOM, so that the version is given once:
     <dependency>
       <groupId>org.jwcarman.pawl</groupId>
       <artifactId>pawl-bom</artifactId>
-      <version>0.3.0</version>
+      <version>0.4.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>

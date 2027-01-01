@@ -6,7 +6,9 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
-The tables are as they were in 0.3.0, so existing data carries on, and servers on 0.3.0 and on this can share a database
+## [0.4.0] - 2027-01-01
+
+The tables are as they were in 0.3.0, so existing data carries on, and servers on 0.3.0 and on 0.4.0 can share a database
 while you deploy.
 
 ### Breaking changes
@@ -131,7 +133,8 @@ existing data along. This file says when.
 - Java 25, and Postgres to keep state machines in.
 - Sealed types that are saved as JSON need Jackson's `@JsonTypeInfo`.
 
-[Unreleased]: https://github.com/jwcarman/pawl/compare/0.3.0...main
+[Unreleased]: https://github.com/jwcarman/pawl/compare/0.4.0...main
+[0.4.0]: https://github.com/jwcarman/pawl/releases/tag/0.4.0
 [0.3.0]: https://github.com/jwcarman/pawl/releases/tag/0.3.0
 [0.2.0]: https://github.com/jwcarman/pawl/releases/tag/0.2.0
 [0.1.0]: https://github.com/jwcarman/pawl/releases/tag/0.1.0
