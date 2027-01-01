@@ -35,6 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.codec.jackson.JacksonCodecFactory;
@@ -257,7 +258,10 @@ final class Shelf implements Backend {
 
   @Override
   public <S, E> EventStore<S, E> eventStore(
-      String stateMachine, Projection<S, E> projection, Codec<S> states, Codec<E> codec) {
+      String stateMachine,
+      Projection<S, E> projection,
+      BoundCodecFactory<Saved.Snapshot, S> states,
+      BoundCodecFactory<Saved.Event, E> codecs) {
     return new EventStore<>() {
       @Override
       public Current<S> current(String instanceId) {
@@ -276,7 +280,9 @@ final class Shelf implements Backend {
         List<Recorded<E>> history = new ArrayList<>();
         for (SavedEvent event : saved) {
           byte[] body = alone(() -> read(event.body()));
-          history.add(new Recorded<>(history.size() + 1, event.at(), codec.decode(body)));
+          int version = history.size() + 1;
+          E read = codecs.create(new Saved.Event(stateMachine, instanceId, version)).decode(body);
+          history.add(new Recorded<>(version, event.at(), read));
         }
         return history;
       }
@@ -300,6 +306,8 @@ final class Shelf implements Backend {
         S state = before.state();
         for (E event : happened) {
           state = projection.apply(state, event);
+          Codec<E> codec =
+              codecs.create(new Saved.Event(stateMachine, before.instanceId(), longer.size() + 1));
           longer.add(new SavedEvent(now, codec.encode(event)));
         }
         events.put(key, longer);

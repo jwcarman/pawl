@@ -19,10 +19,16 @@ import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import java.util.List;
 import javax.sql.DataSource;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Saved;
 import org.jwcarman.pawl.postgres.PostgresBackend;
 import org.jwcarman.pawl.store.Backend;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.BeanFactoryUtils;
+import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
@@ -50,10 +56,16 @@ import org.springframework.transaction.PlatformTransactionManager;
 @EnableConfigurationProperties(PawlProperties.class)
 public class PawlAutoConfiguration {
 
+  private static final Logger LOG = LoggerFactory.getLogger(PawlAutoConfiguration.class);
+
   /**
    * @param codecs required, because a guess would decide how everything is saved
+   * @param encryption what to encrypt all that is saved with, if the application has any for it.
+   *     More than one is an error, because neither may be left out without a word. If there are
+   *     only some that cannot be used for it, that is logged as a warning.
    * @param clock the application's own, if it has one
    * @param observations where the application collects its metrics and traces, if it does
+   * @param beans where to look for what was meant to encrypt, but cannot
    */
   @Bean
   @ConditionalOnBean(Backend.class)
@@ -62,12 +74,34 @@ public class PawlAutoConfiguration {
       Backend backend,
       PawlProperties properties,
       CodecFactory codecs,
+      ObjectProvider<BoundCodecFactory<? super Saved, byte[]>> encryption,
       ObjectProvider<Clock> clock,
-      ObjectProvider<ObservationRegistry> observations) {
-    return Pawl.on(backend, codecs)
-        .pollEvery(properties.pollInterval())
-        .clock(clock.getIfUnique(Clock::systemUTC))
-        .observations(observations.getIfUnique(() -> ObservationRegistry.NOOP));
+      ObjectProvider<ObservationRegistry> observations,
+      ListableBeanFactory beans) {
+    Pawl pawl =
+        Pawl.on(backend, codecs)
+            .pollEvery(properties.pollInterval())
+            .clock(clock.getIfUnique(Clock::systemUTC))
+            .observations(observations.getIfUnique(() -> ObservationRegistry.NOOP));
+    BoundCodecFactory<? super Saved, byte[]> found = encryption.getIfAvailable();
+    if (found == null) {
+      warnOfUnusable(beans);
+      return pawl;
+    }
+    return pawl.encryption(found);
+  }
+
+  /** An application that thinks it encrypts what Pawl saves must not find out from its rows. */
+  private static void warnOfUnusable(ListableBeanFactory beans) {
+    String[] names =
+        BeanFactoryUtils.beanNamesForTypeIncludingAncestors(
+            beans, BoundCodecFactory.class, true, false);
+    if (names.length > 0) {
+      LOG.warn(
+          "Pawl does not encrypt what it saves: it cannot use {}, because only a"
+              + " BoundCodecFactory<Saved, byte[]> can encrypt for it",
+          String.join(", ", names));
+    }
   }
 
   /** For those the application declared itself, too, however many. */

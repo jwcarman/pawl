@@ -81,7 +81,7 @@ class PostgresBackendTest extends BackendContract {
       };
 
   private static EventStore<String, String> eventStore(Backend backend, String name) {
-    return backend.eventStore(name, Projection.of(id -> "", String::concat), TEXT, TEXT);
+    return backend.eventStore(name, Projection.of(id -> "", String::concat), _ -> TEXT, _ -> TEXT);
   }
 
   private static void append(Backend backend, String name, String event) {

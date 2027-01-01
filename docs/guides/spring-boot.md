@@ -121,26 +121,41 @@ Everything is saved with your application's `CodecFactory` bean. The starter bri
 
 ### Compressing and encrypting
 
-Codec's `CodecFactoryCustomizer` adjusts the `CodecFactory` that Codec provides:
+To encrypt what Pawl saves, declare a bean that does it:
 
 ```java
 @Bean
-CodecFactoryCustomizer compressedAndEncrypted(EnvelopeCodec encryption) {
-  return codecs ->
-      codecs.andThen(new GzipCodec()).andThen(encryption);
+BoundCodecFactory<Saved, byte[]> pawlEncryption(DataKeyProvider keys) {
+  return EnvelopeCodec.builder(keys).buildBoundFactory(Saved::toBytes);
 }
 ```
 
-That applies to everything using the bean, caches included. To encrypt only what Pawl saves, declare your
+It has to take a `Saved`, so a `BoundCodecFactory<Object, byte[]>` does too. If you have such beans but none that can
+encrypt for Pawl, that is logged as a warning when the application starts. If you have several that can, it does not
+start, unless one is `@Primary`.
+
+To compress, add a `CodecFactoryCustomizer`, which adjusts the `CodecFactory` that Codec provides:
+
+```java
+@Bean
+CodecFactoryCustomizer compressed() {
+  return codecs -> codecs.andThen(new GzipCodec());
+}
+```
+
+That applies to everything using the `CodecFactory`, caches included. To compress only what Pawl saves, declare your
 own `Pawl`. Take the starter's `Backend`, so that it still keeps everything in your database:
 
 ```java
 @Bean
 Pawl pawl(
-    Backend backend, CodecFactory codecs, EnvelopeCodec encryption) {
-  return Pawl.on(backend, codecs.andThen(encryption));
+    Backend backend,
+    CodecFactory codecs,
+    BoundCodecFactory<Saved, byte[]> encryption) {
+  return Pawl.on(backend, codecs.andThen(new GzipCodec()))
+      .encryption(encryption);
 }
 ```
 
-A `Pawl` of your own does not use `pawl.poll-interval`, or your `Clock` and `ObservationRegistry` beans.
-Give it `pollEvery`, `clock` and `observations` if you need them. [Storage](storage.md#compressing-and-encrypting) has more on what is and is not encrypted.
+A `Pawl` of your own uses no beans but those you give it, and not `pawl.poll-interval`. Give it `pollEvery`, `clock` and
+`observations` if you need them. [Storage](storage.md#compressing-and-encrypting) has more on what is and is not encrypted.

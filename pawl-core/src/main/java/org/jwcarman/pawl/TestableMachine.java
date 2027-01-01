@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.store.EventStore;
 import org.jwcarman.pawl.store.SavedTask;
@@ -30,14 +31,15 @@ import org.jwcarman.pawl.store.TaskStore;
 
 /** A state machine with no worker, whose tasks are performed when a test says so. */
 record TestableMachine<S, C, E, T>(
+    String name,
     StateMachine<S, C, E> machine,
     Projection<S, E> projection,
     Stepper<S, C, E, T> stepper,
     TaskRunner<S, C, E, T> runner,
     EventStore<S, E> eventStore,
     TaskStore taskStore,
-    Codec<S> states,
-    Codec<T> tasks)
+    BoundCodecFactory<Saved.Snapshot, S> states,
+    TaskCodec<T> tasks)
     implements TestableStateMachine<S, C, E> {
 
   @Override
@@ -117,7 +119,7 @@ record TestableMachine<S, C, E, T>(
   @Override
   public List<Object> openTasks(String instanceId) {
     return taskStore.open(instanceId).stream()
-        .<Object>flatMap(saved -> Task.read(saved, tasks).known().stream())
+        .<Object>flatMap(saved -> tasks.read(saved).known().stream())
         .toList();
   }
 
@@ -126,7 +128,7 @@ record TestableMachine<S, C, E, T>(
     Map<String, Object> waiting = new LinkedHashMap<>();
     for (SavedTask saved : taskStore.open(instanceId)) {
       if (saved.progress().status() == Status.AWAITING_REPLY) {
-        Task.read(saved, tasks).known().ifPresent(task -> waiting.put(saved.id().toString(), task));
+        tasks.read(saved).known().ifPresent(task -> waiting.put(saved.id().toString(), task));
       }
     }
     return waiting;
@@ -140,17 +142,21 @@ record TestableMachine<S, C, E, T>(
 
   @Override
   public void verify(String instanceId) {
-    Codec<S> checked = new CheckedCodec<>("states", states);
     S replayed = projection.initial(instanceId);
-    checked.encode(replayed);
+    requireReadable(instanceId, 0, replayed);
     for (Recorded<E> recorded : history(instanceId)) {
       replayed = projection.apply(replayed, recorded.event());
-      checked.encode(replayed);
+      requireReadable(instanceId, recorded.version(), replayed);
     }
     S state = state(instanceId);
     if (!replayed.equals(state)) {
       throw new AssertionError(
           "applying the events again leads to " + replayed + ", but the state is " + state);
     }
+  }
+
+  private void requireReadable(String instanceId, int version, S state) {
+    Codec<S> codec = states.create(new Saved.Snapshot(name, instanceId, version));
+    new CheckedCodec<>("states", codec).encode(state);
   }
 }

@@ -23,7 +23,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.random.RandomGenerator;
-import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.store.SavedTask;
 import org.jwcarman.pawl.store.SavedTask.Limits;
 import org.jwcarman.pawl.store.SavedTask.Progress;
@@ -63,19 +62,6 @@ record Task<T>(SavedTask saved, Content<T> content) {
     }
   }
 
-  /** One that cannot be read must not stop the others, so this does not fail. */
-  static <T> Task<T> read(SavedTask saved, Codec<T> codec) {
-    return new Task<>(saved, content(saved.body(), codec));
-  }
-
-  private static <T> Content<T> content(byte[] body, Codec<T> codec) {
-    try {
-      return new Content.Readable<>(Trouble.contain(() -> codec.decode(body)));
-    } catch (RuntimeException e) {
-      return new Content.Unreadable<>(body, e);
-    }
-  }
-
   /**
    * One to add.
    *
@@ -84,6 +70,7 @@ record Task<T>(SavedTask saved, Content<T> content) {
    * @param trace the trace that asked for it, if anybody is tracing
    */
   static SavedTask create(
+      UUID id,
       String instanceId,
       int position,
       byte[] body,
@@ -93,7 +80,7 @@ record Task<T>(SavedTask saved, Content<T> content) {
       Optional<String> trace) {
     Instant due = due(when, now);
     return new SavedTask(
-        UUID.randomUUID(),
+        id,
         instanceId,
         position,
         body,

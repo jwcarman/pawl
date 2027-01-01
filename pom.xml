@@ -55,7 +55,8 @@
 
     <properties>
         <java.release>25</java.release>
-        <codec.version>0.12.0</codec.version>
+        <codec.version>0.13.0</codec.version>
+        <bulla.version>0.3.3</bulla.version>
         <specular.version>0.6.0</specular.version>
         <spring-boot.version>4.2.1</spring-boot.version>
         <migratory.version>0.2.0</migratory.version>
@@ -101,6 +102,21 @@
                 <groupId>org.jwcarman.codec</groupId>
                 <artifactId>codec-crypto</artifactId>
                 <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.codec</groupId>
+                <artifactId>codec-bulla</artifactId>
+                <version>${codec.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.bulla</groupId>
+                <artifactId>bulla-core</artifactId>
+                <version>${bulla.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.jwcarman.bulla</groupId>
+                <artifactId>bulla-test</artifactId>
+                <version>${bulla.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.jwcarman.codec</groupId>

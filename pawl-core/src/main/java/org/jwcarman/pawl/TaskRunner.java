@@ -26,7 +26,6 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
-import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.TransientCodecException;
 import org.jwcarman.codec.UnsupportedFormatException;
@@ -63,7 +62,7 @@ final class TaskRunner<S, C, E, T> {
   private final Backend backend;
   private final EventStore<S, E> eventStore;
   private final TaskStore taskStore;
-  private final Codec<T> tasks;
+  private final TaskCodec<T> tasks;
   private final Duration remembering;
   private final RandomGenerator random;
   private final Observations observations;
@@ -75,7 +74,7 @@ final class TaskRunner<S, C, E, T> {
       Backend backend,
       EventStore<S, E> eventStore,
       TaskStore taskStore,
-      Codec<T> tasks,
+      TaskCodec<T> tasks,
       Duration remembering,
       RandomGenerator random,
       Observations observations) {
@@ -103,9 +102,7 @@ final class TaskRunner<S, C, E, T> {
    * Takes due tasks for the caller to {@link #perform}, unless there is an {@link #obstacleTo} it.
    */
   List<Task<T>> claim(int limit) {
-    return taskStore.claim(stepper.now(), Math.min(limit, PAGE)).stream()
-        .map(saved -> Task.read(saved, tasks))
-        .toList();
+    return taskStore.claim(stepper.now(), Math.min(limit, PAGE)).stream().map(tasks::read).toList();
   }
 
   /** How long a claimed task has before it is presumed lost. */
@@ -438,6 +435,6 @@ final class TaskRunner<S, C, E, T> {
     return taskStore
         .lock(task.instanceId(), task.id())
         .filter(saved -> !saved.progress().status().isOver())
-        .map(saved -> Task.read(saved, tasks));
+        .map(tasks::read);
   }
 }

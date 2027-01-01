@@ -26,9 +26,11 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.Saved;
 import org.jwcarman.pawl.store.Backend;
 import org.jwcarman.pawl.store.Current;
 import org.jwcarman.pawl.store.EventStore;
@@ -81,7 +83,10 @@ public final class MemoryBackend implements Backend {
 
   @Override
   public <S, E> EventStore<S, E> eventStore(
-      String stateMachine, Projection<S, E> projection, Codec<S> states, Codec<E> events) {
+      String stateMachine,
+      Projection<S, E> projection,
+      BoundCodecFactory<Saved.Snapshot, S> states,
+      BoundCodecFactory<Saved.Event, E> events) {
     return new MemoryEventStore<>(stateMachine, projection, events);
   }
 
@@ -181,16 +186,23 @@ public final class MemoryBackend implements Backend {
   private final class MemoryEventStore<S, E> implements EventStore<S, E> {
     private final String stateMachine;
     private final Projection<S, E> projection;
-    private final Codec<E> codec;
+    private final BoundCodecFactory<Saved.Event, E> codecs;
 
-    private MemoryEventStore(String stateMachine, Projection<S, E> projection, Codec<E> codec) {
+    private MemoryEventStore(
+        String stateMachine,
+        Projection<S, E> projection,
+        BoundCodecFactory<Saved.Event, E> codecs) {
       this.stateMachine = stateMachine;
       this.projection = projection;
-      this.codec = codec;
+      this.codecs = codecs;
     }
 
     private Key key(String instanceId) {
       return new Key(stateMachine, instanceId);
+    }
+
+    private Codec<E> codec(String instanceId, int version) {
+      return codecs.create(new Saved.Event(stateMachine, instanceId, version));
     }
 
     private List<SavedEvent> saved(String instanceId) {
@@ -217,7 +229,9 @@ public final class MemoryBackend implements Backend {
     public List<Recorded<E>> history(String instanceId) {
       List<Recorded<E>> history = new ArrayList<>();
       for (SavedEvent event : saved(instanceId)) {
-        history.add(new Recorded<>(history.size() + 1, event.at, codec.decode(event.body)));
+        int version = history.size() + 1;
+        E read = codec(instanceId, version).decode(event.body);
+        history.add(new Recorded<>(version, event.at, read));
       }
       return history;
     }
@@ -247,6 +261,7 @@ public final class MemoryBackend implements Backend {
       S state = before.state();
       for (E event : happened) {
         state = projection.apply(state, event);
+        Codec<E> codec = codec(before.instanceId(), longer.size() + 1);
         longer.add(new SavedEvent(now, codec.encode(event)));
       }
       transaction().events.put(key, List.copyOf(longer));

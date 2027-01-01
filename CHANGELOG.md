@@ -6,12 +6,22 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+### Breaking changes
+
+- Only for a `Backend` of your own: `eventStore` is given a `BoundCodecFactory` for states and one for events, in place of
+  a `Codec` for each. Ask it for the codec of the one thing that is saved or read:
+  `events.create(new Saved.Event(stateMachine, instanceId, version))`. What is saved stays the same without encryption.
+
 ### Added
 
 - `pawl.stop()` takes no more tasks and returns at once, for an application that must shut down within a limit. What is
   running carries on, and `pawl.close()` still waits for it. Calling `start()` while a `close()` is waiting now throws
   `IllegalStateException`, where it used to wait as well. With several `Pawl`s, the Spring Boot starter stops them all
   before it waits for any.
+- `Pawl.encryption(…)` encrypts every event, state and task for the one place it belongs, so that one moved to another
+  instance or version is refused: `.encryption(EnvelopeCodec.builder(keys).buildBoundFactory(Saved::toBytes))`. In
+  Spring, declare a `BoundCodecFactory<Saved, byte[]>` bean. What was saved without it cannot be read with it, so an
+  application that already encrypts with `codecs.andThen(…)` should carry on doing that. This needs Codec 0.13.0.
 
 ### Fixed
 

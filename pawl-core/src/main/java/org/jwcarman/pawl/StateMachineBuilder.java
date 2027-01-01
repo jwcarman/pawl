@@ -21,7 +21,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.function.BiFunction;
 import java.util.function.Function;
-import org.jwcarman.codec.Codec;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.pawl.store.EventStore;
 import org.jwcarman.pawl.store.TaskStore;
 import org.jwcarman.specular.TypeRef;
@@ -40,7 +40,7 @@ public final class StateMachineBuilder<S, C, E, T> {
 
   private final Basis basis;
   private final History<S, E> history;
-  private final Codec<T> tasks;
+  private final BoundCodecFactory<Saved.Task, T> tasks;
   private final TaskHandler<T, C> handler;
   private final Decider<S, C, E, T> decider;
   private int atOnce = USUALLY_AT_ONCE;
@@ -55,7 +55,10 @@ public final class StateMachineBuilder<S, C, E, T> {
   }
 
   /** What becomes of an instance, and how it is written down. */
-  private record History<S, E>(Codec<S> states, Codec<E> events, Projection<S, E> projection) {}
+  private record History<S, E>(
+      BoundCodecFactory<Saved.Snapshot, S> states,
+      BoundCodecFactory<Saved.Event, E> events,
+      Projection<S, E> projection) {}
 
   /** The first step: what an instance can be. */
   public static final class NeedsState {
@@ -100,9 +103,9 @@ public final class StateMachineBuilder<S, C, E, T> {
         Class<S> states, Function<String, ? extends S> initial) {
       Objects.requireNonNull(states, "the type of the states must not be null");
       TypeRef<S> type = TypeRef.of(states);
-      Codec<S> codec = basis.codec("states", type);
-      Codec<E> events = basis.codec("events", named(type, "events", 2));
-      Codec<T> tasks = basis.codec("tasks", named(type, "tasks", 3));
+      BoundCodecFactory<Saved.Snapshot, S> codec = basis.codec("states", type);
+      BoundCodecFactory<Saved.Event, E> events = basis.codec("events", named(type, "events", 2));
+      BoundCodecFactory<Saved.Task, T> tasks = basis.codec("tasks", named(type, "tasks", 3));
       return new NeedsTaskHandler<>(
           new NeedsTask<>(
               basis, new History<>(codec, events, Projection.of(initial, SmartState::apply))),
@@ -129,10 +132,13 @@ public final class StateMachineBuilder<S, C, E, T> {
   /** The second step: what can happen to an instance. */
   public static final class NeedsEvent<S> {
     private final Basis basis;
-    private final Codec<S> states;
+    private final BoundCodecFactory<Saved.Snapshot, S> states;
     private final Function<String, ? extends S> initial;
 
-    private NeedsEvent(Basis basis, Codec<S> states, Function<String, ? extends S> initial) {
+    private NeedsEvent(
+        Basis basis,
+        BoundCodecFactory<Saved.Snapshot, S> states,
+        Function<String, ? extends S> initial) {
       this.basis = basis;
       this.states = states;
       this.initial = initial;
@@ -189,10 +195,13 @@ public final class StateMachineBuilder<S, C, E, T> {
   public static final class NeedsDecider<S, C, E, T> {
     private final Basis basis;
     private final History<S, E> history;
-    private final Codec<T> tasks;
+    private final BoundCodecFactory<Saved.Task, T> tasks;
     private final TaskHandler<T, C> handler;
 
-    private NeedsDecider(NeedsTask<S, E> settled, Codec<T> tasks, TaskHandler<T, C> handler) {
+    private NeedsDecider(
+        NeedsTask<S, E> settled,
+        BoundCodecFactory<Saved.Task, T> tasks,
+        TaskHandler<T, C> handler) {
       this.basis = settled.basis;
       this.history = settled.history;
       this.tasks = tasks;
@@ -208,9 +217,9 @@ public final class StateMachineBuilder<S, C, E, T> {
   /** The last step for states that carry their own rules: what performs the tasks. */
   public static final class NeedsTaskHandler<S extends SmartState<S, C, E, T>, C, E, T> {
     private final NeedsTask<S, E> settled;
-    private final Codec<T> tasks;
+    private final BoundCodecFactory<Saved.Task, T> tasks;
 
-    private NeedsTaskHandler(NeedsTask<S, E> settled, Codec<T> tasks) {
+    private NeedsTaskHandler(NeedsTask<S, E> settled, BoundCodecFactory<Saved.Task, T> tasks) {
       this.settled = settled;
       this.tasks = tasks;
     }
@@ -282,10 +291,11 @@ public final class StateMachineBuilder<S, C, E, T> {
         basis
             .backend()
             .eventStore(basis.name(), history.projection(), history.states(), history.events());
+    var taskCodec = new TaskCodec<>(basis.name(), tasks);
     TaskStore taskStore = basis.backend().taskStore(basis.name());
     var observations = new Observations(basis.surroundings().observations(), basis.name());
     var stepper =
-        new Stepper<>(decider, handler, basis.backend(), eventStore, taskStore, tasks, clock);
+        new Stepper<>(decider, handler, basis.backend(), eventStore, taskStore, taskCodec, clock);
     var runner =
         new TaskRunner<>(
             basis.name(),
@@ -294,11 +304,12 @@ public final class StateMachineBuilder<S, C, E, T> {
             basis.backend(),
             eventStore,
             taskStore,
-            tasks,
+            taskCodec,
             remembering,
             basis.surroundings().random(),
             observations);
     return new TestableMachine<>(
+        basis.name(),
         new DefaultStateMachine<>(stepper, eventStore, taskStore, remembering, observations),
         history.projection(),
         stepper,
@@ -306,6 +317,6 @@ public final class StateMachineBuilder<S, C, E, T> {
         eventStore,
         taskStore,
         history.states(),
-        tasks);
+        taskCodec);
   }
 }

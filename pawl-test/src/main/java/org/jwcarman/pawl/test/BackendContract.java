@@ -43,6 +43,7 @@ import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.Saved;
 import org.jwcarman.pawl.store.Backend;
 import org.jwcarman.pawl.store.Current;
 import org.jwcarman.pawl.store.EventStore;
@@ -63,19 +64,22 @@ public abstract class BackendContract {
 
   private static final Instant NOON = Instant.parse("2026-01-01T12:00:00.123Z");
 
-  /** Strings as they are, so that what is kept can be seen. */
-  private static final Codec<String> TEXT =
-      new Codec<>() {
-        @Override
-        public byte[] encode(String value) {
-          return bytes(value);
-        }
+  /** Strings with where they belong, which is the only place they can be read. */
+  private record Placed(Saved place) implements Codec<String> {
+    @Override
+    public byte[] encode(String value) {
+      return bytes(place + "|" + value);
+    }
 
-        @Override
-        public String decode(byte[] bytes) {
-          return new String(bytes, StandardCharsets.UTF_8);
-        }
-      };
+    @Override
+    public String decode(byte[] bytes) {
+      String text = new String(bytes, StandardCharsets.UTF_8);
+      if (!text.startsWith(place + "|")) {
+        throw new AssertionError("read as " + place + ", but saved as " + text);
+      }
+      return text.substring(place.toString().length() + 1);
+    }
+  }
 
   /** Everything that has happened, one after another. "bad" cannot be taken. */
   private static final Projection<String, String> STORY =
@@ -104,7 +108,7 @@ public abstract class BackendContract {
   }
 
   private EventStore<String, String> eventStore(String stateMachine) {
-    return backend().eventStore(stateMachine, STORY, TEXT, TEXT);
+    return backend().eventStore(stateMachine, STORY, Placed::new, Placed::new);
   }
 
   private TaskStore taskStore() {
@@ -249,6 +253,43 @@ public abstract class BackendContract {
               new Recorded<>(1, NOON, "one"),
               new Recorded<>(2, NOON, "two"),
               new Recorded<>(3, NOON, "three"));
+    }
+
+    @Test
+    void and_states_are_saved_as_the_version_they_led_to() {
+      List<Saved> saved = new ArrayList<>();
+      EventStore<String, String> store =
+          backend()
+              .eventStore(
+                  name, STORY, place -> noting(place, saved), place -> noting(place, saved));
+      inTransaction(() -> store.append(store.lock("a"), List.of("one"), NOON));
+      inTransaction(() -> store.append(store.lock("a"), List.of("two", "three"), NOON));
+      assertThat(saved)
+          .filteredOn(Saved.Event.class::isInstance)
+          .containsExactly(
+              new Saved.Event(name, "a", 1),
+              new Saved.Event(name, "a", 2),
+              new Saved.Event(name, "a", 3));
+      // Not every backend saves states.
+      assertThat(saved)
+          .filteredOn(Saved.Snapshot.class::isInstance)
+          .isSubsetOf(new Saved.Snapshot(name, "a", 1), new Saved.Snapshot(name, "a", 3));
+    }
+
+    private static Codec<String> noting(Saved place, List<Saved> saved) {
+      var codec = new Placed(place);
+      return new Codec<>() {
+        @Override
+        public byte[] encode(String value) {
+          saved.add(place);
+          return codec.encode(value);
+        }
+
+        @Override
+        public String decode(byte[] bytes) {
+          return codec.decode(bytes);
+        }
+      };
     }
 
     @Test
