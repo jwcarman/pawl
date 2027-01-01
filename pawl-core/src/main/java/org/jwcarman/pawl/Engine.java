@@ -40,6 +40,8 @@ import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.TransientCodecException;
 import org.jwcarman.codec.UnsupportedFormatException;
 import org.jwcarman.pawl.OpenTask.Content;
+import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedTask.Status;
 import org.jwcarman.pawl.store.Store;
@@ -55,6 +57,9 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
 
   static final int PAGE = 100;
 
+  /** Enough to keep up, and few enough that no one statement is long. */
+  private static final int FORGOTTEN_AT_ONCE = 1_000;
+
   /** Long enough for a newer version of the application to be deployed and take the task. */
   private static final Duration LOOK_AGAIN = Duration.ofMinutes(1);
 
@@ -65,6 +70,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   private final TaskHandler<T, C> handler;
   private final Instances<S, E, T> instances;
   private final Snapshots<S> snapshots;
+  private final Duration remembering;
   private final Clock clock;
   private final RandomGenerator random;
   private final Observations observations;
@@ -76,12 +82,14 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       TaskHandler<T, C> handler,
       Instances<S, E, T> instances,
       Snapshots<S> snapshots,
+      Duration remembering,
       Surroundings surroundings) {
     this.name = name;
     this.decider = decider;
     this.handler = handler;
     this.instances = instances;
     this.snapshots = snapshots;
+    this.remembering = remembering;
     this.clock = surroundings.clock();
     this.random = surroundings.random();
     this.observations = new Observations(surroundings.observations(), name);
@@ -110,7 +118,8 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
         instanceId,
         taskId,
         () -> instances.traceOf(instanceId, taskId),
-        trace -> atomically(instanceId, taskId, draft -> draft.tracedBy(trace).reply(command)),
+        trace ->
+            atomically(instanceId, taskId, draft -> draft.tracedBy(trace).reply(taskId, command)),
         ReplyOutcome.Accepted.class::isInstance);
   }
 
@@ -200,6 +209,11 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
         progress = true;
       }
     }
+    try {
+      forget(() -> false);
+    } catch (RuntimeException e) {
+      failures.add(e);
+    }
     if (!failures.isEmpty()) {
       RuntimeException first = failures.getFirst();
       failures.stream().skip(1).filter(e -> e != first).forEach(first::addSuppressed);
@@ -272,6 +286,20 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
   /** Leaves a claimed task for a server that can perform it, as if it had not been claimed. */
   void handBack(OpenTask<T> open, RuntimeException obstacle) {
     atomically(open.instanceId(), open.id(), draft -> draft.handBack(open, obstacle));
+  }
+
+  /**
+   * Forgets how tasks ended, where that has been remembered for long enough. Even if this state
+   * machine remembers nothing now, because it may have once.
+   *
+   * @param enough asked between one lot and the next. Stops when it says so.
+   */
+  void forget(BooleanSupplier enough) {
+    while (instances.forget(now(), FORGOTTEN_AT_ONCE) == FORGOTTEN_AT_ONCE) {
+      if (enough.getAsBoolean()) {
+        return;
+      }
+    }
   }
 
   /** A page of committed tasks with no attempt left to make. */
@@ -458,6 +486,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     private final List<Runnable> notes = new ArrayList<>();
     // The one task the change is about. No other is read, and none but new ones are written.
     private Optional<OpenTask<T>> task;
+    private Optional<Change.Fate.Remembered> memory = Optional.empty();
     private Optional<Snapshot.Saved<S>> toSave = Optional.empty();
     // Both are worked out by latest(), which not every change needs.
     private S current;
@@ -477,7 +506,7 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
     }
 
     <R> Instances.Made<S, E, T, R> made(R result) {
-      return new Instances.Made<>(result, happened, toSave, created, task);
+      return new Instances.Made<>(result, happened, toSave, created, task, memory);
     }
 
     /** The tasks a claim could find because of this: the new ones, and the one it was about. */
@@ -550,16 +579,41 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
           : new TellOutcome.Ignored<>(latest());
     }
 
-    ReplyOutcome<S, E> reply(C command) {
+    ReplyOutcome<S, E> reply(UUID taskId, C command) {
+      if (task.isEmpty()) {
+        return tooLate(instances.ending(instanceId, taskId, now));
+      }
       // Any attempt may have asked the question, whether it is still running or has since failed.
-      if (task.filter(open -> open.attemptsMade() > 0 && now.isBefore(open.deadline())).isEmpty()) {
+      if (task.filter(open -> open.attemptsMade() > 0).isEmpty()) {
         return new ReplyOutcome.NotWaiting<>();
+      }
+      if (task.filter(this::isExpired).isPresent()) {
+        return tooLate(Optional.of(Ending.EXPIRED).filter(_ -> remembering.isPositive()));
       }
       if (!step(command)) {
         return new ReplyOutcome.Ignored<>(latest());
       }
       task = Optional.empty();
+      remember(Ending.ANSWERED);
       return new ReplyOutcome.Accepted<>(latest(), happened);
+    }
+
+    private ReplyOutcome<S, E> tooLate(Optional<Ending> ending) {
+      // Without one there is no need to read the instance, whose id may be anybody's guess.
+      return ending
+          .<ReplyOutcome<S, E>>map(how ->
+              switch (how) {
+                case ANSWERED -> new ReplyOutcome.AlreadyAnswered<>(latest());
+                case EXPIRED -> new ReplyOutcome.Expired<>(latest());
+              })
+          .orElseGet(ReplyOutcome.NotWaiting::new);
+    }
+
+    /** For whoever replies after this. */
+    private void remember(Ending ending) {
+      if (remembering.isPositive()) {
+        memory = Optional.of(new Change.Fate.Remembered(ending, now.plus(remembering)));
+      }
     }
 
     /** Says whether there was anything to do about a task with no attempt left to make. */
@@ -587,6 +641,9 @@ final class Engine<S, C, E, T> implements TestableStateMachine<S, C, E> {
       abandon(
           open,
           isExpired(open) ? expired(open) : new AbandonedTask.Lost<>(open.task().orElseThrow()));
+      if (open.status() == Status.AWAITING_REPLY) {
+        remember(Ending.EXPIRED);
+      }
     }
 
     private boolean isExpired(OpenTask<T> open) {

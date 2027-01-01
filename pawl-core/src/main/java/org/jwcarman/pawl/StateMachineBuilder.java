@@ -16,6 +16,7 @@
 package org.jwcarman.pawl;
 
 import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.Optional;
 import org.jwcarman.pawl.store.Store;
@@ -33,7 +34,12 @@ public final class StateMachineBuilder<S, C, E, T> {
   private final Optional<Duration> pollInterval;
   private TaskHandler<T, C> handler;
   private Snapshots<S> snapshots = Snapshots.everyStep();
+
+  /** Later than any database or clock minds. */
+  private static final Duration LONGEST_MEMORY = Duration.ofDays(36_525);
+
   private int atOnce = USUALLY_AT_ONCE;
+  private Duration remembering = Duration.ZERO;
 
   /**
    * @param pollInterval empty to perform nothing until told to
@@ -74,6 +80,31 @@ public final class StateMachineBuilder<S, C, E, T> {
     return this;
   }
 
+  /**
+   * How long to remember that a task was answered, or that nobody answered it in time. Until then,
+   * a late or repeated reply gets {@link ReplyOutcome.AlreadyAnswered} or {@link
+   * ReplyOutcome.Expired} rather than {@link ReplyOutcome.NotWaiting}.
+   *
+   * <p>Nothing is remembered unless told otherwise. The answer itself is not kept here: what came
+   * of it is in the instance's history.
+   *
+   * <p>Have every server on 0.3.0 or later before you use this. An earlier one cannot read what it
+   * leaves in the database.
+   *
+   * @param howLong from when the wait ended: from a millisecond to a hundred years, or zero to
+   *     remember nothing. A change affects waits that end from then on.
+   */
+  public StateMachineBuilder<S, C, E, T> rememberReplies(Duration howLong) {
+    boolean sensible =
+        howLong.compareTo(Duration.ofMillis(1)) >= 0 && howLong.compareTo(LONGEST_MEMORY) <= 0;
+    if (!howLong.isZero() && !sensible) {
+      throw new IllegalArgumentException(
+          "replies can be remembered for a millisecond to a hundred years, or not at all");
+    }
+    this.remembering = howLong.truncatedTo(ChronoUnit.MILLIS);
+    return this;
+  }
+
   /** Starts performing tasks in the background, including any left from before. */
   public StateMachine<S, C, E> start() {
     Engine<S, C, E, T> engine = engine();
@@ -89,6 +120,6 @@ public final class StateMachineBuilder<S, C, E, T> {
       throw new IllegalStateException("say what performs the tasks of " + name);
     }
     var instances = new Instances<>(name, store, codecs, snapshots.revision());
-    return new Engine<>(name, decider, handler, instances, snapshots, surroundings);
+    return new Engine<>(name, decider, handler, instances, snapshots, remembering, surroundings);
   }
 }

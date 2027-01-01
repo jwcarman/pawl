@@ -21,6 +21,7 @@ import static org.awaitility.Awaitility.await;
 import java.io.IOException;
 import java.net.URI;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -119,7 +120,9 @@ class PurchaseApplicationTest {
     assertThat(answer(link + "/approve")).startsWith("Thank you");
     await().until(() -> look(purchase).contains("\"@type\":\"Ordered\""));
     assertThat(look(purchase)).contains("PO-1", "PurchaseApproved");
-    assertThat(answer(link + "/deny")).startsWith("Nothing is waiting for this answer");
+    assertThat(answer(link + "/deny")).startsWith("This has already been answered");
+    assertThat(answer(purchase + "/answers/" + UUID.randomUUID() + "/deny"))
+        .startsWith("Nothing is waiting for this answer");
   }
 
   @Test

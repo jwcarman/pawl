@@ -25,6 +25,7 @@ import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.UnsupportedFormatException;
 import org.jwcarman.pawl.OpenTask.Content;
 import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedState;
@@ -52,13 +53,15 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
    * @param state to save, if there is a new one to
    * @param created the tasks to add
    * @param task what the task the change was given has become. Empty if it is over.
+   * @param memory how it ended and until when to remember that, if it is over and worth it
    */
   record Made<S, E, T, R>(
       R result,
       List<Recorded<E>> happened,
       Optional<Snapshot.Saved<S>> state,
       List<OpenTask<T>> created,
-      Optional<OpenTask<T>> task) {}
+      Optional<OpenTask<T>> task,
+      Optional<Change.Fate.Remembered> memory) {}
 
   /** Works out a change from an instance and the task it is about, if it is about one. */
   @FunctionalInterface
@@ -137,6 +140,14 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
     return store.spent(now, skip, limit);
   }
 
+  Optional<Ending> ending(String instanceId, UUID taskId, Instant now) {
+    return store.ending(instanceId, taskId, now);
+  }
+
+  int forget(Instant now, int limit) {
+    return store.forget(now, limit);
+  }
+
   Optional<Instant> nextDue(Instant now) {
     return store.nextDue(now);
   }
@@ -198,16 +209,17 @@ record Instances<S, E, T>(String name, Store store, Codecs<S, E, T> codecs, int 
       Step<S, E, T, R> step) {
     Optional<OpenTask<T>> task = savedTask.map(it -> opened(instanceId, it));
     Made<S, E, T, R> made = step.take(instanceId, saved, task);
-    Optional<Change.Fate> fate = task.flatMap(before -> fate(before, made.task()));
+    Optional<Change.Fate> fate = task.flatMap(before -> fate(before, made));
     boolean nothing = made.happened().isEmpty() && made.created().isEmpty() && fate.isEmpty();
     return new Change<>(made.result(), nothing ? Optional.empty() : Optional.of(write(made, fate)));
   }
 
-  private static <T> Optional<Change.Fate> fate(OpenTask<T> before, Optional<OpenTask<T>> after) {
-    if (after.isEmpty()) {
-      return Optional.of(new Change.Fate.Over());
+  private static <T> Optional<Change.Fate> fate(OpenTask<T> before, Made<?, ?, T, ?> made) {
+    if (made.task().isEmpty()) {
+      Change.Fate over = new Change.Fate.Over();
+      return Optional.of(made.memory().map(Change.Fate.class::cast).orElse(over));
     }
-    return after
+    return made.task()
         .map(OpenTask::progress)
         .filter(progress -> !progress.equals(before.progress()))
         .map(Change.Fate.Progressed::new);

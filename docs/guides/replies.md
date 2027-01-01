@@ -26,6 +26,8 @@ String approve(String signedInUser, String purchaseId, String taskId) {
       purchaseId, taskId, new Command.Approve())) {
     case ReplyOutcome.Accepted(_, _) -> "Approved, thank you.";
     case ReplyOutcome.Ignored(_) -> "This no longer needs an answer.";
+    case ReplyOutcome.AlreadyAnswered(_) -> "Somebody has answered this.";
+    case ReplyOutcome.Expired(_) -> "The time to answer this has passed.";
     case ReplyOutcome.NotWaiting() -> "Nothing is waiting for this answer.";
   };
 }
@@ -35,16 +37,39 @@ String approve(String signedInUser, String purchaseId, String taskId) {
 |---|---|---|
 | `Accepted(state, events)` | something came of the answer | is over |
 | `Ignored(state)` | the rules had no use for the answer | goes on waiting for one they can use |
-| `NotWaiting()` | the reply is late, repeated, or for a task this instance does not have | was not waiting |
+| `AlreadyAnswered(state)` | another answer was accepted first | was over |
+| `Expired(state)` | the time to answer had run out | is over, or about to be |
+| `NotWaiting()` | the instance has no such task waiting, as far as Pawl remembers | was not waiting |
 
 An answer can be ignored because it makes no sense, or because the state machine has moved on and the question no
 longer matters. The state in `Ignored` says which, if the person who answered should be told.
 
-`reply` is safe to call with whatever comes in. Pawl does not keep tasks that are over, so it cannot say
-which kind of `NotWaiting` it was. Do not tell people it was settled: the link may have been wrong, or the time
-may have run out.
+`reply` is safe to call with whatever comes in.
 
-To say where things stand instead, look at the state, once you have checked that they may see it:
+## Late and repeated answers
+
+Unless told otherwise, Pawl forgets a task as soon as it is over. A second click on the same link then gets
+`NotWaiting`, just as a wrong link does. To tell them apart, say how long to remember:
+
+```java
+var purchases =
+    pawl.stateMachine("purchases", new State.New())
+        .taskHandler(new PurchaseTasks(mail, supplier))
+        .rememberReplies(Duration.ofDays(30)) // from when the wait ended
+        .start();
+```
+
+For those 30 days, `reply` says `AlreadyAnswered` or `Expired`, with the state as it is now. After that it says
+`NotWaiting` again. Only tasks that were answered, or ran out of time waiting for an answer, are remembered.
+Each costs a small row, without the task's contents, [which Pawl deletes](storage.md#the-tables) when its time
+is up.
+
+!!! warning "Coming from 0.2.0"
+    A server on 0.2.0 does not understand the rows this leaves. Have every server on 0.3.0 or later before you
+    turn it on, and do not go back to 0.2.0 while any are left.
+
+`NotWaiting` does not mean that it was settled: the link may have been wrong, or it may be too long ago. To say
+where things stand instead, look at the state, once you have checked that they may see it:
 
 ```java
 return switch (purchases.state(purchaseId)) {

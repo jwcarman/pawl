@@ -383,6 +383,33 @@ class PostgresStoreTest {
   class When_many_compete {
 
     @Test
+    void one_reply_is_accepted_and_the_others_are_told_so() throws Exception {
+      var remembering =
+          Backing.pawl()
+              .stateMachine(type, new Counter())
+              .taskHandler(new Counter.Reporter(context -> {}))
+              .rememberReplies(Duration.ofHours(1))
+              .engine();
+      remembering.tell("a", new Command.Add(1));
+      String taskId = remembering.claim(1).getFirst().id().toString();
+      Callable<ReplyOutcome<Integer, Event>> reply =
+          () -> remembering.reply("a", taskId, new Command.RecordReport());
+      int accepted = 0;
+      int tooLate = 0;
+      for (Future<ReplyOutcome<Integer, Event>> replied :
+          threads.invokeAll(Collections.nCopies(20, reply))) {
+        switch (replied.get()) {
+          case ReplyOutcome.Accepted<Integer, Event> _ -> accepted++;
+          case ReplyOutcome.AlreadyAnswered<Integer, Event> _ -> tooLate++;
+          default -> throw new AssertionError("neither: " + replied.get());
+        }
+      }
+      assertThat(accepted).isEqualTo(1);
+      assertThat(tooLate).isEqualTo(19);
+      assertThat(remembering.history("a")).hasSize(2);
+    }
+
+    @Test
     void no_step_is_lost_even_on_an_instances_first() throws Exception {
       Callable<TellOutcome<Integer, Event>> add = () -> counters.tell("a", new Command.Add(1));
       List<Integer> totals = new ArrayList<>();

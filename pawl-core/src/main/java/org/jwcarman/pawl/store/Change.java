@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.store;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -57,5 +58,11 @@ public record Change<R>(R result, Optional<Write> write) {
 
     /** Nothing more is wanted of it, so it is removed. */
     record Over() implements Fate {}
+
+    /**
+     * Over too, but how it ended is kept for {@link Store#ending} until a moment that is still to
+     * come. Nothing else of it need be.
+     */
+    record Remembered(Ending ending, Instant until) implements Fate {}
   }
 }

@@ -15,6 +15,7 @@
  */
 package org.jwcarman.pawl.example;
 
+import java.time.Duration;
 import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.example.Purchases.Command;
@@ -34,6 +35,10 @@ public class PurchaseApplication {
   /** The starter supplies the {@code Pawl}, on this application's own database. */
   @Bean
   StateMachine<State, Command, Event> purchases(Pawl pawl, PurchaseTasks tasks) {
-    return pawl.stateMachine("purchases", new State.New()).taskHandler(tasks).start();
+    return pawl.stateMachine("purchases", new State.New())
+        .taskHandler(tasks)
+        // So that a manager who clicks twice is told why nothing happens.
+        .rememberReplies(Duration.ofDays(30))
+        .start();
   }
 }

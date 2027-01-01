@@ -22,10 +22,12 @@ import static org.awaitility.Awaitility.await;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.Timeout;
 import org.jwcarman.pawl.Counter.Command;
 import org.jwcarman.pawl.Counter.Event;
 import org.jwcarman.pawl.Counter.Task;
+import org.jwcarman.pawl.store.Ending;
 
 @Timeout(30)
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -278,5 +281,35 @@ class WorkerTest {
   void needs_somewhere_to_put_work() {
     var counters = servers().get();
     assertThatThrownBy(() -> counters.tasksAtOnce(0)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  /** More than one statement forgets, so that it is seen to go round again. */
+  @Test
+  void forgets_old_replies_however_many_there_are() {
+    Shelf shelf = new Shelf();
+    remembered(shelf, 2_500);
+    var counters = counters(() -> shelf.servers(Clock.systemUTC(), new Counter()).get(), report);
+    try (var _ = Worker.start(counters, NEVER, 4)) {
+      await().until(() -> shelf.remembered() == 0);
+    }
+  }
+
+  @Test
+  void goes_on_performing_tasks_while_old_replies_cannot_be_forgotten() {
+    Shelf shelf = new Shelf();
+    remembered(shelf, 1);
+    shelf.failNextForgets(3);
+    var counters = counters(() -> shelf.servers(Clock.systemUTC(), new Counter()).get(), report);
+    try (var _ = Worker.start(counters, Duration.ofMillis(10), 4)) {
+      counters.tell("a", new Command.Add(1));
+      await().until(() -> reported.contains("a"));
+      await().until(() -> shelf.remembered() == 0);
+    }
+  }
+
+  private static void remembered(Shelf shelf, int replies) {
+    for (int i = 0; i < replies; i++) {
+      shelf.remember("a", UUID.randomUUID(), Ending.ANSWERED, Instant.EPOCH);
+    }
   }
 }

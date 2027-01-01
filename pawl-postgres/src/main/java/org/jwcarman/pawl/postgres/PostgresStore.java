@@ -29,6 +29,7 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedState;
@@ -68,8 +69,30 @@ record PostgresStore(
         actionable_at
       """;
 
+  /**
+   * Leaves out the rows that only remember how a task ended. Their status is the ending, and both
+   * their deadline and the moment they are actionable are when to forget them. So a claim, which
+   * wants a task that is due before its deadline, can never find one.
+   */
+  private static final String NOT_OVER = " AND status NOT IN ('ANSWERED', 'EXPIRED')";
+
   private static final String TASKS =
-      "SELECT " + TASK_COLUMNS + "FROM pawl_task WHERE state_machine = ? AND instance_id = ?";
+      "SELECT "
+          + TASK_COLUMNS
+          + "FROM pawl_task WHERE state_machine = ? AND instance_id = ?"
+          + NOT_OVER;
+
+  /** Materialized for the same reason as {@link #CLAIM}. */
+  private static final String FORGET =
+      """
+      WITH old AS MATERIALIZED (
+        SELECT id AS old_id FROM pawl_task
+        WHERE state_machine = ? AND deadline <= ? AND status IN ('ANSWERED', 'EXPIRED')
+        ORDER BY deadline LIMIT ?
+        FOR UPDATE SKIP LOCKED
+      )
+      DELETE FROM pawl_task USING old WHERE id = old_id
+      """;
 
   /**
    * Materialized, or the planner may run the part with the limit more than once and claim more.
@@ -248,6 +271,15 @@ record PostgresStore(
                   """)
               .params(status.name(), attemptsMade, utc(at), taskId)
               .update();
+      case Change.Fate.Remembered(Ending ending, Instant until) ->
+          jdbc.sql(
+                  """
+                  UPDATE pawl_task SET status = ?, deadline = ?, actionable_at = ?, body = '',
+                    trace_context = NULL
+                  WHERE id = ?
+                  """)
+              .params(ending.name(), utc(until), utc(until), taskId)
+              .update();
     };
   }
 
@@ -417,6 +449,7 @@ record PostgresStore(
             SELECT instance_id, id FROM (
               (SELECT instance_id, id, deadline AS since FROM pawl_task
                WHERE state_machine = ? AND actionable_at <= ? AND deadline <= ?
+                 AND status NOT IN ('ANSWERED', 'EXPIRED')
                ORDER BY deadline, id LIMIT ?)
               UNION ALL
               (SELECT instance_id, id, actionable_at FROM pawl_task
@@ -432,6 +465,28 @@ record PostgresStore(
         .list();
   }
 
+  @Override
+  public Optional<Ending> ending(String instanceId, UUID taskId, Instant now) {
+    return jdbc.sql(
+            """
+            SELECT status FROM pawl_task
+            WHERE state_machine = ? AND instance_id = ? AND id = ? AND deadline > ?
+              AND status IN ('ANSWERED', 'EXPIRED')
+            """)
+        .params(name, instanceId, taskId, utc(now))
+        .query((row, n) -> Ending.valueOf(row.getString("status")))
+        .optional();
+  }
+
+  @Override
+  public int forget(Instant now, int limit) {
+    requireNoCaller();
+    return transactions.execute(status -> {
+      requireTransaction();
+      return jdbc.sql(FORGET).params(name, utc(now), limit).update();
+    });
+  }
+
   private static void requireNoCaller() {
     if (TransactionSynchronizationManager.isActualTransactionActive()) {
       throw new IllegalStateException("tasks cannot be performed inside a caller's transaction");
@@ -443,6 +498,7 @@ record PostgresStore(
     return jdbc.sql(
             """
             SELECT actionable_at FROM pawl_task WHERE state_machine = ? AND actionable_at > ?
+              AND status NOT IN ('ANSWERED', 'EXPIRED')
             ORDER BY actionable_at LIMIT 1
             """)
         .params(name, utc(now))

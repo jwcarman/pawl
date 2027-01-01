@@ -74,7 +74,8 @@ class ExpenseTest {
 
   private TestableStateMachine<State, Command, Event> restarted(
       Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
-    return Backing.testable(servers.get().taskHandler(new ExpenseTasks()));
+    return Backing.testable(
+        servers.get().taskHandler(new ExpenseTasks()).rememberReplies(Duration.ofDays(30)));
   }
 
   private final class ExpenseTasks implements TaskHandler<Task, Command> {
@@ -151,8 +152,8 @@ class ExpenseTest {
     assertInstanceOf(
         ReplyOutcome.Accepted.class,
         restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")));
-    assertEquals(
-        new ReplyOutcome.NotWaiting<>(),
+    assertInstanceOf(
+        ReplyOutcome.AlreadyAnswered.class,
         restarted.reply("e-1", links.get("mo"), new Command.Approve("mo")),
         "clicked twice");
     // The next reminder still comes due, and is ignored.
@@ -196,5 +197,13 @@ class ExpenseTest {
     assertEquals(new State.Unanswered(FLIGHT), expenses.state("e-1"));
     expenses.verify("e-1");
     assertEquals(List.of(), expenses.openTasks("e-1"));
+    assertEquals(
+        new ReplyOutcome.Expired<>(new State.Unanswered(FLIGHT)),
+        expenses.reply("e-1", links.get("mo"), new Command.Approve("mo")));
+    time.elapse(Duration.ofDays(30), expenses);
+    assertEquals(
+        new ReplyOutcome.NotWaiting<>(),
+        expenses.reply("e-1", links.get("mo"), new Command.Approve("mo")),
+        "that was too long ago");
   }
 }

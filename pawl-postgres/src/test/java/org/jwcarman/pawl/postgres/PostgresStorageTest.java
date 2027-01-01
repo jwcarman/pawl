@@ -23,20 +23,28 @@ import static org.assertj.core.api.Assertions.within;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.jwcarman.pawl.Backing;
+import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedEvent;
+import org.jwcarman.pawl.store.SavedTask;
 import org.jwcarman.pawl.store.Storage;
 import org.jwcarman.pawl.store.Store;
 import org.jwcarman.pawl.test.StoreContract;
@@ -46,6 +54,7 @@ import org.springframework.jdbc.datasource.DelegatingDataSource;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class PostgresStorageTest extends StoreContract {
 
@@ -135,6 +144,86 @@ class PostgresStorageTest extends StoreContract {
     Store store = new PostgresStorage(aware, manager).open("aware-" + UUID.randomUUID());
     store.update("a", before -> adding("one"));
     assertThat(store.events("a", 0)).hasSize(1);
+  }
+
+  @Nested
+  class A_remembered_task {
+
+    private final String name = "remembered-" + UUID.randomUUID();
+    private final Store store = storage().open(name);
+
+    private UUID remembered(String instanceId) {
+      UUID id = UUID.randomUUID();
+      var task =
+          new SavedTask(
+              id,
+              0,
+              "private".getBytes(StandardCharsets.UTF_8),
+              new SavedTask.Limits(1, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
+              Instant.EPOCH,
+              Instant.EPOCH,
+              Instant.EPOCH.plusSeconds(60),
+              Optional.of("baggage: private"),
+              new SavedTask.Progress(SavedTask.Status.AWAITING_REPLY, 1, Instant.EPOCH));
+      store.update(
+          instanceId, before -> written(List.of(event("asked")), List.of(task), Optional.empty()));
+      var memory = new Change.Fate.Remembered(Ending.ANSWERED, Instant.EPOCH);
+      store.update(
+          instanceId, id, (before, given) -> written(List.of(), List.of(), Optional.of(memory)));
+      return id;
+    }
+
+    @Test
+    void keeps_nothing_that_may_be_private() {
+      UUID id = remembered("a");
+      assertThat(
+              JdbcClient.create(Backing.dataSource())
+                  .sql("SELECT octet_length(body), trace_context FROM pawl_task WHERE id = ?")
+                  .param(id)
+                  .query()
+                  .singleRow())
+          .containsEntry("octet_length", 0)
+          .containsEntry("trace_context", null);
+    }
+
+    @Test
+    void is_left_to_whoever_is_already_forgetting_it() {
+      UUID id = remembered("a");
+      remembered("b");
+      var rival = new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
+      int forgotten =
+          rival.execute(status -> {
+            JdbcClient.create(Backing.dataSource())
+                .sql("SELECT id FROM pawl_task WHERE id = ? FOR UPDATE")
+                .param(id)
+                .query(UUID.class)
+                .single();
+            return elsewhere(() -> store.forget(Instant.now(), 10));
+          });
+      assertThat(forgotten).isEqualTo(1);
+      assertThat(store.ending("a", id, Instant.EPOCH.minusMillis(1))).contains(Ending.ANSWERED);
+    }
+
+    @Test
+    void is_not_forgotten_inside_a_callers_transaction() {
+      var caller = new TransactionTemplate(new JdbcTransactionManager(Backing.dataSource()));
+      assertThatIllegalStateException()
+          .isThrownBy(() -> caller.execute(status -> store.forget(Instant.EPOCH, 1)));
+    }
+
+    private static <R> R elsewhere(Supplier<R> work) {
+      return CompletableFuture.supplyAsync(work).orTimeout(10, TimeUnit.SECONDS).join();
+    }
+  }
+
+  private static SavedEvent event(String body) {
+    return new SavedEvent(Instant.EPOCH, body.getBytes(StandardCharsets.UTF_8));
+  }
+
+  private static Change<String> written(
+      List<SavedEvent> happened, List<SavedTask> created, Optional<Change.Fate> fate) {
+    return new Change<>(
+        "", Optional.of(new Change.Write(happened, Optional.empty(), created, fate)));
   }
 
   @Test

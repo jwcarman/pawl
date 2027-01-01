@@ -31,7 +31,7 @@ the locks Pawl relies on without taking them. From 0.3.0, `PostgresStorage` refu
 |---|---|
 | `pawl_instance` | a row for each instance, with the last state saved |
 | `pawl_event` | everything that has happened, in order |
-| `pawl_task` | the tasks that are not over |
+| `pawl_task` | the tasks that are not over, and how others ended if you [remember replies](replies.md#late-and-repeated-answers) |
 
 They are created by a Liquibase changelog in the jar. There are two ways to run it:
 
@@ -43,7 +43,9 @@ They are created by a Liquibase changelog in the jar. There are two ways to run 
 <include file="org/jwcarman/pawl/postgres/db/changelog.xml"/>
 ```
 
-Instances are kept until [you delete them](#deleting-old-instances).
+Instances are kept until [you delete them](#deleting-old-instances). Tasks are deleted when they are over, or,
+if you remember replies, once they have been remembered for long enough. Each server checks for those when it
+looks for work, and deletes up to a thousand at a time.
 
 ## Your transactions
 
@@ -110,7 +112,8 @@ WHERE e.state_machine = gone.state_machine
 
 Its history goes too, so copy that first if you must keep it. Always delete from both tables in one statement
 or transaction, because nothing in the database ties them together. An instance with no tasks may still be
-waiting for a command from you, so choose an age that rules that out. An id that has been deleted
+waiting for a command from you, so choose an age that rules that out. One with a reply that is still remembered
+is left until that is forgotten. An id that has been deleted
 [begins again](writing-rules.md#where-an-instance-begins) if it is used again.
 
 ## Snapshots

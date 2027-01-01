@@ -23,10 +23,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedTask;
@@ -51,8 +53,9 @@ public final class MemoryStorage implements Storage {
   /** Compares and sets, so a change may run more than once. */
   private static final class MemoryStore implements Store {
 
-    private record Kept(SavedInstance instance, List<SavedEvent> events, List<SavedTask> tasks) {
-      static final Kept NOTHING = new Kept(SavedInstance.EMPTY, List.of(), List.of());
+    private record Kept(
+        SavedInstance instance, List<SavedEvent> events, List<SavedTask> tasks, List<Over> over) {
+      static final Kept NOTHING = new Kept(SavedInstance.EMPTY, List.of(), List.of(), List.of());
 
       Optional<SavedTask> task(UUID id) {
         return tasks.stream().filter(task -> task.id().equals(id)).findFirst();
@@ -63,9 +66,13 @@ public final class MemoryStorage implements Storage {
         return new Kept(
             instance,
             events,
-            tasks.stream().map(task -> task.id().equals(changed.id()) ? changed : task).toList());
+            tasks.stream().map(task -> task.id().equals(changed.id()) ? changed : task).toList(),
+            over);
       }
     }
+
+    /** A task that is over, and until when to remember it. */
+    private record Over(UUID taskId, Ending ending, Instant until) {}
 
     private record Placed(String instanceId, SavedTask task) {
       Instant actionableAt() {
@@ -154,21 +161,32 @@ public final class MemoryStorage implements Storage {
           events,
           Stream.concat(answered.tasks().stream(), write.created().stream())
               .sorted(BY_AGE)
-              .toList());
+              .toList(),
+          answered.over());
     }
 
     private static Kept settled(Kept before, Optional<SavedTask> given, Change.Fate fate) {
       SavedTask task =
           given.orElseThrow(() -> new IllegalArgumentException("there is no task to settle"));
       return switch (fate) {
-        case Change.Fate.Over() ->
-            new Kept(
-                before.instance(),
-                before.events(),
-                before.tasks().stream().filter(other -> other != task).toList());
+        case Change.Fate.Over() -> without(before, task, before.over());
+        case Change.Fate.Remembered(Ending ending, Instant until) ->
+            without(
+                before,
+                task,
+                Stream.concat(before.over().stream(), Stream.of(new Over(task.id(), ending, until)))
+                    .toList());
         case Change.Fate.Progressed(SavedTask.Progress progress) ->
             before.with(progressed(task, progress));
       };
+    }
+
+    private static Kept without(Kept before, SavedTask task, List<Over> over) {
+      return new Kept(
+          before.instance(),
+          before.events(),
+          before.tasks().stream().filter(other -> other != task).toList(),
+          over);
     }
 
     private static SavedTask progressed(SavedTask task, SavedTask.Progress progress) {
@@ -241,6 +259,35 @@ public final class MemoryStorage implements Storage {
     private static boolean isSpent(SavedTask task, Instant now) {
       return !now.isBefore(task.deadline())
           || task.progress().attemptsMade() >= task.limits().maxAttempts();
+    }
+
+    @Override
+    public Optional<Ending> ending(String instanceId, UUID taskId, Instant now) {
+      return kept(instanceId).over().stream()
+          .filter(over -> over.taskId().equals(taskId) && over.until().isAfter(now))
+          .map(Over::ending)
+          .findFirst();
+    }
+
+    @Override
+    public int forget(Instant now, int limit) {
+      var forgotten = new AtomicInteger();
+      instances.replaceAll((id, kept) -> {
+        List<Over> old =
+            kept.over().stream()
+                .filter(over -> !over.until().isAfter(now))
+                .limit(limit - (long) forgotten.get())
+                .toList();
+        forgotten.addAndGet(old.size());
+        return old.isEmpty()
+            ? kept
+            : new Kept(
+                kept.instance(),
+                kept.events(),
+                kept.tasks(),
+                kept.over().stream().filter(over -> !old.contains(over)).toList());
+      });
+      return forgotten.get();
     }
 
     @Override

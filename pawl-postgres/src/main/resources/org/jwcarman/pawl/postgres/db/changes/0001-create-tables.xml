@@ -101,7 +101,8 @@
       </column>
       <!-- The trace that asked for it, as headers, a line each. Null if nobody was tracing. -->
       <column name="trace_context" type="TEXT"/>
-      <!-- Only these three change: PENDING, RUNNING or AWAITING_REPLY, and how far it has got. -->
+      <!-- PENDING, RUNNING or AWAITING_REPLY, and how far it has got. Or, in a row that only remembers
+           how a task ended, ANSWERED or EXPIRED: then deadline and actionable_at are when to delete it. -->
       <column name="status" type="TEXT">
         <constraints nullable="false"/>
       </column>

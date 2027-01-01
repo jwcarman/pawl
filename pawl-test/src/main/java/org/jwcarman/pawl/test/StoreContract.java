@@ -39,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedState;
@@ -268,6 +269,99 @@ public abstract class StoreContract {
     settle(store, "a", over.id(), new Change.Fate.Over());
     assertThat(ids(store.tasks("a"))).containsExactly(open.id());
     assertThat(claimed(store.claim(NOON, 10))).containsExactly(open.id());
+  }
+
+  private static Change.Fate remembered(Ending ending, Instant until) {
+    return new Change.Fate.Remembered(ending, until);
+  }
+
+  @Test
+  void a_remembered_task_is_over_everywhere_but_where_its_ending_is_asked_for() {
+    Store store = store();
+    SavedTask over = due(NOON);
+    SavedTask lastAttempt = at(due(NOON), 4, NOON.plusSeconds(1));
+    Instant until = NOON.plusSeconds(5);
+    write(store, "a", creating(over, lastAttempt));
+    settle(store, "a", over.id(), remembered(Ending.ANSWERED, until));
+    settle(store, "a", lastAttempt.id(), remembered(Ending.EXPIRED, until));
+    assertThat(store.ending("a", over.id(), NOON)).contains(Ending.ANSWERED);
+    assertThat(store.ending("a", lastAttempt.id(), NOON)).contains(Ending.EXPIRED);
+    assertThat(store.tasks("a")).isEmpty();
+    assertThat(given(store, "a", over.id())).isEmpty();
+    assertThat(store.nextDue(NOON)).isEmpty();
+    for (Instant now : List.of(NOON, until.minusMillis(1), until, until.plusMillis(1))) {
+      assertThat(store.claim(now, 10)).isEmpty();
+      assertThat(store.spent(now, 0, 10)).isEmpty();
+    }
+    assertThat(store.ending("a", over.id(), NOON)).contains(Ending.ANSWERED);
+  }
+
+  @Test
+  void only_a_remembered_task_of_that_instance_has_an_ending() {
+    Store store = store();
+    SavedTask open = due(NOON);
+    SavedTask over = due(NOON);
+    SavedTask remembered = due(NOON);
+    write(store, "a", creating(open, over, remembered));
+    write(store, "b", events("one"));
+    settle(store, "a", over.id(), new Change.Fate.Over());
+    settle(store, "a", remembered.id(), remembered(Ending.ANSWERED, NOON.plusSeconds(1)));
+    assertThat(store.ending("a", open.id(), NOON)).isEmpty();
+    assertThat(store.ending("a", over.id(), NOON)).isEmpty();
+    assertThat(store.ending("b", remembered.id(), NOON)).isEmpty();
+    assertThat(storage().open(name + "-2").ending("a", remembered.id(), NOON)).isEmpty();
+  }
+
+  @Test
+  void an_ending_can_be_read_while_working_out_a_change() {
+    Store store = store();
+    SavedTask over = due(NOON);
+    write(store, "a", creating(over));
+    settle(store, "a", over.id(), remembered(Ending.EXPIRED, NOON.plusSeconds(1)));
+    Optional<Ending> read =
+        store.update(
+            "a",
+            over.id(),
+            (before, task) -> new Change<>(store.ending("a", over.id(), NOON), Optional.empty()));
+    assertThat(read).contains(Ending.EXPIRED);
+  }
+
+  @Test
+  void endings_are_forgotten_when_their_time_comes() {
+    Store store = store();
+    SavedTask first = due(NOON);
+    SavedTask second = due(NOON);
+    SavedTask open = due(NOON);
+    write(store, "a", creating(first, open));
+    write(store, "b", creating(second));
+    settle(store, "a", first.id(), remembered(Ending.ANSWERED, NOON.plusSeconds(1)));
+    settle(store, "b", second.id(), remembered(Ending.ANSWERED, NOON.plusSeconds(2)));
+    assertThat(store.forget(NOON.plusMillis(999), 10)).isZero();
+    assertThat(storage().open(name + "-2").forget(NOON.plusSeconds(1), 10)).isZero();
+    assertThat(store.forget(NOON.plusSeconds(1), 10)).isEqualTo(1);
+    assertThat(store.ending("a", first.id(), NOON)).isEmpty();
+    assertThat(store.ending("b", second.id(), NOON.plusMillis(1_999))).contains(Ending.ANSWERED);
+    assertThat(store.ending("b", second.id(), NOON.plusSeconds(2)))
+        .as("its time has come, though nobody has forgotten it yet")
+        .isEmpty();
+    assertThat(store.forget(NOON.plus(Duration.ofDays(99)), 10)).isEqualTo(1);
+    assertThat(ids(store.tasks("a"))).as("only endings are forgotten").containsExactly(open.id());
+  }
+
+  @Test
+  void no_more_endings_are_forgotten_at_once_than_were_asked_for() {
+    Store store = store();
+    for (String instance : List.of("a", "b", "c")) {
+      SavedTask one = due(NOON);
+      SavedTask two = due(NOON);
+      write(store, instance, creating(one, two));
+      settle(store, instance, one.id(), remembered(Ending.ANSWERED, NOON));
+      settle(store, instance, two.id(), remembered(Ending.EXPIRED, NOON));
+    }
+    assertThat(store.forget(NOON, 3)).isEqualTo(3);
+    assertThat(store.forget(NOON, 2)).isEqualTo(2);
+    assertThat(store.forget(NOON, 3)).isEqualTo(1);
+    assertThat(store.forget(NOON, 3)).isZero();
   }
 
   @Test

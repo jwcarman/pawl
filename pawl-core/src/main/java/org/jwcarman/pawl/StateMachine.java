@@ -45,8 +45,8 @@ public interface StateMachine<S, C, E> extends AutoCloseable {
    * because that attempt may have asked the question before it failed.
    *
    * <p>Safe to call with whatever comes in: a reply that is late, repeated or for a task this
-   * instance does not have is {@link ReplyOutcome.NotWaiting}. It is not a check on who is
-   * answering.
+   * instance does not have changes nothing, and is {@link ReplyOutcome.NotWaiting} unless {@link
+   * StateMachineBuilder#rememberReplies} lets more be said. It is not a check on who is answering.
    *
    * @param instanceId from {@link TaskContext#instanceId}
    * @param taskId from {@link TaskContext#taskId}

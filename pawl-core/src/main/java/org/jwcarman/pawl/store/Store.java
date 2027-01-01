@@ -50,6 +50,14 @@ public interface Store {
   List<SavedTask> tasks(String instanceId);
 
   /**
+   * How one of an instance's tasks ended, if that is {@link Change.Fate.Remembered} until after
+   * {@code now}. May be called while working out a change.
+   *
+   * <p>This is the only place such a task is seen. Everywhere else it is over like any other.
+   */
+  Optional<Ending> ending(String instanceId, UUID taskId, Instant now);
+
+  /**
    * What has happened to an instance, oldest first. May be called while working out a change.
    *
    * @param skip how many of the oldest events to leave out
@@ -104,6 +112,15 @@ public interface Store {
    * #claim} does.
    */
   List<Spent> spent(Instant now, int skip, int limit);
+
+  /**
+   * Forgets the endings that were to be remembered until {@code now} or before, and says how many.
+   * Does not wait for anybody else who is forgetting them. Fails inside a caller's transaction, as
+   * {@link #claim} does.
+   *
+   * @param limit the most to forget, so that one call is never long
+   */
+  int forget(Instant now, int limit);
 
   /** The first moment after {@code now} that a task becomes actionable. */
   Optional<Instant> nextDue(Instant now);

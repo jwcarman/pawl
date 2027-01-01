@@ -38,6 +38,7 @@ import java.util.stream.Stream;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.store.Change;
+import org.jwcarman.pawl.store.Ending;
 import org.jwcarman.pawl.store.SavedEvent;
 import org.jwcarman.pawl.store.SavedInstance;
 import org.jwcarman.pawl.store.SavedState;
@@ -64,6 +65,7 @@ final class Shelf implements Storage {
   private final AtomicInteger failingClaims = new AtomicInteger();
   private final AtomicInteger failingTries = new AtomicInteger();
   private final AtomicInteger failingSettlements = new AtomicInteger();
+  private final AtomicInteger failingForgets = new AtomicInteger();
   private final Set<byte[]> spoiled = Collections.newSetFromMap(new IdentityHashMap<>());
 
   /** Each builder is one more server, or the same one restarted: they share what is saved. */
@@ -122,6 +124,20 @@ final class Shelf implements Storage {
     failingSettlements.set(settlements);
   }
 
+  /** Has the next few attempts to forget how tasks ended fail. */
+  void failNextForgets(int forgets) {
+    failingForgets.set(forgets);
+  }
+
+  synchronized void remember(String instanceId, UUID taskId, Ending ending, Instant until) {
+    ((Books) open("test"))
+        .endings.put(instanceId + "/" + taskId, new Change.Fate.Remembered(ending, until));
+  }
+
+  synchronized int remembered() {
+    return ((Books) open("test")).endings.size();
+  }
+
   private static void failIfAsked(AtomicInteger left) {
     if (left.getAndUpdate(n -> Math.max(0, n - 1)) > 0) {
       throw new IllegalStateException("the shelf is away");
@@ -144,6 +160,7 @@ final class Shelf implements Storage {
   private final class Books implements Store {
 
     private final Map<String, Kept> instances = new HashMap<>();
+    private final Map<String, Change.Fate.Remembered> endings = new HashMap<>();
 
     private Kept latest(String instanceId) {
       synchronized (Shelf.this) {
@@ -253,7 +270,15 @@ final class Shelf implements Storage {
         List<SavedEvent> events = new ArrayList<>(before.events());
         events.addAll(write.happened());
         List<SavedTask> tasks = new ArrayList<>(before.tasks());
-        write.answered().ifPresent(fate -> settle(tasks, answered.orElseThrow(), fate));
+        write
+            .answered()
+            .ifPresent(fate -> {
+              SavedTask task = answered.orElseThrow();
+              settle(tasks, task, fate);
+              if (fate instanceof Change.Fate.Remembered memory) {
+                endings.put(instanceId + "/" + task.id(), memory);
+              }
+            });
         tasks.addAll(write.created());
         Optional<SavedState> state = write.state().or(before.instance()::state);
         instances.put(instanceId, new Kept(new SavedInstance(events.size(), state), events, tasks));
@@ -263,7 +288,7 @@ final class Shelf implements Storage {
 
     private void settle(List<SavedTask> tasks, SavedTask task, Change.Fate fate) {
       switch (fate) {
-        case Change.Fate.Over() -> tasks.remove(task);
+        case Change.Fate.Over(), Change.Fate.Remembered(_, _) -> tasks.remove(task);
         case Change.Fate.Progressed(var progress) ->
             tasks.set(tasks.indexOf(task), copy(task, task.body(), progress));
       }
@@ -338,6 +363,30 @@ final class Shelf implements Storage {
     private static boolean isSpent(SavedTask task, Instant now) {
       return !now.isBefore(task.deadline())
           || task.progress().attemptsMade() >= task.limits().maxAttempts();
+    }
+
+    @Override
+    public Optional<Ending> ending(String instanceId, UUID taskId, Instant now) {
+      synchronized (Shelf.this) {
+        return Optional.ofNullable(endings.get(instanceId + "/" + taskId))
+            .filter(memory -> memory.until().isAfter(now))
+            .map(Change.Fate.Remembered::ending);
+      }
+    }
+
+    @Override
+    public int forget(Instant now, int limit) {
+      failIfAsked(failingForgets);
+      synchronized (Shelf.this) {
+        List<String> old =
+            endings.entrySet().stream()
+                .filter(entry -> !entry.getValue().until().isAfter(now))
+                .map(Map.Entry::getKey)
+                .limit(limit)
+                .toList();
+        old.forEach(endings::remove);
+        return old.size();
+      }
     }
 
     @Override

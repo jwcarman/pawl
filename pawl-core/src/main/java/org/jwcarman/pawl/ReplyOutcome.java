@@ -49,9 +49,25 @@ public sealed interface ReplyOutcome<S, E> {
   record Ignored<S, E>(S state) implements ReplyOutcome<S, E> {}
 
   /**
-   * Nothing happened, because the instance has no such task waiting. It may be over, out of time or
-   * not attempted yet, belong to another instance, or never have existed. There is no telling
-   * which, because Pawl does not keep tasks that are over.
+   * Nothing happened, because another reply was accepted first. Only known for as long as {@link
+   * StateMachineBuilder#rememberReplies} says.
+   *
+   * @param state where the reply found the instance
+   */
+  record AlreadyAnswered<S, E>(S state) implements ReplyOutcome<S, E> {}
+
+  /**
+   * Nothing happened, because the task's deadline had passed. Only known for as long as {@link
+   * StateMachineBuilder#rememberReplies} says.
+   *
+   * @param state where the reply found the instance. If the state machine is yet to hear that time
+   *     ran out, this does not show it.
+   */
+  record Expired<S, E>(S state) implements ReplyOutcome<S, E> {}
+
+  /**
+   * Nothing happened, because the instance has no such task waiting, as far as anybody remembers.
+   * It may be over or not attempted yet, belong to another instance, or never have existed.
    */
   record NotWaiting<S, E>() implements ReplyOutcome<S, E> {}
 }

@@ -91,7 +91,8 @@ final class Worker implements AutoCloseable {
   private <T> void look(Engine<?, ?, ?, T> engine) {
     // However busy the handlers are, and however much is queued ahead. Not on every wake-up, or a
     // long queue would be searched again each time a task finished.
-    if (System.nanoTime() - nextSettling >= 0) {
+    boolean settling = System.nanoTime() - nextSettling >= 0;
+    if (settling) {
       nextSettling = System.nanoTime() + pollInterval.toNanos();
       engine.eachSpent(() -> closing, spent -> settle(engine, spent));
     }
@@ -100,6 +101,18 @@ final class Worker implements AutoCloseable {
     boolean more = true;
     while (more && !closing) {
       more = startSome(engine);
+    }
+    if (settling) {
+      forget(engine);
+    }
+  }
+
+  /** Tidying up, so it comes last, and must not keep anything from being performed. */
+  private void forget(Engine<?, ?, ?, ?> engine) {
+    try {
+      engine.forget(() -> closing);
+    } catch (RuntimeException e) {
+      LOG.error("could not forget old replies; it will be tried again", Trouble.loggable(e));
     }
   }
 

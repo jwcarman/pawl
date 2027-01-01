@@ -6,6 +6,22 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+The tables are as they were in 0.2.0, so existing data carries on.
+
+### Breaking changes
+
+- `ReplyOutcome` has two more cases, `AlreadyAnswered` and `Expired`, so a `switch` over it needs them.
+  They are returned only if you turn on `rememberReplies`, below.
+- `Store` has two new methods, `ending` and `forget`, and `Change.Fate` a new case, `Remembered`. This matters only
+  if you have written a store.
+
+### Added
+
+- `rememberReplies(Duration)` on the builder: how long to remember that a task was answered, or that nobody
+  answered it in time. Until then a late or repeated reply is told so, with `AlreadyAnswered` or `Expired`. Off
+  unless you set it. Upgrade every server before you turn it on, because 0.2.0 does not understand the rows it
+  leaves in `pawl_task`.
+
 ### Changed
 
 - `PostgresStorage` refuses a database that only looks like Postgres, such as CockroachDB or YugabyteDB, with an
