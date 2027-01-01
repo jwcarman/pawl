@@ -30,7 +30,7 @@ while you deploy.
   `new PostgresBackend(…).snapshots("purchases", SnapshotStrategy.every(20)).revision("purchases", 2)`.
   If you had set a revision, carry its number over: without it the backend goes back to 1, and may believe states that older
   rules led to.
-- `Recorded` has the event's number, counting from 1, as its first component.
+- `Recorded` has the version the event took the instance to, counting from 1, as its first component.
 - One `Pawl` refuses two state machines of the same name.
 - A store of your own has to be written again, as a `Backend` with an `EventStore` and a `TaskStore`. `StoreContract` is now
   `BackendContract`.

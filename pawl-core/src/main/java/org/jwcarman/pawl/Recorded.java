@@ -20,6 +20,6 @@ import java.time.Instant;
 /**
  * An event, and when it happened.
  *
- * @param number its place in the instance's history, counting from one
+ * @param version what it took the instance to. The first takes it to version one.
  */
-public record Recorded<E>(int number, Instant at, E event) {}
+public record Recorded<E>(int version, Instant at, E event) {}
