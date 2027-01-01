@@ -17,5 +17,9 @@ package org.jwcarman.pawl;
 
 import java.time.Instant;
 
-/** An event and when it happened. */
-public record Recorded<E>(Instant at, E event) {}
+/**
+ * An event, and when it happened.
+ *
+ * @param number its place in the instance's history, counting from one
+ */
+public record Recorded<E>(int number, Instant at, E event) {}

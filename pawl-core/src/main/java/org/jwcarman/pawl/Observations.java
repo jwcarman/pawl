@@ -103,7 +103,7 @@ record Observations(ObservationRegistry registry, String stateMachine) {
    * Observes one attempt at a task, and saving what it came to. A failure, until {@link #cameTo} is
    * told otherwise.
    */
-  void attempt(OpenTask<?> open, Consumer<Observation> work) {
+  void attempt(Task<?> open, Consumer<Observation> work) {
     Observation observation =
         received("pawl.task", "perform", open)
             .highCardinalityKeyValue("pawl.task.attempt", String.valueOf(open.attemptsMade()));
@@ -129,7 +129,7 @@ record Observations(ObservationRegistry registry, String stateMachine) {
   }
 
   /** Notes that a task was abandoned. It takes no time: what matters is that it happened. */
-  void abandoned(OpenTask<?> open, AbandonedTask<?> abandoned) {
+  void abandoned(Task<?> open, AbandonedTask<?> abandoned) {
     received("pawl.task.abandoned", "abandon", open)
         .lowCardinalityKeyValue("pawl.state.machine", stateMachine)
         .lowCardinalityKeyValue(OUTCOME, lowerCase(abandoned.getClass().getSimpleName()))
@@ -138,12 +138,12 @@ record Observations(ObservationRegistry registry, String stateMachine) {
         .stop();
   }
 
-  private Observation received(String name, String verb, OpenTask<?> open) {
-    String type = open.task().map(Observations::typeOf).orElse("unreadable");
+  private Observation received(String name, String verb, Task<?> open) {
+    String type = open.known().map(Observations::typeOf).orElse("unreadable");
     Observation observation =
         Observation.createNotStarted(
                 name,
-                () -> new TaskObservation(headers(open.traceContext()), open.isPutOff()),
+                () -> new TaskObservation(headers(open.saved().traceContext()), open.isPutOff()),
                 registry)
             .contextualName(verb + " " + type)
             .lowCardinalityKeyValue("pawl.task.type", type);

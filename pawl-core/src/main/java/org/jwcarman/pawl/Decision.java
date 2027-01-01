@@ -46,7 +46,10 @@ public record Decision<E, T>(List<E> events, List<Planned<T>> tasks) {
     }
   }
 
-  /** For rules written outside a {@link Decider} or {@link SmartState}, which have their own. */
+  /**
+   * For rules written outside a {@link Decider} or {@link SmartState}, which have their own. Java
+   * has to be told the types if a task follows: {@code Decision.<Event, Task>happened(event)}.
+   */
   public static <E, T> Decision<E, T> happened(E event) {
     return new Decision<>(List.of(event), List.of());
   }

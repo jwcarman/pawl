@@ -22,6 +22,9 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 /**
  * @param pollInterval how late a delayed task, a retry, or a task left by another server may be
  *     noticed
+ * @param performTasks whether this server performs tasks. One that does not only saves them, and
+ *     leaves them to those that do.
  */
 @ConfigurationProperties("pawl")
-public record PawlProperties(@DefaultValue("1s") Duration pollInterval) {}
+public record PawlProperties(
+    @DefaultValue("1s") Duration pollInterval, @DefaultValue("true") boolean performTasks) {}

@@ -33,9 +33,10 @@ class WakingTest {
   private static final Duration ATTEMPT = Duration.ofMinutes(1);
 
   /** Notes a command. One to do something also asks for it, now or tomorrow. */
-  private static final class Rules implements Decider<Integer, String, String, String> {
+  private static final class Rules
+      implements Projection<Integer, String>, Decider<Integer, String, String, String> {
     @Override
-    public Integer initial() {
+    public Integer initial(String instanceId) {
       return 0;
     }
 
@@ -74,12 +75,16 @@ class WakingTest {
 
   private final AtomicInteger woken = new AtomicInteger();
   private final VirtualTime time = new VirtualTime(Instant.parse("2026-01-01T12:00:00Z"));
-  private final Engine<Integer, String, String, String> engine =
-      new Shelf().servers(time, new Rules()).get().taskHandler(new Handler()).engine();
+  private final TestableMachine<Integer, String, String, String> engine =
+      new Shelf()
+          .servers(time, Integer.class, String.class, String.class, new Rules())
+          .get()
+          .tasks(new Handler())
+          .testable();
 
   @BeforeEach
   void listen() {
-    engine.onWork(woken::incrementAndGet);
+    engine.runner().onWork(woken::incrementAndGet);
   }
 
   @Test
@@ -104,7 +109,7 @@ class WakingTest {
   @Test
   void not_by_an_answer_that_ends_its_task() {
     engine.tell("a", "do it");
-    String taskId = engine.claim(1).getFirst().id().toString();
+    String taskId = engine.runner().claim(1).getFirst().id().toString();
     woken.set(0);
     assertThat(engine.reply("a", taskId, "note this")).isInstanceOf(ReplyOutcome.Accepted.class);
     assertThat(woken).hasValue(0);
@@ -114,7 +119,7 @@ class WakingTest {
   void by_an_ignored_answer_to_a_task_that_is_due_again() {
     // A worker that looked while the answer was being saved would have passed over its task.
     engine.tell("a", "do it");
-    String taskId = engine.claim(1).getFirst().id().toString();
+    String taskId = engine.runner().claim(1).getFirst().id().toString();
     time.advance(ATTEMPT);
     woken.set(0);
     assertThat(engine.reply("a", taskId, "nonsense")).isInstanceOf(ReplyOutcome.Ignored.class);

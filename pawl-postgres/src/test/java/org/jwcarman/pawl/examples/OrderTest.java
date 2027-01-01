@@ -73,8 +73,9 @@ class OrderTest {
   private final VirtualTime time = new VirtualTime(Instant.parse("2026-01-05T09:00:00Z"));
   private final World world = new World();
 
-  private Supplier<StateMachineBuilder<State, Command, Event, Task>> servers(Backing backing) {
-    return backing.servers(time, new State.Empty());
+  private Supplier<StateMachineBuilder.NeedsTaskHandler<State, Command, Event, Task>> servers(
+      Backing backing) {
+    return backing.servers(time, State.class, id -> new State.Empty());
   }
 
   private TestableStateMachine<State, Command, Event> orders(Backing backing) {
@@ -82,8 +83,8 @@ class OrderTest {
   }
 
   private TestableStateMachine<State, Command, Event> restarted(
-      Supplier<StateMachineBuilder<State, Command, Event, Task>> servers) {
-    return Backing.testable(servers.get().taskHandler(new OrderTasks()));
+      Supplier<StateMachineBuilder.NeedsTaskHandler<State, Command, Event, Task>> servers) {
+    return Backing.testable(servers.get().tasks(new OrderTasks()));
   }
 
   private final class OrderTasks implements TaskHandler<Task, Command> {

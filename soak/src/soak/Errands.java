@@ -22,13 +22,15 @@ import java.util.ArrayList;
 import java.util.List;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
+import org.jwcarman.pawl.Projection;
 
 /**
  * One state machine with a kind of instance for each thing that could go wrong. It writes down
  * every answer it is given, wanted or not, so an answer Pawl delivers twice shows in the history.
  */
 final class Errands
-    implements Decider<Errands.Errand, Errands.Command, Errands.Event, Errands.Task> {
+    implements Projection<Errands.Errand, Errands.Event>,
+        Decider<Errands.Errand, Errands.Command, Errands.Event, Errands.Task> {
 
   static final int STEPS = 3;
 
@@ -104,7 +106,7 @@ final class Errands
   }
 
   @Override
-  public Errand initial() {
+  public Errand initial(String instanceId) {
     return new Errand(null, 0, List.of(), false);
   }
 

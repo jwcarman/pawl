@@ -15,60 +15,185 @@
  */
 package org.jwcarman.pawl;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
-import java.util.Optional;
-import org.jwcarman.pawl.store.Store;
+import java.util.function.BiFunction;
+import java.util.function.Function;
+import org.jwcarman.codec.Codec;
+import org.jwcarman.pawl.store.EventStore;
+import org.jwcarman.pawl.store.TaskStore;
+import org.jwcarman.specular.TypeRef;
 
-/** The last few things to settle about a state machine before it starts. */
+/**
+ * Makes a state machine, a step at a time. {@link Pawl#stateMachine} begins one. Each step gives
+ * what the next needs, so nothing can be left out, and Java knows by then what the types are. This
+ * is the last of them: what it still offers is optional, and then there is {@link #build}.
+ */
 public final class StateMachineBuilder<S, C, E, T> {
 
   private static final int USUALLY_AT_ONCE = 10;
 
-  private final String name;
-  private final Decider<S, C, E, T> decider;
-  private final Store store;
-  private final Instances.Codecs<S, E, T> codecs;
-  private final Surroundings surroundings;
-  private final Optional<Duration> pollInterval;
-  private TaskHandler<T, C> handler;
-  private Snapshots<S> snapshots = Snapshots.everyStep();
-
   /** Later than any database or clock minds. */
   private static final Duration LONGEST_MEMORY = Duration.ofDays(36_525);
 
+  private final Basis basis;
+  private final History<S, E> history;
+  private final Codec<T> tasks;
+  private final TaskHandler<T, C> handler;
+  private final Decider<S, C, E, T> decider;
   private int atOnce = USUALLY_AT_ONCE;
   private Duration remembering = Duration.ZERO;
 
-  /**
-   * @param pollInterval empty to perform nothing until told to
-   */
-  StateMachineBuilder(
-      String name,
-      Decider<S, C, E, T> decider,
-      Store store,
-      Instances.Codecs<S, E, T> codecs,
-      Surroundings surroundings,
-      Optional<Duration> pollInterval) {
-    this.name = name;
+  private StateMachineBuilder(NeedsDecider<S, C, E, T> settled, Decider<S, C, E, T> decider) {
+    this.basis = settled.basis;
+    this.history = settled.history;
+    this.tasks = settled.tasks;
+    this.handler = settled.handler;
     this.decider = Objects.requireNonNull(decider, "decider must not be null");
-    this.store = store;
-    this.codecs = codecs;
-    this.surroundings = surroundings;
-    this.pollInterval = pollInterval;
   }
 
-  /** What performs its tasks. Required. */
-  public StateMachineBuilder<S, C, E, T> taskHandler(TaskHandler<T, C> handler) {
-    this.handler = Objects.requireNonNull(handler, "handler must not be null");
-    return this;
+  /** What becomes of an instance, and how it is written down. */
+  private record History<S, E>(Codec<S> states, Codec<E> events, Projection<S, E> projection) {}
+
+  /** The first step: what an instance can be. */
+  public static final class NeedsStates {
+    private final Basis basis;
+
+    NeedsStates(Basis basis) {
+      this.basis = basis;
+    }
+
+    /**
+     * @param states what all the states are, usually a sealed interface
+     * @param initial makes the state every instance starts in from the instance's id, as in {@code
+     *     id -> new State.New()}. Called each time, so it must give the same answer for the same
+     *     id.
+     */
+    public <S> NeedsEvents<S> states(Class<S> states, Function<String, S> initial) {
+      return new NeedsEvents<>(
+          basis,
+          basis.codec("states", states),
+          Objects.requireNonNull(initial, "initial must not be null"));
+    }
+
+    /**
+     * For states that carry their own rules, which leaves only the tasks to be performed. What the
+     * events and tasks are is in how the states say that they are a {@link SmartState}.
+     *
+     * @param states what all the states are, usually a sealed interface
+     * @param initial makes the state every instance starts in from the instance's id, as in {@code
+     *     id -> new State.New()}. Called each time, so it must give the same answer for the same
+     *     id.
+     * @throws IllegalArgumentException if the states do not say what the events and tasks are
+     */
+    public <S extends SmartState<S, C, E, T>, C, E, T> NeedsTaskHandler<S, C, E, T> smartStates(
+        Class<S> states, Function<String, S> initial) {
+      Codec<S> codec = basis.codec("states", states);
+      TypeRef<S> type = TypeRef.of(states);
+      Codec<E> events = basis.codec("events", named(type, "events", 2));
+      Codec<T> tasks = basis.codec("tasks", named(type, "tasks", 3));
+      return new NeedsTaskHandler<>(
+          new NeedsTasks<>(
+              basis, new History<>(codec, events, Projection.of(initial, SmartState::apply))),
+          tasks);
+    }
+
+    /**
+     * @param <X> what the type is, which the compiler has checked but cannot hand over
+     */
+    private static <X> TypeRef<X> named(TypeRef<?> states, String what, int position) {
+      return states
+          .typeArgument(SmartState.class, position)
+          .filter(type -> type.unresolvedVariables().isEmpty())
+          .orElseThrow(() ->
+              new IllegalArgumentException(
+                  states
+                      + " does not say what its "
+                      + what
+                      + " are: give SmartState all four types"))
+          .coerced();
+    }
   }
 
-  /** When to save the state. After every step, unless told otherwise. */
-  public StateMachineBuilder<S, C, E, T> snapshots(Snapshots<S> when) {
-    this.snapshots = Objects.requireNonNull(when, "when must not be null");
-    return this;
+  /** The second step: what can happen to an instance. */
+  public static final class NeedsEvents<S> {
+    private final Basis basis;
+    private final Codec<S> states;
+    private final Function<String, S> initial;
+
+    private NeedsEvents(Basis basis, Codec<S> states, Function<String, S> initial) {
+      this.basis = basis;
+      this.states = states;
+      this.initial = initial;
+    }
+
+    /**
+     * @param events what all the events are, usually a sealed interface
+     * @param apply gives the state an event leads to from another. Called again for old events, so
+     *     it must not change what they mean.
+     */
+    public <E> NeedsTasks<S, E> events(Class<E> events, BiFunction<S, E, S> apply) {
+      return new NeedsTasks<>(
+          basis,
+          new History<>(states, basis.codec("events", events), Projection.of(initial, apply)));
+    }
+  }
+
+  /** The third step: what is to be done, and what does it. */
+  public static final class NeedsTasks<S, E> {
+    private final Basis basis;
+    private final History<S, E> history;
+
+    private NeedsTasks(Basis basis, History<S, E> history) {
+      this.basis = basis;
+      this.history = history;
+    }
+
+    /**
+     * @param tasks what all the tasks are, usually a sealed interface
+     * @param handler performs them, and so says what the commands are
+     */
+    public <C, T> NeedsDecider<S, C, E, T> tasks(Class<T> tasks, TaskHandler<T, C> handler) {
+      return new NeedsDecider<>(this, basis.codec("tasks", tasks), handler);
+    }
+  }
+
+  /** The last step for rules of their own: what a command means. */
+  public static final class NeedsDecider<S, C, E, T> {
+    private final Basis basis;
+    private final History<S, E> history;
+    private final Codec<T> tasks;
+    private final TaskHandler<T, C> handler;
+
+    private NeedsDecider(NeedsTasks<S, E> settled, Codec<T> tasks, TaskHandler<T, C> handler) {
+      this.basis = settled.basis;
+      this.history = settled.history;
+      this.tasks = tasks;
+      this.handler = Objects.requireNonNull(handler, "handler must not be null");
+    }
+
+    /** What each command means: what happened, and what is to be done about it. */
+    public StateMachineBuilder<S, C, E, T> decider(Decider<S, C, E, T> decider) {
+      return new StateMachineBuilder<>(this, decider);
+    }
+  }
+
+  /** The last step for states that carry their own rules: what performs the tasks. */
+  public static final class NeedsTaskHandler<S extends SmartState<S, C, E, T>, C, E, T> {
+    private final NeedsTasks<S, E> settled;
+    private final Codec<T> tasks;
+
+    private NeedsTaskHandler(NeedsTasks<S, E> settled, Codec<T> tasks) {
+      this.settled = settled;
+      this.tasks = tasks;
+    }
+
+    /** What performs the tasks. */
+    public StateMachineBuilder<S, C, E, T> tasks(TaskHandler<T, C> handler) {
+      return new NeedsDecider<>(settled, tasks, handler).decider(SmartState::decide);
+    }
   }
 
   /** The most tasks this server performs at the same time. Ten, unless told otherwise. */
@@ -105,21 +230,56 @@ public final class StateMachineBuilder<S, C, E, T> {
     return this;
   }
 
-  /** Starts performing tasks in the background, including any left from before. */
-  public StateMachine<S, C, E> start() {
-    Engine<S, C, E, T> engine = engine();
-    if (pollInterval.isEmpty()) {
-      return engine;
+  /**
+   * Makes the state machine. Its tasks are performed in the background once {@link Pawl#start} has
+   * been called, including any left from before.
+   *
+   * @throws IllegalStateException if the {@link Pawl} already has one of this name
+   */
+  public StateMachine<S, C, E> build() {
+    TestableMachine<S, C, E, T> made = testable();
+    if (basis.surroundings().testable()) {
+      return made;
     }
-    return new RunningStateMachine<>(
-        engine, Worker.start(engine, pollInterval.orElseThrow(), atOnce));
+    WorkerGroup workers = basis.surroundings().workers();
+    workers.add(
+        basis.name(),
+        () -> Worker.start(made.runner(), basis.surroundings().pollInterval(), atOnce));
+    made.stepper().onWork(() -> workers.due(basis.name()));
+    return made.machine();
   }
 
-  Engine<S, C, E, T> engine() {
-    if (handler == null) {
-      throw new IllegalStateException("say what performs the tasks of " + name);
-    }
-    var instances = new Instances<>(name, store, codecs, snapshots.revision());
-    return new Engine<>(name, decider, handler, instances, snapshots, remembering, surroundings);
+  /** One that performs nothing until told to. */
+  TestableMachine<S, C, E, T> testable() {
+    Clock clock = basis.surroundings().clock();
+    EventStore<S, E> eventStore =
+        basis
+            .backend()
+            .eventStore(basis.name(), history.projection(), history.states(), history.events());
+    TaskStore taskStore = basis.backend().taskStore(basis.name());
+    var observations = new Observations(basis.surroundings().observations(), basis.name());
+    var stepper =
+        new Stepper<>(decider, handler, basis.backend(), eventStore, taskStore, tasks, clock);
+    var runner =
+        new TaskRunner<>(
+            basis.name(),
+            stepper,
+            handler,
+            basis.backend(),
+            eventStore,
+            taskStore,
+            tasks,
+            remembering,
+            basis.surroundings().random(),
+            observations);
+    return new TestableMachine<>(
+        new DefaultStateMachine<>(stepper, eventStore, taskStore, remembering, observations),
+        history.projection(),
+        stepper,
+        runner,
+        eventStore,
+        taskStore,
+        history.states(),
+        tasks);
   }
 }

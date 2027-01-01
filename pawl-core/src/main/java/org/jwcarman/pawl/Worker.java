@@ -23,12 +23,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
-import org.jwcarman.pawl.store.Store;
+import org.jwcarman.pawl.store.SavedTask;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Performs an engine's tasks in the background, several at a time.
+ * Performs a state machine's tasks in the background, several at a time.
  *
  * <p>Tasks this process commits are started at once. Polling finds the rest: tasks and retries
  * coming due, and tasks left by other processes. Any number of processes may each run a worker.
@@ -46,17 +46,18 @@ final class Worker implements AutoCloseable {
   private final ExecutorService performers = Executors.newVirtualThreadPerTaskExecutor();
   private final Thread loop;
   private volatile boolean closing;
+  private boolean closed;
   // Only the loop uses this.
   private long nextSettling = System.nanoTime();
 
-  private <T> Worker(Engine<?, ?, ?, T> engine, Duration pollInterval, int atOnce) {
+  private <T> Worker(TaskRunner<?, ?, ?, T> runner, Duration pollInterval, int atOnce) {
     this.pollInterval = pollInterval;
     this.atOnce = atOnce;
     this.slots = new Semaphore(atOnce);
-    this.pass = () -> look(engine);
+    this.pass = () -> look(runner);
     Runnable listener = wake::release;
-    engine.onWork(listener);
-    this.detach = () -> engine.offWork(listener);
+    runner.onWork(listener);
+    this.detach = () -> runner.offWork(listener);
     this.loop = Thread.ofVirtual().name("pawl-worker").unstarted(this::loop);
   }
 
@@ -64,8 +65,8 @@ final class Worker implements AutoCloseable {
    * @param pollInterval how late a delayed task, a retry or another process's task may be noticed
    * @param atOnce the most tasks to perform at the same time, not counting any out of time
    */
-  static Worker start(Engine<?, ?, ?, ?> engine, Duration pollInterval, int atOnce) {
-    Worker worker = new Worker(engine, pollInterval, atOnce);
+  static Worker start(TaskRunner<?, ?, ?, ?> runner, Duration pollInterval, int atOnce) {
+    Worker worker = new Worker(runner, pollInterval, atOnce);
     worker.loop.start();
     return worker;
   }
@@ -88,62 +89,62 @@ final class Worker implements AutoCloseable {
     }
   }
 
-  private <T> void look(Engine<?, ?, ?, T> engine) {
+  private <T> void look(TaskRunner<?, ?, ?, T> runner) {
     // However busy the handlers are, and however much is queued ahead. Not on every wake-up, or a
     // long queue would be searched again each time a task finished.
     boolean settling = System.nanoTime() - nextSettling >= 0;
     if (settling) {
       nextSettling = System.nanoTime() + pollInterval.toNanos();
-      engine.eachSpent(() -> closing, spent -> settle(engine, spent));
+      runner.eachSpent(() -> closing, spent -> settle(runner, spent));
     }
     // Finishing a task frees a slot and wakes the loop, so nothing is lost by stopping for want of
     // one.
     boolean more = true;
     while (more && !closing) {
-      more = startSome(engine);
+      more = startSome(runner);
     }
     if (settling) {
-      forget(engine);
+      forget(runner);
     }
   }
 
   /** Tidying up, so it comes last, and must not keep anything from being performed. */
-  private void forget(Engine<?, ?, ?, ?> engine) {
+  private void forget(TaskRunner<?, ?, ?, ?> runner) {
     try {
-      engine.forget(() -> closing);
+      runner.forget(() -> closing);
     } catch (RuntimeException e) {
       LOG.error("could not forget old replies; it will be tried again", Trouble.loggable(e));
     }
   }
 
-  private static boolean settle(Engine<?, ?, ?, ?> engine, Store.Spent spent) {
+  private static boolean settle(TaskRunner<?, ?, ?, ?> runner, SavedTask spent) {
     try {
-      return engine.settleOrPutOff(spent);
+      return runner.giveUpOrPutOff(spent);
     } catch (RuntimeException e) {
-      Trouble.report(LOG, "abandon", spent.taskId(), "it will be tried again", e);
+      Trouble.report(LOG, "abandon", spent.id(), "it will be tried again", e);
       return false;
     }
   }
 
   /** Starts as many tasks as there are slots for. Says whether there may be more to start. */
-  private <T> boolean startSome(Engine<?, ?, ?, T> engine) {
+  private <T> boolean startSome(TaskRunner<?, ?, ?, T> runner) {
     int free = slots.drainPermits();
     int started = 0;
     try {
-      List<OpenTask<T>> claimed = free == 0 ? List.of() : engine.claim(free);
-      for (OpenTask<T> open : claimed) {
-        started += start(engine, open) ? 1 : 0;
+      List<Task<T>> claimed = free == 0 ? List.of() : runner.claim(free);
+      for (Task<T> open : claimed) {
+        started += start(runner, open) ? 1 : 0;
       }
-      return claimed.size() == Engine.PAGE;
+      return claimed.size() == TaskRunner.PAGE;
     } finally {
       slots.release(free - started);
     }
   }
 
   /** One that cannot be started must not hold up the others that were claimed with it. */
-  private <T> boolean start(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
+  private <T> boolean start(TaskRunner<?, ?, ?, T> runner, Task<T> open) {
     try {
-      perform(engine, open);
+      perform(runner, open);
       return true;
     } catch (RuntimeException e) {
       Trouble.report(LOG, "start", open.id(), "it will be presumed lost", e);
@@ -156,11 +157,11 @@ final class Worker implements AutoCloseable {
    * whichever is first, so attempts that never end cannot use up every slot. One that is out of
    * time is not interrupted: it may yet have an answer.
    */
-  private <T> void perform(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
+  private <T> void perform(TaskRunner<?, ?, ?, T> runner, Task<T> open) {
     CompletableFuture<Boolean> ended = new CompletableFuture<>();
     performers.execute(() -> {
       try {
-        performAndRecord(engine, open);
+        performAndRecord(runner, open);
       } catch (RuntimeException e) {
         Trouble.report(LOG, "record the outcome of", open.id(), "it will be presumed lost", e);
       } finally {
@@ -168,7 +169,7 @@ final class Worker implements AutoCloseable {
       }
     });
     ended
-        .completeOnTimeout(false, engine.timeLeft(open).toMillis() + 1, TimeUnit.MILLISECONDS)
+        .completeOnTimeout(false, runner.timeLeft(open).toMillis() + 1, TimeUnit.MILLISECONDS)
         .thenAccept(inTime -> {
           if (Boolean.FALSE.equals(inTime)) {
             LOG.warn(
@@ -183,26 +184,33 @@ final class Worker implements AutoCloseable {
         });
   }
 
-  private static <T> void performAndRecord(Engine<?, ?, ?, T> engine, OpenTask<T> open) {
-    engine
+  private static <T> void performAndRecord(TaskRunner<?, ?, ?, T> runner, Task<T> open) {
+    runner
         .obstacleTo(open)
         .ifPresentOrElse(
-            obstacle -> engine.handBack(open, obstacle),
+            obstacle -> runner.handBack(open, obstacle),
             () ->
-                engine.observe(
-                    open, attempt -> Trouble.contain(whatCameOf(engine, open, attempt))));
+                runner.observe(
+                    open, attempt -> Trouble.contain(whatCameOf(runner, open, attempt))));
   }
 
   /** Makes the attempt. What it came to is saved when the result is run. */
   private static <T> Runnable whatCameOf(
-      Engine<?, ?, ?, T> engine, OpenTask<T> open, Observation attempt) {
+      TaskRunner<?, ?, ?, T> runner, Task<T> open, Observation attempt) {
     try {
-      return Trouble.contain(() -> engine.attempt(open, attempt));
+      return Trouble.contain(() -> runner.attempt(open, attempt));
     } catch (Trouble.Broken e) {
       // No more of an answer than an exception is.
       Observations.failed(attempt, e);
-      return () -> engine.failed(open, e);
+      return () -> runner.failed(open, e);
     }
+  }
+
+  /** Starts nothing more. Does not wait for what is running: {@link #close} does. */
+  void stop() {
+    closing = true;
+    detach.run();
+    wake.release();
   }
 
   /**
@@ -212,12 +220,11 @@ final class Worker implements AutoCloseable {
    */
   @Override
   public synchronized void close() {
-    if (closing) {
+    if (closed) {
       return;
     }
-    closing = true;
-    detach.run();
-    wake.release();
+    closed = true;
+    stop();
     try {
       loop.join();
       slots.acquire(atOnce);

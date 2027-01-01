@@ -32,13 +32,17 @@ public class PurchaseApplication {
     SpringApplication.run(PurchaseApplication.class, args);
   }
 
-  /** The starter supplies the {@code Pawl}, on this application's own database. */
+  /**
+   * The starter supplies the {@code Pawl}, on this application's own database, and starts it once
+   * every bean is in place.
+   */
   @Bean
   StateMachine<State, Command, Event> purchases(Pawl pawl, PurchaseTasks tasks) {
-    return pawl.stateMachine("purchases", new State.New())
-        .taskHandler(tasks)
+    return pawl.stateMachine("purchases")
+        .smartStates(State.class, id -> new State.New())
+        .tasks(tasks)
         // So that a manager who clicks twice is told why nothing happens.
         .rememberReplies(Duration.ofDays(30))
-        .start();
+        .build();
   }
 }

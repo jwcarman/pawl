@@ -39,7 +39,7 @@ final class OnlyPostgres {
     Platform platform = Accent.of(connection);
     if (!(platform instanceof Platform.PostgreSQL)) {
       throw new IllegalStateException(
-          "PostgresStorage needs PostgreSQL itself, and this database is "
+          "PostgresBackend needs PostgreSQL itself, and this database is "
               + platform.getClass().getSimpleName());
     }
     found = true;

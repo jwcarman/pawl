@@ -17,6 +17,7 @@ package org.jwcarman.pawl.autoconfigure;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
@@ -38,14 +39,17 @@ import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
-import org.jwcarman.pawl.postgres.PostgresStorage;
-import org.jwcarman.pawl.store.Storage;
-import org.jwcarman.pawl.test.MemoryStorage;
+import org.jwcarman.pawl.postgres.PostgresBackend;
+import org.jwcarman.pawl.store.Backend;
+import org.jwcarman.pawl.store.EventStore;
+import org.jwcarman.pawl.test.MemoryBackend;
 import org.jwcarman.pawl.test.VirtualTime;
 import org.jwcarman.specular.TypeRef;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
@@ -53,8 +57,10 @@ import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.ResolvableType;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -80,9 +86,10 @@ class PawlAutoConfigurationTest {
           .withBean(PlatformTransactionManager.class, () -> new JdbcTransactionManager(database));
 
   /** Records what it is told, and has nothing to perform. */
-  private static final class Diary implements Decider<String, String, String, String> {
+  private static final class Diary
+      implements Projection<String, String>, Decider<String, String, String, String> {
     @Override
-    public String initial() {
+    public String initial(String instanceId) {
       return "";
     }
 
@@ -117,7 +124,7 @@ class PawlAutoConfigurationTest {
   @Test
   void an_application_with_a_database_has_a_pawl_on_it() {
     withDatabase.run(context ->
-        assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(PostgresStorage.class));
+        assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(PostgresBackend.class));
   }
 
   @Test
@@ -128,24 +135,24 @@ class PawlAutoConfigurationTest {
   @Test
   void one_without_the_postgres_module_has_none() {
     withDatabase
-        .withClassLoader(new FilteredClassLoader(PostgresStorage.class))
+        .withClassLoader(new FilteredClassLoader(PostgresBackend.class))
         .run(context -> assertThat(context).hasNotFailed().doesNotHaveBean(Pawl.class));
   }
 
   @Test
-  void a_storage_of_its_own_is_used_instead() {
+  void a_backend_of_its_own_is_used_instead() {
     withDatabase
-        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(Backend.class, MemoryBackend::new)
         .run(context ->
             assertThat(context)
                 .hasSingleBean(Pawl.class)
-                .hasSingleBean(Storage.class)
-                .doesNotHaveBean(PostgresStorage.class));
+                .hasSingleBean(Backend.class)
+                .doesNotHaveBean(PostgresBackend.class));
   }
 
   @Test
   void a_pawl_of_its_own_is_used_instead() {
-    Pawl own = Pawl.on(new MemoryStorage(), marking(new ArrayList<>()));
+    Pawl own = Pawl.on(new MemoryBackend(), marking(new ArrayList<>()));
     withDatabase
         .withBean(Pawl.class, () -> own)
         .run(context -> assertThat(context.getBean(Pawl.class)).isSameAs(own));
@@ -153,35 +160,38 @@ class PawlAutoConfigurationTest {
 
   /** As when an application wants everything encrypted, and nothing else changed. */
   @Test
-  void a_pawl_of_its_own_can_use_the_storage_it_would_have_had() {
+  void a_pawl_of_its_own_can_use_the_backend_it_would_have_had() {
     withDatabase
         .withUserConfiguration(OwnPawl.class)
         .run(context ->
-            assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(PostgresStorage.class));
+            assertThat(context).hasSingleBean(Pawl.class).hasSingleBean(PostgresBackend.class));
   }
 
   @Configuration(proxyBeanMethods = false)
   static class OwnPawl {
 
     @Bean
-    Pawl pawl(Storage storage, CodecFactory codecs) {
-      return Pawl.on(storage, codecs);
+    Pawl pawl(Backend backend, CodecFactory codecs) {
+      return Pawl.on(backend, codecs);
     }
   }
 
   @Test
   void a_clock_of_its_own_is_what_tells_the_time() {
     application
-        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(Backend.class, MemoryBackend::new)
         .withBean(Clock.class, () -> new VirtualTime(NOON))
         .run(context -> {
           var diaries =
               context
                   .getBean(Pawl.class)
                   .testable()
-                  .stateMachine("diaries", new Diary())
-                  .taskHandler(new Nothing())
-                  .start();
+                  .stateMachine("diaries")
+                  .states(String.class, new Diary()::initial)
+                  .events(String.class, new Diary()::apply)
+                  .tasks(String.class, new Nothing())
+                  .decider(new Diary())
+                  .build();
           diaries.tell("a", "hello");
           assertThat(diaries.history("a")).extracting(Recorded::at).containsExactly(NOON);
         });
@@ -203,17 +213,23 @@ class PawlAutoConfigurationTest {
   void a_codec_factory_of_its_own_is_what_everything_is_saved_with() {
     List<String> asked = new ArrayList<>();
     withDatabase
-        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(Backend.class, MemoryBackend::new)
         .withBean(CodecFactory.class, () -> marking(asked))
         .run(context -> {
-          context.getBean(Pawl.class).stateMachine("diaries", new Diary());
+          context
+              .getBean(Pawl.class)
+              .stateMachine("diaries")
+              .states(String.class, new Diary()::initial)
+              .events(String.class, new Diary()::apply)
+              .tasks(String.class, new Nothing())
+              .decider(new Diary());
           assertThat(asked).hasSize(3);
         });
   }
 
   @Test
   void what_customizes_the_codec_factory_applies_to_what_is_saved() {
-    var storage = new MemoryStorage();
+    var backend = new MemoryBackend();
     Codec<byte[]> backwards =
         new Codec<>() {
           @Override
@@ -227,22 +243,42 @@ class PawlAutoConfigurationTest {
           }
         };
     withDatabase
-        .withBean(Storage.class, () -> storage)
+        .withBean(Backend.class, () -> backend)
         .withBean(CodecFactoryCustomizer.class, () -> codecs -> codecs.andThen(backwards))
         .run(context -> {
           var diaries =
               context
                   .getBean(Pawl.class)
                   .testable()
-                  .stateMachine("diaries", new Diary())
-                  .taskHandler(new Nothing())
-                  .start();
+                  .stateMachine("diaries")
+                  .states(String.class, new Diary()::initial)
+                  .events(String.class, new Diary()::apply)
+                  .tasks(String.class, new Nothing())
+                  .decider(new Diary())
+                  .build();
           diaries.tell("a", "hello");
           assertThat(diaries.state("a")).isEqualTo("hello");
-          assertThat(storage.open("diaries").events("a", 0))
-              .extracting(event -> new String(event.body(), UTF_8))
+          assertThat(asSaved(backend).history("a"))
+              .extracting(Recorded::event)
               .containsExactly("\"olleh\"");
         });
+  }
+
+  /** Whatever text is there, rather than what it stands for. */
+  private static EventStore<String, String> asSaved(Backend backend) {
+    Codec<String> text =
+        new Codec<>() {
+          @Override
+          public byte[] encode(String value) {
+            return value.getBytes(UTF_8);
+          }
+
+          @Override
+          public String decode(byte[] bytes) {
+            return new String(bytes, UTF_8);
+          }
+        };
+    return backend.eventStore("diaries", new Diary(), text, text);
   }
 
   @Test
@@ -251,16 +287,19 @@ class PawlAutoConfigurationTest {
     ObservationRegistry registry = ObservationRegistry.create();
     registry.observationConfig().observationHandler(context -> observed.add(context.getName()));
     application
-        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(Backend.class, MemoryBackend::new)
         .withBean(ObservationRegistry.class, () -> registry)
         .run(context -> {
           var diaries =
               context
                   .getBean(Pawl.class)
                   .testable()
-                  .stateMachine("diaries", new Diary())
-                  .taskHandler(new Nothing())
-                  .start();
+                  .stateMachine("diaries")
+                  .states(String.class, new Diary()::initial)
+                  .events(String.class, new Diary()::apply)
+                  .tasks(String.class, new Nothing())
+                  .decider(new Diary())
+                  .build();
           diaries.tell("a", "hello");
           assertThat(observed).containsExactly("pawl.tell");
         });
@@ -270,7 +309,7 @@ class PawlAutoConfigurationTest {
   void it_will_not_guess_how_to_save_anything() {
     new ApplicationContextRunner()
         .withConfiguration(AutoConfigurations.of(PawlAutoConfiguration.class))
-        .withBean(Storage.class, MemoryStorage::new)
+        .withBean(Backend.class, MemoryBackend::new)
         .run(context ->
             assertThat(context)
                 .getFailure()
@@ -289,6 +328,128 @@ class PawlAutoConfigurationTest {
                 .getFailure()
                 .rootCause()
                 .isInstanceOf(NoUniqueBeanDefinitionException.class));
+  }
+
+  /** Asks for something at once, and says when it was done. */
+  private static final class Errand implements Decider<String, String, String, String> {
+    @Override
+    public Decision<String, String> decide(String state, String command, Instant now) {
+      return state.isEmpty() ? happened(command).perform("it") : happened(command);
+    }
+  }
+
+  private static final class Doing implements TaskHandler<String, String> {
+    @Override
+    public TaskPolicy policyFor(String task) {
+      return TaskPolicy.once();
+    }
+
+    @Override
+    public TaskOutcome<String> perform(String task, TaskContext context) {
+      return TaskOutcome.tell("done");
+    }
+
+    @Override
+    public Optional<String> onAbandoned(AbandonedTask<String> abandoned, TaskContext context) {
+      return Optional.empty();
+    }
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  static class Errands {
+    @Bean
+    StateMachine<String, String, String> errands(Pawl pawl) {
+      var errands =
+          pawl.stateMachine("errands")
+              .states(String.class, new Diary()::initial)
+              .events(String.class, new Diary()::apply)
+              .tasks(String.class, new Doing())
+              .decider(new Errand())
+              .build();
+      errands.tell("before", "go");
+      return errands;
+    }
+  }
+
+  private final ApplicationContextRunner withErrands =
+      application.withBean(Backend.class, MemoryBackend::new).withUserConfiguration(Errands.class);
+
+  @Test
+  void tasks_are_performed_once_the_application_is_ready() {
+    withErrands.run(context -> {
+      var errands = errandsOf(context);
+      errands.tell("after", "go");
+      await().until(() -> errands.state("before").equals("done"));
+      await().until(() -> errands.state("after").equals("done"));
+    });
+  }
+
+  @Test
+  void a_pawl_of_its_own_is_started_too() {
+    Pawl own = Pawl.on(new MemoryBackend(), marking(new ArrayList<>()));
+    withErrands
+        .withBean(Pawl.class, () -> own)
+        .run(context -> await().until(() -> errandsOf(context).state("before").equals("done")));
+  }
+
+  /** As when it has two databases. */
+  @Configuration(proxyBeanMethods = false)
+  static class TwoPawls {
+    @Bean
+    Pawl here(CodecFactory codecs) {
+      return Pawl.on(new MemoryBackend(), codecs);
+    }
+
+    @Bean
+    Pawl there(CodecFactory codecs) {
+      return Pawl.on(new MemoryBackend(), codecs);
+    }
+  }
+
+  @Test
+  void every_pawl_it_has_is_started_and_stopped() {
+    application
+        .withUserConfiguration(TwoPawls.class)
+        .run(context -> {
+          var here = new Errands().errands(context.getBean("here", Pawl.class));
+          var there = new Errands().errands(context.getBean("there", Pawl.class));
+          await().until(() -> here.state("before").equals("done"));
+          await().until(() -> there.state("before").equals("done"));
+          context.getSourceApplicationContext().stop();
+          assertNothingIsPerformed(here);
+          assertNothingIsPerformed(there);
+        });
+  }
+
+  @Test
+  void they_are_no_longer_once_it_has_stopped() {
+    withErrands.run(context -> {
+      var errands = errandsOf(context);
+      assertThat(context.getBean(PawlLifecycle.class).isRunning()).isTrue();
+      context.getSourceApplicationContext().stop();
+      assertThat(context.getBean(PawlLifecycle.class).isRunning()).isFalse();
+      assertNothingIsPerformed(errands);
+    });
+  }
+
+  @Test
+  void a_server_can_leave_them_to_others() {
+    withErrands
+        .withPropertyValues("pawl.perform-tasks=false")
+        .run(context -> assertNothingIsPerformed(errandsOf(context)));
+  }
+
+  private static void assertNothingIsPerformed(StateMachine<String, String, String> errands) {
+    errands.tell("late", "go");
+    await().during(Duration.ofMillis(200)).until(() -> errands.state("late").equals("go"));
+  }
+
+  private static StateMachine<String, String, String> errandsOf(ApplicationContext context) {
+    return context
+        .<StateMachine<String, String, String>>getBeanProvider(
+            ResolvableType.forClassWithGenerics(
+                StateMachine.class, String.class, String.class, String.class))
+        .getObject();
   }
 
   @Test
@@ -319,7 +480,9 @@ class PawlAutoConfigurationTest {
     try (var metadata =
         getClass().getResourceAsStream("/META-INF/spring-configuration-metadata.json")) {
       var described = JsonMapper.shared().readTree(metadata).get("properties");
-      assertThat(described).hasSize(1);
+      assertThat(described).hasSize(2);
+      assertThat(described.get(1).get("name").asString()).isEqualTo("pawl.perform-tasks");
+      assertThat(described.get(1).get("defaultValue").asBoolean()).isTrue();
       assertThat(described.get(0).get("name").asString()).isEqualTo("pawl.poll-interval");
       assertThat(described.get(0).get("defaultValue").asString()).isEqualTo("1s");
     }

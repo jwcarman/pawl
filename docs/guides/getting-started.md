@@ -313,7 +313,8 @@ straight away. [Tasks](tasks.md) covers the policies, and what it means for a ta
 
 ## Start it
 
-`start` performs tasks in the background, including any left from before a restart.
+`build` makes the state machine. Once the `Pawl` it was made from is started, its tasks are performed in the background,
+including any left from before a restart.
 
 ### With Spring Boot
 
@@ -331,14 +332,20 @@ class PurchaseConfiguration {
   @Bean
   StateMachine<State, Command, Event> purchases(
       Pawl pawl, Mail mail, Supplier supplier) {
-    return pawl.stateMachine("purchases", new State.New())
-        .taskHandler(new PurchaseTasks(mail, supplier))
-        .start();
+    return pawl.stateMachine("purchases")
+        .smartStates(State.class, id -> new State.New())
+        .tasks(new PurchaseTasks(mail, supplier))
+        .build();
   }
 }
 ```
 
-Spring starts it with the application, and closes it when the application stops.
+The function gives the state every purchase begins in. Its argument is the purchase's id, which this one does not need.
+
+Each step offers only the next one, so your editor shows you what is missing. `smartStates` is for states that carry their
+own rules, as these do. [Keeping them apart](writing-rules.md#rules-apart-from-the-states) takes two steps more.
+
+The starter starts the `Pawl` once every bean is in place, and closes it when the application stops.
 
 ### Without Spring Boot
 
@@ -347,25 +354,30 @@ Tell `Pawl` where to keep state machines, and how to save them:
 ```java
 import org.jwcarman.codec.jackson.JacksonCodecFactory;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.postgres.PostgresStorage;
+import org.jwcarman.pawl.postgres.PostgresBackend;
 import tools.jackson.databind.json.JsonMapper;
 
 var pawl =
     Pawl.on(
-        new PostgresStorage(dataSource, transactionManager),
+        new PostgresBackend(dataSource, transactionManager),
         new JacksonCodecFactory(new JsonMapper()));
 
 var purchases =
-    pawl.stateMachine("purchases", new State.New())
-        .taskHandler(new PurchaseTasks(mail, supplier))
-        .start();
+    pawl.stateMachine("purchases")
+        .smartStates(State.class, id -> new State.New())
+        .tasks(new PurchaseTasks(mail, supplier))
+        .build();
+
+pawl.start();
 ```
 
 `dataSource` is your own. `transactionManager` is the Spring transaction manager you already use with it. If you
 have none, make one with `new JdbcTransactionManager(dataSource)`: Spring's JDBC module comes with
 `pawl-postgres`. `JsonMapper` is Jackson 3's.
 
-Close it when the application stops: it finishes what is running and starts nothing more.
+`start` covers every state machine made from that `Pawl`, before or after. Without it, commands are accepted and tasks
+are saved, but this server performs none. Call `pawl.close()` when the application stops: it finishes what is running and
+starts nothing more.
 
 ## Use it
 
@@ -397,12 +409,13 @@ class PurchaseTest {
   private final PawlFixture<State, Command, Event> purchases =
       PawlFixture.with(new JacksonCodecFactory(new JsonMapper()))
           .running(pawl ->
-              pawl.stateMachine("purchases", new State.New())
-                  .taskHandler(
+              pawl.stateMachine("purchases")
+                  .smartStates(State.class, id -> new State.New())
+                  .tasks(
                       new PurchaseTasks(
                           (manager, item, purchaseId, taskId) -> {},
                           (item, idempotencyKey) -> "C-1"))
-                  .start());
+                  .build());
 
   @Test
   void an_approved_purchase_is_ordered() {

@@ -21,7 +21,7 @@ StateMachine<State, Command, Event> purchases(Pawl pawl, PurchaseTasks tasks) {
 
 | It needs | It finds them in |
 |---|---|
-| States and events | A `StateMachine<State, Command, Event>` bean, or a `Decider` bean |
+| States and events | A `StateMachine<State, Command, Event>` bean, or a `Projection` or `Decider` bean |
 | Tasks | The state, if it is a `SmartState`; or a `TaskHandler` or `Decider` bean |
 
 So declare a bean as `StateMachine<State, Command, Event>` and not as `StateMachine<?, ?, ?>`, and give your
@@ -41,7 +41,7 @@ These are for formats that use reflection, as JSON with Jackson does. Another fo
 
 ## Settled when it is built
 
-Spring decides which beans there are when the image is built. For Pawl that is whether there is storage on
+Spring decides which beans there are when the image is built. For Pawl that is whether there is a backend on
 Postgres, and whether [traces are linked](observability.md#separate-traces-linked). `pawl.poll-interval` is
 still read when the application starts.
 

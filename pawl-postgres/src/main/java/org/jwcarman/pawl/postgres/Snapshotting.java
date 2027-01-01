@@ -13,18 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jwcarman.pawl.store;
+package org.jwcarman.pawl.postgres;
 
-import java.util.Optional;
+import org.jwcarman.pawl.snapshot.SnapshotStrategy;
 
 /**
- * An instance as it is kept, without its events or its tasks.
+ * How the states of one state machine are saved.
  *
- * @param events how many events it has
- * @param state the last state saved, if one has been
+ * @param revision of the rules that lead to them. One saved by any other is not believed.
  */
-public record SavedInstance(int events, Optional<SavedState> state) {
+record Snapshotting(SnapshotStrategy<Object> strategy, int revision) {
 
-  /** One that nothing has happened to. */
-  public static final SavedInstance EMPTY = new SavedInstance(0, Optional.empty());
+  static final Snapshotting USUAL = new Snapshotting(SnapshotStrategy.everyStep(), 1);
 }

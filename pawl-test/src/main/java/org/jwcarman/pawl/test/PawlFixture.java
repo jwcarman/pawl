@@ -28,6 +28,7 @@ import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.Recorded;
 import org.jwcarman.pawl.ReplyOutcome;
 import org.jwcarman.pawl.SmartState;
@@ -45,7 +46,7 @@ import org.jwcarman.pawl.TestableStateMachine;
  *
  * <pre>{@code
  * PawlFixture.with(codecs)
- *     .of(new State.New())
+ *     .of(State.class, id -> new State.New())
  *     .given().event(new Event.PurchaseRequested(chair))
  *     .when().command(new Command.Approve())
  *     .then()
@@ -62,11 +63,11 @@ public final class PawlFixture<S, C, E> {
   private static final Instant START = Instant.parse("2026-01-05T09:00:00Z");
 
   private final CodecFactory codecs;
-  private final Function<Pawl, StateMachine<S, C, E>> starting;
+  private final Function<Pawl, StateMachine<S, C, E>> building;
 
-  private PawlFixture(CodecFactory codecs, Function<Pawl, StateMachine<S, C, E>> starting) {
+  private PawlFixture(CodecFactory codecs, Function<Pawl, StateMachine<S, C, E>> building) {
     this.codecs = codecs;
-    this.starting = Objects.requireNonNull(starting, "starting must not be null");
+    this.building = Objects.requireNonNull(building, "building must not be null");
   }
 
   /**
@@ -84,24 +85,43 @@ public final class PawlFixture<S, C, E> {
       this.codecs = Objects.requireNonNull(codecs, "codecs must not be null");
     }
 
-    /** Tests rules that the states carry themselves. Nothing performs their tasks. */
-    public <S extends SmartState<S, C, E, T>, C, E, T> PawlFixture<S, C, E> of(S initial) {
-      return of(Decider.startingAt(initial));
+    /**
+     * Tests rules that the states carry themselves. Nothing performs their tasks.
+     *
+     * @param initial makes the state an instance starts in, from the instance's id
+     */
+    public <S extends SmartState<S, C, E, T>, C, E, T> PawlFixture<S, C, E> of(
+        Class<S> states, Function<String, S> initial) {
+      return running(pawl ->
+          pawl.stateMachine("rules")
+              .smartStates(states, initial)
+              .tasks(new Unperformed<T, C>())
+              .build());
     }
 
-    /** Tests rules that are all in one place. Nothing performs their tasks. */
-    public <S, C, E, T> PawlFixture<S, C, E> of(Decider<S, C, E, T> decider) {
-      return running(
-          pawl -> pawl.stateMachine("rules", decider).taskHandler(new Unperformed<>()).start());
+    /** Tests rules that are kept apart from the states. Nothing performs their tasks. */
+    public <S, C, E, T> PawlFixture<S, C, E> of(
+        Class<S> states,
+        Class<E> events,
+        Class<T> tasks,
+        Projection<S, E> projection,
+        Decider<S, C, E, T> decider) {
+      return running(pawl ->
+          pawl.stateMachine("rules")
+              .states(states, projection::initial)
+              .events(events, projection::apply)
+              .tasks(tasks, new Unperformed<T, C>())
+              .decider(decider)
+              .build());
     }
 
     /**
      * Tests a whole state machine, and what performs its tasks.
      *
-     * @param starting what the application does with its {@link Pawl} to start the state machine
+     * @param building what the application does with its {@link Pawl} to build the state machine
      */
-    public <S, C, E> PawlFixture<S, C, E> running(Function<Pawl, StateMachine<S, C, E>> starting) {
-      return new PawlFixture<>(codecs, starting);
+    public <S, C, E> PawlFixture<S, C, E> running(Function<Pawl, StateMachine<S, C, E>> building) {
+      return new PawlFixture<>(codecs, building);
     }
   }
 
@@ -113,8 +133,8 @@ public final class PawlFixture<S, C, E> {
   /** Starts again from nothing, at a time that matters to the test. */
   public Given<S, C, E> given(Instant now) {
     VirtualTime time = new VirtualTime(now);
-    Pawl pawl = Pawl.on(new MemoryStorage(), codecs).clock(time).testable();
-    return new Given<>(new Scenario<>(time, TestableStateMachine.of(starting.apply(pawl))));
+    Pawl pawl = Pawl.on(new MemoryBackend(), codecs).clock(time).testable();
+    return new Given<>(new Scenario<>(time, TestableStateMachine.of(building.apply(pawl))));
   }
 
   /** One instance, and the time it lives in. */

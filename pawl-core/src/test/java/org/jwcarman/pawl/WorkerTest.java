@@ -27,7 +27,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -40,8 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.jwcarman.pawl.Counter.Command;
 import org.jwcarman.pawl.Counter.Event;
-import org.jwcarman.pawl.Counter.Task;
-import org.jwcarman.pawl.store.Ending;
+import org.jwcarman.pawl.store.SavedTask.Status;
 
 @Timeout(30)
 @DisplayNameGeneration(DisplayNameGenerator.ReplaceUnderscores.class)
@@ -54,14 +52,15 @@ class WorkerTest {
   private final Consumer<TaskContext> report = context -> reported.add(context.instanceId());
 
   /** Counters on several servers that share what is saved. */
-  private static Supplier<StateMachineBuilder<Integer, Command, Event, Task>> servers() {
-    return new Shelf().servers(Clock.systemUTC(), new Counter());
+  private static Supplier<Shelf.Ruled<Integer, Command, Event, Counter.Task>> servers() {
+    return new Shelf()
+        .servers(Clock.systemUTC(), Integer.class, Event.class, Counter.Task.class, new Counter());
   }
 
-  private static Engine<Integer, Command, Event, Task> counters(
-      Supplier<StateMachineBuilder<Integer, Command, Event, Task>> servers,
+  private static TestableMachine<Integer, Command, Event, Counter.Task> counters(
+      Supplier<Shelf.Ruled<Integer, Command, Event, Counter.Task>> servers,
       Consumer<TaskContext> reporter) {
-    return servers.get().taskHandler(new Counter.Reporter(reporter)).engine();
+    return servers.get().tasks(new Counter.Reporter(reporter)).testable();
   }
 
   private static void hold(CountDownLatch latch) {
@@ -75,7 +74,7 @@ class WorkerTest {
   @Test
   void performs_what_is_told_without_waiting_for_a_poll() {
     var counters = counters(servers(), report);
-    try (var _ = Worker.start(counters, NEVER, 4)) {
+    try (var _ = Worker.start(counters.runner(), NEVER, 4)) {
       for (int i = 0; i < 50; i++) {
         counters.tell("m" + i % 5, new Command.Add(1));
       }
@@ -106,7 +105,7 @@ class WorkerTest {
     for (int i = 0; i < 12; i++) {
       counters.tell("m" + i, new Command.Add(1));
     }
-    try (var _ = Worker.start(counters, NEVER, 3)) {
+    try (var _ = Worker.start(counters.runner(), NEVER, 3)) {
       await()
           .until(() -> IntStream.range(0, 12).allMatch(i -> counters.openTasks("m" + i).isEmpty()));
     }
@@ -116,7 +115,7 @@ class WorkerTest {
   @Test
   void polls_for_work_left_by_somebody_else() {
     var servers = servers();
-    try (var _ = Worker.start(counters(servers, report), Duration.ofMillis(50), 1)) {
+    try (var _ = Worker.start(counters(servers, report).runner(), Duration.ofMillis(50), 1)) {
       counters(servers, report).tell("a", new Command.Add(1));
       await().until(() -> !reported.isEmpty());
     }
@@ -137,7 +136,7 @@ class WorkerTest {
             });
     counters.tell("a", new Command.Add(1));
     counters.tell("b", new Command.Add(1));
-    Worker worker = Worker.start(counters, NEVER, 1);
+    Worker worker = Worker.start(counters.runner(), NEVER, 1);
     started.await();
     Thread closer = Thread.startVirtualThread(worker::close);
     assertThat(closer.join(Duration.ofMillis(200))).isFalse();
@@ -176,8 +175,8 @@ class WorkerTest {
             return Optional.empty();
           }
         };
-    var notebooks = Notebook.servers(Clock.systemUTC()).get().taskHandler(stuck).engine();
-    Worker worker = Worker.start(notebooks, NEVER, 1);
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().tasks(stuck).testable();
+    Worker worker = Worker.start(notebooks.runner(), NEVER, 1);
     notebooks.tell("a", "do hang");
     started.await();
     worker.close();
@@ -187,7 +186,7 @@ class WorkerTest {
   @Test
   void closing_again_does_nothing() {
     var counters = counters(servers(), report);
-    Worker worker = Worker.start(counters, NEVER, 2);
+    Worker worker = Worker.start(counters.runner(), NEVER, 2);
     counters.tell("a", new Command.Add(1));
     worker.close();
     assertThatNoException().isThrownBy(worker::close);
@@ -196,7 +195,7 @@ class WorkerTest {
   @Test
   void a_broken_machine_does_not_stop_it() {
     var counters = counters(servers(), report);
-    try (var _ = Worker.start(counters, NEVER, 1)) {
+    try (var _ = Worker.start(counters.runner(), NEVER, 1)) {
       counters.tell("bad", new Command.Add(-1));
       await().until(() -> reported.contains("bad"));
       counters.tell("good", new Command.Add(1));
@@ -241,8 +240,8 @@ class WorkerTest {
   void an_attempt_that_outlives_its_timeout_gives_up_its_place() {
     CountDownLatch finish = new CountDownLatch(1);
     var handler = new Holding(Duration.ofMillis(100), finish, reported);
-    var notebooks = Notebook.servers(Clock.systemUTC()).get().taskHandler(handler).engine();
-    try (var _ = Worker.start(notebooks, Duration.ofMillis(20), 1)) {
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().tasks(handler).testable();
+    try (var _ = Worker.start(notebooks.runner(), Duration.ofMillis(20), 1)) {
       try {
         notebooks.tell("stuck", "do hold");
         await().until(() -> notebooks.state("stuck").notes().contains("abandoned"));
@@ -260,8 +259,8 @@ class WorkerTest {
   void a_deadline_is_kept_while_every_place_is_taken() {
     CountDownLatch finish = new CountDownLatch(1);
     var handler = new Holding(NEVER, finish, reported);
-    var notebooks = Notebook.servers(Clock.systemUTC()).get().taskHandler(handler).engine();
-    try (var _ = Worker.start(notebooks, Duration.ofMillis(20), 1)) {
+    var notebooks = Notebook.servers(Clock.systemUTC()).get().tasks(handler).testable();
+    try (var _ = Worker.start(notebooks.runner(), Duration.ofMillis(20), 1)) {
       try {
         notebooks.tell("slow", "do hold");
         await().until(() -> reported.contains("slow"));
@@ -279,7 +278,7 @@ class WorkerTest {
 
   @Test
   void needs_somewhere_to_put_work() {
-    var counters = servers().get();
+    var counters = servers().get().tasks(new Counter.Reporter(report));
     assertThatThrownBy(() -> counters.tasksAtOnce(0)).isInstanceOf(IllegalArgumentException.class);
   }
 
@@ -288,8 +287,19 @@ class WorkerTest {
   void forgets_old_replies_however_many_there_are() {
     Shelf shelf = new Shelf();
     remembered(shelf, 2_500);
-    var counters = counters(() -> shelf.servers(Clock.systemUTC(), new Counter()).get(), report);
-    try (var _ = Worker.start(counters, NEVER, 4)) {
+    var counters =
+        counters(
+            () ->
+                shelf
+                    .servers(
+                        Clock.systemUTC(),
+                        Integer.class,
+                        Event.class,
+                        Counter.Task.class,
+                        new Counter())
+                    .get(),
+            report);
+    try (var _ = Worker.start(counters.runner(), NEVER, 4)) {
       await().until(() -> shelf.remembered() == 0);
     }
   }
@@ -299,8 +309,19 @@ class WorkerTest {
     Shelf shelf = new Shelf();
     remembered(shelf, 1);
     shelf.failNextForgets(3);
-    var counters = counters(() -> shelf.servers(Clock.systemUTC(), new Counter()).get(), report);
-    try (var _ = Worker.start(counters, Duration.ofMillis(10), 4)) {
+    var counters =
+        counters(
+            () ->
+                shelf
+                    .servers(
+                        Clock.systemUTC(),
+                        Integer.class,
+                        Event.class,
+                        Counter.Task.class,
+                        new Counter())
+                    .get(),
+            report);
+    try (var _ = Worker.start(counters.runner(), Duration.ofMillis(10), 4)) {
       counters.tell("a", new Command.Add(1));
       await().until(() -> reported.contains("a"));
       await().until(() -> shelf.remembered() == 0);
@@ -308,8 +329,19 @@ class WorkerTest {
   }
 
   private static void remembered(Shelf shelf, int replies) {
+    var store = shelf.taskStore("test");
     for (int i = 0; i < replies; i++) {
-      shelf.remember("a", UUID.randomUUID(), Ending.ANSWERED, Instant.EPOCH);
+      store.add(
+          List.of(
+              Task.create(
+                      "a",
+                      0,
+                      new byte[0],
+                      new Decision.When.Immediate(),
+                      TaskPolicy.once(),
+                      Instant.EPOCH,
+                      Optional.empty())
+                  .over(Status.ANSWERED, Instant.EPOCH)));
     }
   }
 }

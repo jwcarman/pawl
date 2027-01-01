@@ -44,9 +44,10 @@ class VerifyTest {
         TestableStateMachine.of(
             Pawl.on(shelf, Shelf.JSON)
                 .testable()
-                .stateMachine("test", new Notebook())
-                .taskHandler(Jobs.awaitingReplies())
-                .start());
+                .stateMachine("test")
+                .smartStates(Notebook.class, id -> new Notebook())
+                .tasks(Jobs.awaitingReplies())
+                .build());
     notebooks.tell("a", "hello");
     notebooks.tell("a", "do ship");
     assertThatNoException().isThrownBy(() -> notebooks.verify("a"));
@@ -54,17 +55,17 @@ class VerifyTest {
 
   @Test
   void needs_a_pawl_that_can_be_tested() {
-    try (var running =
+    var running =
         Pawl.on(shelf, Shelf.JSON)
-            .stateMachine("test", new Notebook())
-            .taskHandler(Jobs.awaitingReplies())
-            .start()) {
-      assertThatIllegalArgumentException().isThrownBy(() -> TestableStateMachine.of(running));
-    }
+            .stateMachine("test")
+            .smartStates(Notebook.class, id -> new Notebook())
+            .tasks(Jobs.awaitingReplies())
+            .build();
+    assertThatIllegalArgumentException().isThrownBy(() -> TestableStateMachine.of(running));
   }
 
   /** Records whatever it is told. */
-  private abstract static class Adder<S, E> implements Decider<S, E, E, String> {
+  private abstract static class Adder<S, E> implements Projection<S, E>, Decider<S, E, E, String> {
     private final S initial;
     private final BiFunction<S, E, S> applying;
 
@@ -74,7 +75,7 @@ class VerifyTest {
     }
 
     @Override
-    public S initial() {
+    public S initial(String instanceId) {
       return initial;
     }
 
@@ -106,14 +107,17 @@ class VerifyTest {
     }
   }
 
-  private <S, E> TestableStateMachine<S, E, E> adding(Adder<S, E> adder, Snapshots<S> snapshots) {
+  private <S, E> TestableStateMachine<S, E, E> adding(
+      Class<S> states, Class<E> events, Adder<S, E> adder) {
     return TestableStateMachine.of(
         Pawl.on(shelf, Shelf.JSON)
             .testable()
-            .stateMachine("sums", adder)
-            .taskHandler(new Nothing<>())
-            .snapshots(snapshots)
-            .start());
+            .stateMachine("sums")
+            .states(states, adder::initial)
+            .events(events, adder::apply)
+            .tasks(String.class, new Nothing<String, E>())
+            .decider(adder)
+            .build());
   }
 
   sealed interface Forgotten {
@@ -124,7 +128,10 @@ class VerifyTest {
   @Test
   void finds_events_that_do_not_say_which_kind_they_are() {
     var sums =
-        adding(new Adder<Integer, Forgotten>(0, (n, event) -> n + 1) {}, Snapshots.everyStep());
+        adding(
+            Integer.class,
+            Forgotten.class,
+            new Adder<Integer, Forgotten>(0, (n, event) -> n + 1) {});
     var event = new Forgotten.Added(1);
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> sums.tell("a", event))
@@ -138,8 +145,9 @@ class VerifyTest {
   void finds_events_that_lose_something() {
     var sums =
         adding(
-            new Adder<String, Counted>("", (all, event) -> all + event.note()) {},
-            Snapshots.everyStep());
+            String.class,
+            Counted.class,
+            new Adder<String, Counted>("", (all, event) -> all + event.note()) {});
     var event = new Counted(1, "x");
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> sums.tell("a", event))
@@ -152,12 +160,13 @@ class VerifyTest {
     var calls = new AtomicInteger();
     var sums =
         adding(
-            new Adder<Integer, String>(0, (n, event) -> calls.incrementAndGet()) {},
-            Snapshots.everyStep());
+            Integer.class,
+            String.class,
+            new Adder<Integer, String>(0, (n, event) -> calls.incrementAndGet()) {});
     sums.tell("a", "one");
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> sums.verify("a"))
-        .withMessage("applying the events again leads to 2, but the state is 1");
+        .withMessage("applying the events again leads to 2, but the state is 3");
   }
 
   @JsonTypeInfo(use = JsonTypeInfo.Id.SIMPLE_NAME)
@@ -171,14 +180,15 @@ class VerifyTest {
     }
   }
 
-  /** Though this one would be fine until the first snapshot, long after the test. */
+  /** Which would be fine until a backend saved one, long after the test. */
   @Test
-  void finds_states_that_lose_something_before_any_is_saved() {
+  void finds_states_that_lose_something_although_none_is_saved() {
     var sums =
         adding(
+            Total.class,
+            Told.class,
             new Adder<Total, Told>(
-                new Total(0, null), (total, event) -> total.plus(((Told.Added) event).n())) {},
-            Snapshots.every(100));
+                new Total(0, null), (total, event) -> total.plus(((Told.Added) event).n())) {});
     sums.tell("a", new Told.Added(1));
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> sums.verify("a"))
@@ -192,17 +202,21 @@ class VerifyTest {
     var chores =
         Pawl.on(shelf, Shelf.JSON)
             .testable()
-            .stateMachine("chores", new Chores())
-            .taskHandler(new Nothing<>())
-            .start();
+            .stateMachine("chores")
+            .states(String.class, new Chores()::initial)
+            .events(String.class, new Chores()::apply)
+            .tasks(Counted.class, new Nothing<Counted, String>())
+            .decider(new Chores())
+            .build();
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> chores.tell("a", "sweep"))
         .withMessageStartingWith("tasks are saved as Counted[n=1, note=sweep]");
   }
 
-  private static final class Chores implements Decider<String, String, String, Counted> {
+  private static final class Chores
+      implements Projection<String, String>, Decider<String, String, String, Counted> {
     @Override
-    public String initial() {
+    public String initial(String instanceId) {
       return "";
     }
 
@@ -225,7 +239,9 @@ class VerifyTest {
   void finds_states_that_cannot_be_read() {
     var sums =
         adding(
-            new Adder<Mood, Told>(new Mood.Good(), (mood, event) -> mood) {}, Snapshots.every(100));
+            Mood.class,
+            Told.class,
+            new Adder<Mood, Told>(new Mood.Good(), (mood, event) -> mood) {});
     sums.tell("a", new Told.Added(1));
     assertThatExceptionOfType(AssertionError.class)
         .isThrownBy(() -> sums.verify("a"))

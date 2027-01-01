@@ -34,16 +34,18 @@ To change how anything is written, give the `JacksonCodecFactory` a mapper of yo
 `decide` can change freely. It affects only what happens next.
 
 `apply` runs again for old events, so it must keep giving the same answers for them. If you do change it,
-or change the shape of a state, raise the revision:
+the initial state, or the shape of a state, raise the revision. It is a setting of the backend, by the name of the state
+machine:
 
 ```java
-var purchases =
-    pawl.stateMachine("purchases", new State.New())
-        .taskHandler(new PurchaseTasks(mail, supplier))
-        .snapshots(Snapshots.<State>everyStep().revision(2))
-        .tasksAtOnce(25)
-        .start();
+var backend =
+    new PostgresBackend(dataSource, transactionManager)
+        .revision("purchases", 2);
 ```
+
+Mind the name. Pawl logs a warning when it starts if there is no state machine called that.
+
+With Spring Boot, [declare that backend as a bean](spring-boot.md#changing-it).
 
 States saved by the old code are then rebuilt from their events rather than believed. The revision starts
 at 1.

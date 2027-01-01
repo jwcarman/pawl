@@ -1,5 +1,5 @@
 ---
-description: Pawl's Postgres tables, how it joins your transactions, snapshots, compression and encryption, other formats, and writing another store.
+description: Pawl's Postgres tables, how it joins your transactions, snapshots, compression and encryption, other formats, and writing another backend.
 ---
 # Storage
 
@@ -8,13 +8,14 @@ description: Pawl's Postgres tables, how it joins your transactions, snapshots, 
 ```java
 var pawl =
     Pawl.on(
-        new PostgresStorage(dataSource, transactionManager),
+        new PostgresBackend(dataSource, transactionManager),
         new JacksonCodecFactory(new JsonMapper()));
 
 var purchases =
-    pawl.stateMachine("purchases", new State.New())
-        .taskHandler(new PurchaseTasks(mail, supplier))
-        .start();
+    pawl.stateMachine("purchases")
+        .smartStates(State.class, id -> new State.New())
+        .tasks(new PurchaseTasks(mail, supplier))
+        .build();
 ```
 
 Pass the transaction manager your application already uses for that `DataSource`. One that belongs to
@@ -23,12 +24,12 @@ another is refused the first time something is saved. Pawl uses Spring's
 
 ## Only Postgres
 
-Pawl has no store for MySQL, MariaDB, Oracle, SQL Server or H2, so an application on one of those needs a Postgres
+Pawl has no backend for MySQL, MariaDB, Oracle, SQL Server or H2, so an application on one of those needs a Postgres
 database for Pawl, and cannot save its own tables in the same transaction. Tests need no database at all:
 [`PawlFixture`](testing.md) keeps everything in memory.
 
 It has to be Postgres itself. CockroachDB and YugabyteDB speak its language, but some of their versions accept
-the locks Pawl relies on without taking them. From 0.3.0, `PostgresStorage` refuses both, with an
+the locks Pawl relies on without taking them. `PostgresBackend` refuses both, with an
 `IllegalStateException` the first time it is used.
 
 ## The tables
@@ -78,7 +79,7 @@ public void request(String id, Item item) {
 ```
 
 The transaction manager is then your `JpaTransactionManager`. With Spring Boot there is nothing to configure: the starter
-uses the one your application has. Without it, give that one to `PostgresStorage`.
+uses the one your application has. Without it, give that one to `PostgresBackend`.
 
 Two commands for the same instance take turns. Different instances do not wait for each other. The answer
 to a task waits its turn too, so keep a transaction that calls `tell` or `reply` short.
@@ -94,6 +95,9 @@ Run as many copies as you like against one database. Each performs up to ten tas
 state machine, or what you give `tasksAtOnce`. A server starts the tasks it saves straight away, and
 looks once a second for tasks that have come due, retries and work other servers left behind. Change that with
 `Pawl.pollEvery`.
+
+A server that never calls `pawl.start()` takes commands and replies, and leaves every task to those that do. Use that to
+keep the work off your web servers, say. With Spring Boot, set `pawl.perform-tasks=false` on them.
 
 A server takes as many due tasks as it has room for in one statement, and passes over any that somebody else
 is taking or answering. So servers share a backlog without waiting for each other.
@@ -156,9 +160,23 @@ is left until that is forgotten. An id that has been deleted
 
 ## Snapshots
 
-The state is saved after every step, so a step never replays old events. For a state that is large beside
-its events, save it less often: `Snapshots.every(20)`, or `Snapshots.when(state -> …)`. This changes how
-fast a state machine is, and never what it does.
+What is kept is the events. The state is saved beside them after every step, only so that a step need not apply the old
+ones again. For a state that is large beside its events, save it less often. This is a setting of the backend, by the name
+of the state machine:
+
+```java
+import org.jwcarman.pawl.snapshot.SnapshotStrategy;
+
+var backend =
+    new PostgresBackend(dataSource, transactionManager)
+        .snapshots("purchases", SnapshotStrategy.every(20))
+        .snapshots(
+            "expenses",
+            Expense.class,
+            SnapshotStrategy.when(Expense::isSettled));
+```
+
+Or write a `SnapshotStrategy` of your own. It changes how fast a state machine is, and never what it does.
 
 ## Compressing and encrypting
 
@@ -173,7 +191,7 @@ var encryption = EnvelopeCodec.builder(keys).build();
 
 var pawl =
     Pawl.on(
-        storage,
+        backend,
         codecs.andThen(new GzipCodec()).andThen(encryption));
 ```
 
@@ -223,7 +241,7 @@ var fory =
         Item.class,
         State.New.class /* … */);
 
-var pawl = Pawl.on(storage, fory);
+var pawl = Pawl.on(backend, fory);
 ```
 
 !!! danger "Fory: only ever add classes at the end"
@@ -242,11 +260,18 @@ logged, so they should not quote the data.
 
 ## Another database
 
-Implement `Storage` and `Store` from `org.jwcarman.pawl.store`. The heart of it is one operation: work out
-a change against the latest instance, and write all of it or none. A store deals only in bytes and knows
-nothing of states or events.
+Implement `Backend` from `org.jwcarman.pawl.store`. It gives each state machine two stores, and lets both take part in one
+transaction:
 
-This interface may change in any release before 1.0, so expect to change your store with it.
+| | Keeps | Must be able to |
+|---|---|---|
+| `EventStore` | what has happened to each instance | say what state that leads to, and lock one instance |
+| `TaskStore` | the tasks, as bytes | find those that are due, and give each to one server only |
 
-Extend `StoreContract` from `pawl-test` to check it. It cannot check how the store joins a caller's
+An `EventStore` is given your `Projection`, so how it gets to the current state is its own affair. All decisions, such as
+when to retry or give up, are made in `pawl-core`.
+
+These interfaces may change in any release before 1.0, so expect to change yours with them.
+
+Extend `BackendContract` from `pawl-test` to check it. It cannot check how the backend joins a caller's
 transaction, so that needs tests of its own.

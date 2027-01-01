@@ -1,0 +1,77 @@
+/*
+ * Copyright © 2026 James Carman
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.jwcarman.pawl;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** The state machines of one {@link Pawl}, and the worker of each while they are started. */
+final class WorkerGroup {
+
+  private static final Logger LOG = LoggerFactory.getLogger(WorkerGroup.class);
+
+  private final Map<String, Supplier<Worker>> starters = new LinkedHashMap<>();
+  private final List<Worker> running = new ArrayList<>();
+  private final Set<String> idle = ConcurrentHashMap.newKeySet();
+  private volatile boolean started;
+
+  /** Starts its worker at once if the others have been. */
+  synchronized void add(String stateMachine, Supplier<Worker> starter) {
+    if (starters.putIfAbsent(stateMachine, starter) != null) {
+      throw new IllegalStateException(
+          "there already is a state machine called "
+              + stateMachine
+              + ", and two would take each other's tasks");
+    }
+    if (started) {
+      running.add(starter.get());
+    }
+  }
+
+  synchronized void start() {
+    if (!started) {
+      started = true;
+      starters.values().forEach(starter -> running.add(starter.get()));
+    }
+  }
+
+  /**
+   * Says so, once, if a task is due and nobody here would perform it. Must not wait for {@link
+   * #close}, which waits for the tasks that lead here.
+   */
+  void due(String stateMachine) {
+    if (!started && idle.add(stateMachine)) {
+      LOG.info(
+          "a task of {} is due, and is left to other servers because this one is not performing any",
+          stateMachine);
+    }
+  }
+
+  synchronized void close() {
+    started = false;
+    // All of them first, so that they finish side by side and not one after another.
+    running.forEach(Worker::stop);
+    running.forEach(Worker::close);
+    running.clear();
+  }
+}

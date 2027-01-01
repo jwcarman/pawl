@@ -53,10 +53,11 @@ Unless told otherwise, Pawl forgets a task as soon as it is over. A second click
 
 ```java
 var purchases =
-    pawl.stateMachine("purchases", new State.New())
-        .taskHandler(new PurchaseTasks(mail, supplier))
+    pawl.stateMachine("purchases")
+        .smartStates(State.class, id -> new State.New())
+        .tasks(new PurchaseTasks(mail, supplier))
         .rememberReplies(Duration.ofDays(30)) // from when the wait ended
-        .start();
+        .build();
 ```
 
 For those 30 days, `reply` says `AlreadyAnswered` or `Expired`, with the state as it is now. After that it says

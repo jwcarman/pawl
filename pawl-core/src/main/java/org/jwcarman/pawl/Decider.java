@@ -18,20 +18,19 @@ package org.jwcarman.pawl;
 import java.time.Instant;
 
 /**
- * The rules of a state machine: where it starts, what a command means, and where an event leads.
+ * What a command means: what happens because of it, and what needs doing. It never says what the
+ * next state is, which is for a {@link Projection} to work out from the events.
  *
- * <p>All of it must be pure: no I/O, no clocks and no randomness. Implement this to keep the rules
- * in one place, or let each state carry its own with {@link SmartState}. This is the Decider
- * pattern, whose {@code evolve} is {@link #apply} here.
+ * <p>It must be pure: no I/O, no clocks and no randomness. To keep the rules with the states they
+ * are about, use {@link SmartState} instead.
  *
  * @param <S> states
  * @param <C> commands: requests, named as instructions
  * @param <E> events: the facts that are recorded, named in the past tense
  * @param <T> tasks: work to do in the outside world, named as instructions
  */
+@FunctionalInterface
 public interface Decider<S, C, E, T> {
-
-  S initial();
 
   /**
    * What a command means in a state.
@@ -41,9 +40,6 @@ public interface Decider<S, C, E, T> {
    */
   Decision<E, T> decide(S state, C command, Instant now);
 
-  /** The state an event leads to. Called again for old events, so it must not change. */
-  S apply(S state, E event);
-
   /** Something happened. Chain the tasks it calls for. */
   default Decision<E, T> happened(E event) {
     return Decision.happened(event);
@@ -52,10 +48,5 @@ public interface Decider<S, C, E, T> {
   /** Nothing happened: a late answer, a repeat, or a command that makes no sense here. */
   default Decision<E, T> ignore() {
     return Decision.ignore();
-  }
-
-  /** The rules of states that carry their own. */
-  static <S extends SmartState<S, C, E, T>, C, E, T> Decider<S, C, E, T> startingAt(S initial) {
-    return new SmartStateDecider<>(initial);
   }
 }

@@ -25,7 +25,7 @@ import org.jwcarman.pawl.Counter.Event;
 import org.jwcarman.pawl.Counter.Task;
 
 /** The least state machine there is: each Add asks for one Report, and a negative one breaks it. */
-class Counter implements Decider<Integer, Command, Event, Task> {
+class Counter implements Projection<Integer, Event>, Decider<Integer, Command, Event, Task> {
 
   sealed interface Command {
     record Add(int n) implements Command {}
@@ -48,7 +48,7 @@ class Counter implements Decider<Integer, Command, Event, Task> {
   }
 
   @Override
-  public Integer initial() {
+  public Integer initial(String instanceId) {
     return 0;
   }
 

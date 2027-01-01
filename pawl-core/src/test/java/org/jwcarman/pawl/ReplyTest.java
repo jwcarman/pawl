@@ -37,7 +37,7 @@ class ReplyTest {
   private final Notebook.Jobs jobs = Notebook.Jobs.awaitingReplies();
 
   private TestableStateMachine<Notebook, String, String> notebooks() {
-    return Notebook.servers(time).get().taskHandler(jobs).engine();
+    return Notebook.servers(time).get().tasks(jobs).testable();
   }
 
   private TaskContext asked(TestableStateMachine<Notebook, String, String> notebooks) {
@@ -85,11 +85,11 @@ class ReplyTest {
   @Test
   void a_reply_can_beat_the_attempt_that_asked_for_it() {
     var servers = Notebook.servers(time);
-    var other = servers.get().taskHandler(jobs).engine();
+    var other = servers.get().tasks(jobs).testable();
     var eager =
         servers
             .get()
-            .taskHandler(
+            .tasks(
                 new Notebook.Jobs(
                     TaskPolicy.once(),
                     (job, context) -> {
@@ -97,7 +97,7 @@ class ReplyTest {
                           .isInstanceOf(ReplyOutcome.Accepted.class);
                       return TaskOutcome.awaitReply();
                     }))
-            .engine();
+            .testable();
     eager.tell("a", "do ask");
     eager.runDue();
     assertThat(eager.state("a").notes()).containsExactly("do ask", "yes");
@@ -113,7 +113,7 @@ class ReplyTest {
             (job, context) -> {
               throw new IOException("sent the question, then lost the connection");
             });
-    var notebooks = Notebook.servers(time).get().taskHandler(failing).engine();
+    var notebooks = Notebook.servers(time).get().tasks(failing).testable();
     notebooks.tell("a", "do ask");
     notebooks.runDue();
     String taskId = failing.attempts.getLast().taskId();
@@ -126,9 +126,9 @@ class ReplyTest {
   @Test
   void a_task_never_attempted_has_asked_nothing() {
     Shelf shelf = new Shelf();
-    var engine = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
+    var engine = Notebook.servers(shelf, time).get().tasks(jobs).testable();
     engine.tell("a", "do ask");
-    String taskId = shelf.open("test").tasks("a").getFirst().id().toString();
+    String taskId = shelf.task("a").id().toString();
     assertThat(engine.reply("a", taskId, "yes")).isInstanceOf(ReplyOutcome.NotWaiting.class);
     assertThat(engine.openTasks("a")).hasSize(1);
   }
@@ -161,8 +161,16 @@ class ReplyTest {
   @Test
   void state_machines_may_share_instance_ids_and_still_not_take_each_others_replies() {
     Pawl pawl = Pawl.on(new Shelf(), Shelf.JSON).clock(time);
-    var leave = pawl.stateMachine("leave", new Notebook()).taskHandler(jobs).engine();
-    var travel = pawl.stateMachine("travel", new Notebook()).taskHandler(jobs).engine();
+    var leave =
+        pawl.stateMachine("leave")
+            .smartStates(Notebook.class, _ -> new Notebook())
+            .tasks(jobs)
+            .testable();
+    var travel =
+        pawl.stateMachine("travel")
+            .smartStates(Notebook.class, _ -> new Notebook())
+            .tasks(jobs)
+            .testable();
     TaskContext aboutLeave = asked(leave);
     TaskContext aboutTravel = asked(travel);
     assertThat(aboutLeave.instanceId()).isEqualTo(aboutTravel.instanceId());
@@ -184,9 +192,9 @@ class ReplyTest {
     private TestableStateMachine<Notebook, String, String> remembering(Notebook.Jobs jobs) {
       return Notebook.servers(shelf, time)
           .get()
-          .taskHandler(jobs)
+          .tasks(jobs)
           .rememberReplies(Duration.ofHours(1))
-          .engine();
+          .testable();
     }
 
     private ReplyOutcome<Notebook, String> reply(String taskId) {
@@ -282,7 +290,7 @@ class ReplyTest {
     void a_server_that_no_longer_remembers_any_still_forgets_the_old_ones() {
       String taskId = asked(notebooks).taskId();
       notebooks.reply("a", taskId, "yes");
-      var forgetful = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
+      var forgetful = Notebook.servers(shelf, time).get().tasks(jobs).testable();
       assertThat(forgetful.reply("a", taskId, "me too"))
           .isInstanceOf(ReplyOutcome.AlreadyAnswered.class);
       time.advance(Duration.ofHours(1));
@@ -295,15 +303,15 @@ class ReplyTest {
   @ParameterizedTest
   @ValueSource(strings = {"PT-0.001S", "PT0.000999999S", "P36525DT0.001S", "P146000000D"})
   void replies_cannot_be_remembered_for_just_any_time(Duration howLong) {
-    var builder = Notebook.servers(time).get();
+    var builder = Notebook.servers(time).get().tasks(jobs);
     assertThatIllegalArgumentException().isThrownBy(() -> builder.rememberReplies(howLong));
   }
 
   @ParameterizedTest
   @ValueSource(strings = {"PT0.001S", "P36525D"})
   void they_can_be_for_a_moment_or_a_lifetime(Duration howLong) {
-    var builder = Notebook.servers(time).get().taskHandler(jobs).rememberReplies(howLong);
-    var notebooks = builder.engine();
+    var builder = Notebook.servers(time).get().tasks(jobs).rememberReplies(howLong);
+    var notebooks = builder.testable();
     String taskId = asked(notebooks).taskId();
     notebooks.reply("a", taskId, "yes");
     assertThat(notebooks.reply("a", taskId, "yes again"))
@@ -313,7 +321,7 @@ class ReplyTest {
   @Test
   void tasks_are_performed_even_if_old_replies_cannot_be_forgotten() {
     Shelf shelf = new Shelf();
-    var notebooks = Notebook.servers(shelf, time).get().taskHandler(jobs).engine();
+    var notebooks = Notebook.servers(shelf, time).get().tasks(jobs).testable();
     notebooks.tell("a", "do ask");
     shelf.failNextForgets(1);
     assertThatIllegalStateException().isThrownBy(notebooks::runDue);

@@ -22,17 +22,19 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import javax.sql.DataSource;
 import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Backoff;
 import org.jwcarman.pawl.Pawl;
-import org.jwcarman.pawl.Snapshots;
 import org.jwcarman.pawl.StateMachineBuilder;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
 import org.jwcarman.pawl.TaskPolicy;
-import org.jwcarman.pawl.postgres.PostgresStorage;
+import org.jwcarman.pawl.postgres.PostgresBackend;
+import org.jwcarman.pawl.snapshot.SnapshotStrategy;
 import org.springframework.jdbc.support.JdbcTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
 import soak.Errands.Command;
 import soak.Errands.Errand;
 import soak.Errands.Event;
@@ -58,17 +60,16 @@ final class Worker implements TaskHandler<Task, Command> {
     var pool = Ledger.pool(args[0], 20);
     var telemetry = Telemetry.of(args[1]);
     var pawl =
-        Pawl.on(new PostgresStorage(pool, new JdbcTransactionManager(pool)), JSON)
+        Pawl.on(
+                backend(pool, new JdbcTransactionManager(pool), Integer.parseInt(args[2])), JSON)
             .observations(telemetry.registry());
-    var machine =
-        builder(pawl, new Worker(ledger, args[1]), Integer.parseInt(args[2]))
-            .tasksAtOnce(AT_ONCE)
-            .start();
+    builder(pawl, new Worker(ledger, args[1])).tasksAtOnce(AT_ONCE).build();
+    pawl.start();
     Runtime.getRuntime()
         .addShutdownHook(
             new Thread(
                 () -> {
-                  machine.close();
+                  pawl.close();
                   pool.close();
                   ledger.close();
                   telemetry.close();
@@ -78,12 +79,16 @@ final class Worker implements TaskHandler<Task, Command> {
     Thread.sleep(Long.MAX_VALUE);
   }
 
-  static StateMachineBuilder<Errand, Command, Event, Task> builder(
-      Pawl pawl, Worker handler, int revision) {
+  static PostgresBackend backend(
+      DataSource database, PlatformTransactionManager transactions, int revision) {
     // Behind on purpose, so that loading is a snapshot and the events since.
-    return pawl.stateMachine(Ledger.MACHINE, Errands.RULES)
-        .snapshots(Snapshots.<Errand>every(3).revision(revision))
-        .taskHandler(handler);
+    return new PostgresBackend(database, transactions)
+        .snapshots(Ledger.MACHINE, SnapshotStrategy.every(3))
+        .revision(Ledger.MACHINE, revision);
+  }
+
+  static StateMachineBuilder<Errand, Command, Event, Task> builder(Pawl pawl, Worker handler) {
+    return pawl.stateMachine(Ledger.MACHINE).states(Errand.class, Errands.RULES::initial).events(Event.class, Errands.RULES::apply).tasks(Task.class, handler).decider(Errands.RULES);
   }
 
   @Override

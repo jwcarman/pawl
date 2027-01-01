@@ -28,13 +28,13 @@ import java.util.Optional;
 public interface TestableStateMachine<S, C, E> extends StateMachine<S, C, E> {
 
   /**
-   * @param machine started by a {@link Pawl#testable} one
+   * @param machine built from a {@link Pawl#testable} one
    */
   static <S, C, E> TestableStateMachine<S, C, E> of(StateMachine<S, C, E> machine) {
     if (machine instanceof TestableStateMachine<S, C, E> testable) {
       return testable;
     }
-    throw new IllegalArgumentException("only a testable Pawl starts one that can be tested");
+    throw new IllegalArgumentException("only a testable Pawl builds one that can be tested");
   }
 
   /**
@@ -59,7 +59,7 @@ public interface TestableStateMachine<S, C, E> extends StateMachine<S, C, E> {
 
   /**
    * Checks that applying every event again leads to {@link #state}, and that every state on the way
-   * there can be saved and read back, whenever it is that {@link Snapshots} are taken.
+   * there can be saved and read back, in case a backend does.
    *
    * @throws AssertionError if not
    */

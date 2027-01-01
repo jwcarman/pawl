@@ -33,6 +33,7 @@ import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
 import org.jwcarman.pawl.TaskOutcome;
@@ -48,9 +49,10 @@ class VirtualTimeTest {
   record Ring() {}
 
   /** Rings a day after it is wound, and winds itself again. */
-  private static final class Alarm implements Decider<Integer, String, String, Ring> {
+  private static final class Alarm
+      implements Projection<Integer, String>, Decider<Integer, String, String, Ring> {
     @Override
-    public Integer initial() {
+    public Integer initial(String instanceId) {
       return 0;
     }
 
@@ -88,12 +90,15 @@ class VirtualTimeTest {
 
   private final TestableStateMachine<Integer, String, String> alarms =
       TestableStateMachine.of(
-          Pawl.on(new MemoryStorage(), new JacksonCodecFactory(new JsonMapper()))
+          Pawl.on(new MemoryBackend(), new JacksonCodecFactory(new JsonMapper()))
               .testable()
               .clock(time)
-              .stateMachine("alarms", new Alarm())
-              .taskHandler(new Bell())
-              .start());
+              .stateMachine("alarms")
+              .states(Integer.class, new Alarm()::initial)
+              .events(String.class, new Alarm()::apply)
+              .tasks(Ring.class, new Bell())
+              .decider(new Alarm())
+              .build());
 
   @Test
   void stops_at_each_moment_something_comes_due() {

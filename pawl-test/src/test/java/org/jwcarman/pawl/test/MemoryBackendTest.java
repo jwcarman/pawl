@@ -13,21 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.jwcarman.pawl;
+package org.jwcarman.pawl.test;
 
-import java.time.Instant;
+import org.jwcarman.pawl.store.Backend;
 
-/** Leaves every question to the state itself. */
-record SmartStateDecider<S extends SmartState<S, C, E, T>, C, E, T>(S initial)
-    implements Decider<S, C, E, T> {
+class MemoryBackendTest extends BackendContract {
 
-  @Override
-  public Decision<E, T> decide(S state, C command, Instant now) {
-    return state.decide(command, now);
-  }
+  private final Backend backend = new MemoryBackend();
 
   @Override
-  public S apply(S state, E event) {
-    return state.apply(event);
+  protected Backend backend() {
+    return backend;
   }
 }

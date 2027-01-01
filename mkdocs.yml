@@ -105,7 +105,7 @@ plugins:
           - guides/spring-boot.md: the starter, its beans, its one property, and Liquibase
           - guides/native-images.md: building a GraalVM native image with the starter
           - guides/observability.md: the metrics and traces pawl reports, and how traces are linked
-          - guides/storage.md: the Postgres tables, transactions, several servers, deleting old instances, snapshots, encryption, other stores
+          - guides/storage.md: the Postgres tables, transactions, several servers, deleting old instances, snapshots, encryption, other backends
           - guides/changing.md: changing rules and types while instances are part way through
 
 extra_css:

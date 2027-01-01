@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.util.List;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.examples.ExpenseMachine.Command;
 import org.jwcarman.pawl.examples.ExpenseMachine.Event;
 import org.jwcarman.pawl.examples.ExpenseMachine.State;
@@ -32,7 +33,8 @@ import org.jwcarman.pawl.examples.ExpenseMachine.Task;
  * <p>A reminder is a task that is due later. It is not called off when somebody answers: it comes
  * due, finds that the claim is settled and is ignored, so nobody is chased.
  */
-public final class ExpenseMachine implements Decider<State, Command, Event, Task> {
+public final class ExpenseMachine
+    implements Projection<State, Event>, Decider<State, Command, Event, Task> {
 
   static final int AUTO_APPROVE_BELOW_CENTS = 50_00;
   static final Duration REMIND_EVERY = Duration.ofDays(2);
@@ -119,7 +121,7 @@ public final class ExpenseMachine implements Decider<State, Command, Event, Task
   }
 
   @Override
-  public State initial() {
+  public State initial(String instanceId) {
     return new State.Empty();
   }
 

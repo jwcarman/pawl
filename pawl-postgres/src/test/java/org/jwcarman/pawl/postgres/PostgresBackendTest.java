@@ -20,6 +20,9 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.zaxxer.hikari.HikariDataSource;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
@@ -39,15 +42,16 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.Backing;
 import org.jwcarman.pawl.Backoff;
-import org.jwcarman.pawl.store.Change;
-import org.jwcarman.pawl.store.Ending;
-import org.jwcarman.pawl.store.SavedEvent;
+import org.jwcarman.pawl.Projection;
+import org.jwcarman.pawl.store.Backend;
+import org.jwcarman.pawl.store.EventStore;
 import org.jwcarman.pawl.store.SavedTask;
-import org.jwcarman.pawl.store.Storage;
-import org.jwcarman.pawl.store.Store;
-import org.jwcarman.pawl.test.StoreContract;
+import org.jwcarman.pawl.store.TaskStore;
+import org.jwcarman.pawl.test.BackendContract;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.DelegatingDataSource;
@@ -56,26 +60,60 @@ import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-class PostgresStorageTest extends StoreContract {
+class PostgresBackendTest extends BackendContract {
 
   @Override
-  protected Storage storage() {
+  protected Backend backend() {
     return Backing.postgres();
   }
 
+  private static final Codec<String> TEXT =
+      new Codec<>() {
+        @Override
+        public byte[] encode(String value) {
+          return value.getBytes(StandardCharsets.UTF_8);
+        }
+
+        @Override
+        public String decode(byte[] bytes) {
+          return new String(bytes, StandardCharsets.UTF_8);
+        }
+      };
+
+  private static EventStore<String, String> eventStore(Backend backend, String name) {
+    return backend.eventStore(name, Projection.of(id -> "", String::concat), TEXT, TEXT);
+  }
+
+  private static void append(Backend backend, String name, String event) {
+    EventStore<String, String> store = eventStore(backend, name);
+    inTransaction(
+        backend,
+        () -> {
+          store.append(store.lock("a"), List.of(event), Instant.EPOCH);
+        });
+  }
+
+  private static void inTransaction(Backend backend, Runnable work) {
+    backend.inTransaction(() -> {
+      work.run();
+      return null;
+    });
+  }
+
   @Test
-  void a_change_that_changes_its_own_instance_fails_and_writes_nothing() {
-    Store store = storage().open("nested-" + UUID.randomUUID());
-    store.update("a", before -> adding("first"));
-    assertThatThrownBy(() ->
-            store.update(
-                "a",
-                before -> {
-                  store.update("a", again -> adding("inner"));
-                  return adding("outer");
-                }))
+  void a_step_inside_a_step_on_the_same_instance_fails_and_writes_nothing() {
+    String name = "nested-" + UUID.randomUUID();
+    EventStore<String, String> store = eventStore(backend(), name);
+    append(backend(), name, "first");
+    Runnable nested =
+        () -> {
+          var before = store.lock("a");
+          append(backend(), name, "inner");
+          store.append(before, List.of("outer"), Instant.EPOCH);
+        };
+    assertThatThrownBy(() -> inTransaction(backend(), nested))
         .isInstanceOf(OptimisticLockingFailureException.class);
-    assertThat(store.events("a", 0)).hasSize(1);
+    assertThat(store.history("a")).hasSize(1);
   }
 
   /** As when an application has two databases, and mixes up what belongs to which. */
@@ -83,17 +121,44 @@ class PostgresStorageTest extends StoreContract {
   void a_transaction_manager_for_another_data_source_is_refused() {
     String name = "mixed-up-" + UUID.randomUUID();
     var elsewhere = new JdbcTransactionManager(new DelegatingDataSource(Backing.dataSource()));
-    Store store = new PostgresStorage(Backing.dataSource(), elsewhere).open(name);
+    var mixedUp = new PostgresBackend(Backing.dataSource(), elsewhere);
+    EventStore<String, String> store = eventStore(mixedUp, name);
+    TaskStore tasks = mixedUp.taskStore(name);
     assertThatIllegalStateException()
-        .isThrownBy(() -> store.update("a", before -> adding("one")))
+        .isThrownBy(() -> append(mixedUp, name, "one"))
         .withMessageContaining("transaction manager");
     assertThatIllegalStateException()
-        .isThrownBy(() -> store.tryUpdate("a", UUID.randomUUID(), (before, task) -> adding("one")))
+        .isThrownBy(() -> mixedUp.inTransaction(() -> store.tryLock("a")))
         .withMessageContaining("transaction manager");
     assertThatIllegalStateException()
-        .isThrownBy(() -> store.claim(Instant.EPOCH, 1))
+        .isThrownBy(() -> tasks.claim(Instant.EPOCH, 1))
         .withMessageContaining("transaction manager");
-    assertThat(storage().open(name).events("a", 0)).isEmpty();
+    assertThat(eventStore(backend(), name).history("a")).isEmpty();
+  }
+
+  @Test
+  void settings_for_a_state_machine_that_is_not_there_are_complained_of() {
+    var logger = (Logger) LoggerFactory.getLogger(PostgresBackend.class);
+    var logged = new ListAppender<ILoggingEvent>();
+    logged.start();
+    logger.addAppender(logged);
+    try {
+      var backend =
+          new PostgresBackend(
+                  Backing.dataSource(), new JdbcTransactionManager(Backing.dataSource()))
+              .revision("purchase", 2)
+              .revision("orders", 2);
+      eventStore(backend, "purchases");
+      eventStore(backend, "orders");
+      backend.starting();
+    } finally {
+      logger.detachAppender(logged);
+    }
+    assertThat(logged.list)
+        .extracting(ILoggingEvent::getFormattedMessage)
+        .containsExactly(
+            "there are snapshot settings for purchase, but no state machine of that name; there are"
+                + " [orders, purchases]");
   }
 
   /** They all say their name is PostgreSQL. Only what {@code version()} returns gives them away. */
@@ -106,13 +171,13 @@ class PostgresStorageTest extends StoreContract {
       throws SQLException {
     String name = "impostor-" + UUID.randomUUID();
     DataSource impostor = saying(version);
-    var storage = new PostgresStorage(impostor, new JdbcTransactionManager(impostor));
-    Store store = storage.open(name);
-    UUID task = UUID.randomUUID();
-    assertRefused(product, () -> store.update("a", before -> adding("one")));
-    assertRefused(product, () -> store.tryUpdate("a", task, (before, found) -> adding("one")));
-    assertRefused(product, () -> store.claim(Instant.EPOCH, 1));
-    assertThat(storage().open(name).events("a", 0)).isEmpty();
+    var backend = new PostgresBackend(impostor, new JdbcTransactionManager(impostor));
+    EventStore<String, String> store = eventStore(backend, name);
+    TaskStore tasks = backend.taskStore(name);
+    assertRefused(product, () -> append(backend, name, "one"));
+    assertRefused(product, () -> backend.inTransaction(() -> store.tryLock("a")));
+    assertRefused(product, () -> tasks.claim(Instant.EPOCH, 1));
+    assertThat(eventStore(backend(), name).history("a")).isEmpty();
   }
 
   private static void assertRefused(String product, ThrowingCallable use) {
@@ -141,22 +206,22 @@ class PostgresStorageTest extends StoreContract {
   void a_data_source_that_knows_about_transactions_will_do() {
     var aware = new TransactionAwareDataSourceProxy(Backing.dataSource());
     var manager = new JdbcTransactionManager(Backing.dataSource());
-    Store store = new PostgresStorage(aware, manager).open("aware-" + UUID.randomUUID());
-    store.update("a", before -> adding("one"));
-    assertThat(store.events("a", 0)).hasSize(1);
+    String name = "aware-" + UUID.randomUUID();
+    append(new PostgresBackend(aware, manager), name, "one");
+    assertThat(eventStore(backend(), name).history("a")).hasSize(1);
   }
 
   @Nested
   class A_remembered_task {
 
     private final String name = "remembered-" + UUID.randomUUID();
-    private final Store store = storage().open(name);
+    private final TaskStore store = backend().taskStore(name);
 
     private UUID remembered(String instanceId) {
-      UUID id = UUID.randomUUID();
       var task =
           new SavedTask(
-              id,
+              UUID.randomUUID(),
+              instanceId,
               0,
               "private".getBytes(StandardCharsets.UTF_8),
               new SavedTask.Limits(1, Duration.ofMinutes(1), Backoff.fixed(Duration.ofSeconds(1))),
@@ -165,12 +230,13 @@ class PostgresStorageTest extends StoreContract {
               Instant.EPOCH.plusSeconds(60),
               Optional.of("baggage: private"),
               new SavedTask.Progress(SavedTask.Status.AWAITING_REPLY, 1, Instant.EPOCH));
-      store.update(
-          instanceId, before -> written(List.of(event("asked")), List.of(task), Optional.empty()));
-      var memory = new Change.Fate.Remembered(Ending.ANSWERED, Instant.EPOCH);
-      store.update(
-          instanceId, id, (before, given) -> written(List.of(), List.of(), Optional.of(memory)));
-      return id;
+      inTransaction(
+          backend(),
+          () -> {
+            store.add(List.of(task));
+            store.save(task.over(SavedTask.Status.ANSWERED, Instant.EPOCH));
+          });
+      return task.id();
     }
 
     @Test
@@ -201,7 +267,7 @@ class PostgresStorageTest extends StoreContract {
             return elsewhere(() -> store.forget(Instant.now(), 10));
           });
       assertThat(forgotten).isEqualTo(1);
-      assertThat(store.ending("a", id, Instant.EPOCH.minusMillis(1))).contains(Ending.ANSWERED);
+      assertThat(store.find("a", id)).isPresent();
     }
 
     @Test
@@ -216,26 +282,15 @@ class PostgresStorageTest extends StoreContract {
     }
   }
 
-  private static SavedEvent event(String body) {
-    return new SavedEvent(Instant.EPOCH, body.getBytes(StandardCharsets.UTF_8));
-  }
-
-  private static Change<String> written(
-      List<SavedEvent> happened, List<SavedTask> created, Optional<Change.Fate> fate) {
-    return new Change<>(
-        "", Optional.of(new Change.Write(happened, Optional.empty(), created, fate)));
-  }
-
   @Test
   void an_instance_says_when_it_was_made_and_last_changed() {
     String name = "dated-" + UUID.randomUUID();
-    Store store = storage().open(name);
-    store.update("a", before -> adding("one"));
+    append(backend(), name, "one");
     List<Instant> first = dates(name);
     assertThat(first.getFirst())
         .isEqualTo(first.getLast())
         .isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
-    store.update("a", before -> adding("two"));
+    append(backend(), name, "two");
     List<Instant> second = dates(name);
     assertThat(second.getFirst()).isEqualTo(first.getFirst());
     assertThat(second.getLast()).isAfter(first.getLast());
@@ -250,13 +305,5 @@ class PostgresStorageTest extends StoreContract {
                 row.getTimestamp("created_at").toInstant(),
                 row.getTimestamp("updated_at").toInstant()))
         .single();
-  }
-
-  private static Change<String> adding(String body) {
-    var event = new SavedEvent(Instant.EPOCH, body.getBytes(StandardCharsets.UTF_8));
-    return new Change<>(
-        body,
-        Optional.of(
-            new Change.Write(List.of(event), Optional.empty(), List.of(), Optional.empty())));
   }
 }

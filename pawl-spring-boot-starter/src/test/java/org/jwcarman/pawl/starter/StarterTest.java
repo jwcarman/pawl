@@ -28,6 +28,7 @@ import org.jwcarman.pawl.AbandonedTask;
 import org.jwcarman.pawl.Decider;
 import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
+import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
@@ -52,9 +53,10 @@ class StarterTest {
 
   record Post(String to) {}
 
-  static class Parcels implements Decider<Parcel, Parcel, Parcel, Post> {
+  static class Parcels
+      implements Projection<Parcel, Parcel>, Decider<Parcel, Parcel, Parcel, Post> {
     @Override
-    public Parcel initial() {
+    public Parcel initial(String instanceId) {
       return Parcel.PACKED;
     }
 
@@ -91,7 +93,12 @@ class StarterTest {
   static class Application {
     @Bean
     StateMachine<Parcel, Parcel, Parcel> parcels(Pawl pawl) {
-      return pawl.stateMachine("parcels", new Parcels()).taskHandler(new Courier()).start();
+      return pawl.stateMachine("parcels")
+          .states(Parcel.class, new Parcels()::initial)
+          .events(Parcel.class, new Parcels()::apply)
+          .tasks(Post.class, new Courier())
+          .decider(new Parcels())
+          .build();
     }
   }
 

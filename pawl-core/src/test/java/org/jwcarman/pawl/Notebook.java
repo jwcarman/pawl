@@ -55,13 +55,15 @@ record Notebook(List<String> notes) implements SmartState<Notebook, String, Stri
     return new Notebook(longer);
   }
 
-  static Supplier<StateMachineBuilder<Notebook, String, String, Job>> servers(Clock clock) {
+  static Supplier<StateMachineBuilder.NeedsTaskHandler<Notebook, String, String, Job>> servers(
+      Clock clock) {
     return servers(new Shelf(), clock);
   }
 
-  static Supplier<StateMachineBuilder<Notebook, String, String, Job>> servers(
+  static Supplier<StateMachineBuilder.NeedsTaskHandler<Notebook, String, String, Job>> servers(
       Shelf shelf, Clock clock) {
-    return shelf.servers(clock, Decider.startingAt(new Notebook()));
+    Pawl pawl = Pawl.on(shelf, Shelf.JSON).clock(clock);
+    return () -> pawl.stateMachine("test").smartStates(Notebook.class, _ -> new Notebook());
   }
 
   @FunctionalInterface

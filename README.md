@@ -39,9 +39,10 @@ With Spring Boot, on Java 25 and Postgres 15 or later:
 ```java
 @Bean
 StateMachine<State, Command, Event> purchases(Pawl pawl, PurchaseTasks tasks) {
-  return pawl.stateMachine("purchases", new State.New())
-      .taskHandler(tasks)
-      .start();
+  return pawl.stateMachine("purchases")
+      .smartStates(State.class, id -> new State.New())
+      .tasks(tasks)
+      .build();
 }
 ```
 
@@ -68,7 +69,7 @@ can run, and kill.
 | `pawl-core` | Writing and running state machines |
 | `pawl-postgres` | Keeping them in Postgres |
 | `pawl-spring-boot-starter` | All of that, set up in a Spring Boot application |
-| `pawl-test` | Testing them without a database, and testing new stores |
+| `pawl-test` | Testing them without a database, and testing new backends |
 | `pawl-bom` | One version for all of them |
 | `pawl-example` | An application to try it with, which is not published |
 
