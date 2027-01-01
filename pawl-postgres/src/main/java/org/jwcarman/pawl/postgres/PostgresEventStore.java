@@ -74,7 +74,16 @@ record PostgresEventStore<S, E>(
       implements Current<S> {}
 
   /** A state as it was saved, and how many events led to it. */
-  private record Snapshot(int events, int revision, byte[] body) {
+  private static final class Snapshot {
+    private final int events;
+    private final int revision;
+    private final byte[] body;
+
+    private Snapshot(int events, int revision, byte[] body) {
+      this.events = events;
+      this.revision = revision;
+      this.body = body;
+    }
 
     static Optional<Snapshot> in(ResultSet row) throws SQLException {
       byte[] body = row.getBytes("state");
@@ -112,12 +121,12 @@ record PostgresEventStore<S, E>(
 
   /** Empty when it cannot be used, because the events can still say what it was. */
   private Optional<Loaded<S>> read(String instanceId, Snapshot snapshot) {
-    if (snapshot.revision() != snapshotting.revision()) {
+    if (snapshot.revision != snapshotting.revision()) {
       return Optional.empty();
     }
     try {
-      int events = snapshot.events();
-      return Optional.of(new Loaded<>(instanceId, states.decode(snapshot.body()), events, events));
+      int events = snapshot.events;
+      return Optional.of(new Loaded<>(instanceId, states.decode(snapshot.body), events, events));
     } catch (InvalidPayloadException | UnsupportedFormatException e) {
       LOG.warn(
           "could not read the saved state of {}/{}; applying its events again instead: {}",
