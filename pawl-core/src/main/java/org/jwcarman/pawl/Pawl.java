@@ -21,6 +21,8 @@ import java.time.Duration;
 import java.util.Objects;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.random.RandomGenerator;
+import org.jwcarman.codec.BoundCodecFactory;
+import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.store.Backend;
 
@@ -35,13 +37,32 @@ public final class Pawl implements AutoCloseable {
 
   private static final Duration USUAL_POLL_INTERVAL = Duration.ofSeconds(1);
 
+  private static final Codec<byte[]> PLAIN =
+      new Codec<>() {
+        @Override
+        public byte[] encode(byte[] written) {
+          return written;
+        }
+
+        @Override
+        public byte[] decode(byte[] written) {
+          return written;
+        }
+      };
+
   private final Backend backend;
   private final CodecFactory codecs;
+  private final BoundCodecFactory<? super Saved, byte[]> encryption;
   private final Surroundings surroundings;
 
-  private Pawl(Backend backend, CodecFactory codecs, Surroundings surroundings) {
+  private Pawl(
+      Backend backend,
+      CodecFactory codecs,
+      BoundCodecFactory<? super Saved, byte[]> encryption,
+      Surroundings surroundings) {
     this.backend = Objects.requireNonNull(backend, "backend must not be null");
     this.codecs = Objects.requireNonNull(codecs, "codecs must not be null");
+    this.encryption = Objects.requireNonNull(encryption, "encryption must not be null");
     this.surroundings = surroundings;
   }
 
@@ -55,13 +76,15 @@ public final class Pawl implements AutoCloseable {
    *     {@code codec-jackson}. What was saved with one may not be readable with another, so settle
    *     this first, and test with the same one. Its codecs must be safe to share between threads,
    *     and the messages of their exceptions may be logged, so should not quote the data. To
-   *     compress or encrypt everything, add that with {@link CodecFactory#andThen}. Ids, names,
-   *     versions, times and policies are saved as they are, because work is found by them.
+   *     compress everything, add that with {@link CodecFactory#andThen}. To encrypt it, see {@link
+   *     #encryption}. Ids, names, versions, times and policies are saved as they are, because work
+   *     is found by them.
    */
   public static Pawl on(Backend backend, CodecFactory codecs) {
     return new Pawl(
         backend,
         codecs,
+        _ -> PLAIN,
         new Surroundings(
             Clock.systemUTC(),
             () -> ThreadLocalRandom.current().nextLong(),
@@ -113,16 +136,37 @@ public final class Pawl implements AutoCloseable {
     surroundings.workers().close();
   }
 
+  /**
+   * Encrypts every state, event and task for the one place it belongs, so that it cannot be read if
+   * somebody moves it to another. {@code EnvelopeCodec} from {@code codec-crypto} does so like
+   * this:
+   *
+   * <pre>{@code
+   * Pawl.on(backend, codecs)
+   *     .encryption(EnvelopeCodec.builder(keys).buildBoundFactory(Saved::toBytes));
+   * }</pre>
+   *
+   * <p>Settle this before anything is saved: what was saved without it cannot be read with it. It
+   * is used while an instance is locked, so a key service that is asked every time slows everything
+   * down.
+   *
+   * @param encryption gives what to encrypt with for one thing that is saved. It comes after all
+   *     that the {@link CodecFactory} does, and must be safe to share between threads.
+   */
+  public Pawl encryption(BoundCodecFactory<? super Saved, byte[]> encryption) {
+    return new Pawl(backend, codecs, encryption, surroundings);
+  }
+
   /** What time it is. The clocks of servers sharing a database should agree. */
   public Pawl clock(Clock time) {
     Objects.requireNonNull(time, "time must not be null");
-    return new Pawl(backend, codecs, surroundings.withClock(time));
+    return new Pawl(backend, codecs, encryption, surroundings.withClock(time));
   }
 
   /** Where the jitter in a {@link Backoff} comes from. Must be safe to share between threads. */
   Pawl random(RandomGenerator source) {
     Objects.requireNonNull(source, "source must not be null");
-    return new Pawl(backend, codecs, surroundings.withRandom(source));
+    return new Pawl(backend, codecs, encryption, surroundings.withRandom(source));
   }
 
   /**
@@ -135,7 +179,7 @@ public final class Pawl implements AutoCloseable {
    */
   public Pawl observations(ObservationRegistry registry) {
     Objects.requireNonNull(registry, "registry must not be null");
-    return new Pawl(backend, codecs, surroundings.withObservations(registry));
+    return new Pawl(backend, codecs, encryption, surroundings.withObservations(registry));
   }
 
   /**
@@ -146,7 +190,7 @@ public final class Pawl implements AutoCloseable {
     if (interval.toMillis() < 1) {
       throw new IllegalArgumentException("the interval must be at least a millisecond");
     }
-    return new Pawl(backend, codecs, surroundings.withPollInterval(interval));
+    return new Pawl(backend, codecs, encryption, surroundings.withPollInterval(interval));
   }
 
   /**
@@ -156,7 +200,7 @@ public final class Pawl implements AutoCloseable {
    * jitter, so that a test does the same thing every time.
    */
   public Pawl testable() {
-    return new Pawl(backend, codecs, surroundings.forTesting());
+    return new Pawl(backend, codecs, encryption, surroundings.forTesting());
   }
 
   /**
@@ -167,6 +211,7 @@ public final class Pawl implements AutoCloseable {
    */
   public StateMachineBuilder.NeedsState stateMachine(String name) {
     Ids.requireValid("a state machine's name", name);
-    return new StateMachineBuilder.NeedsState(new Basis(name, backend, codecs, surroundings));
+    return new StateMachineBuilder.NeedsState(
+        new Basis(name, backend, codecs, encryption, surroundings));
   }
 }

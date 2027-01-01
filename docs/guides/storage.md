@@ -180,55 +180,130 @@ Or write a `SnapshotStrategy` of your own. It changes how fast a state machine i
 
 ## Compressing and encrypting
 
-Saved as JSON, states, events and tasks are text that anyone with access to the database can read. Add
-compression and encryption to the `CodecFactory` you give `Pawl`. They come from
-[Codec](https://jwcarman.org/codec/), which has several to choose from. These two are in `codec-transforms`
-and `codec-crypto`:
+Saved as JSON, states, events and tasks are text that anyone with access to the database can read. Compression
+goes on the `CodecFactory` you give `Pawl`, and encryption on the `Pawl`. Both come from
+[Codec](https://jwcarman.org/codec/), here from `codec-transforms` and `codec-crypto`:
 
 ```java
+import org.jwcarman.codec.crypto.EnvelopeCodec;
+import org.jwcarman.codec.crypto.JceDataKeyProvider;
+import org.jwcarman.codec.transform.compress.GzipCodec;
+import org.jwcarman.pawl.Saved;
+
 var keys = new JceDataKeyProvider("2026", Map.of("2026", key));
-var encryption = EnvelopeCodec.builder(keys).build();
 
 var pawl =
-    Pawl.on(
-        backend,
-        codecs.andThen(new GzipCodec()).andThen(encryption));
+    Pawl.on(backend, codecs.andThen(new GzipCodec()))
+        .encryption(
+            EnvelopeCodec.builder(keys)
+                .buildBoundFactory(Saved::toBytes));
 ```
 
-Add compression first and encryption last. Encrypted bytes do not get any smaller. With Spring Boot, do this
-with [a customizer](spring-boot.md#compressing-and-encrypting).
+Encryption always comes last, because encrypted bytes do not get any smaller. With Spring Boot,
+[declare it as a bean](spring-boot.md#compressing-and-encrypting).
+
+Every event, state and task is encrypted for the one place it belongs. `Saved` says which: the state machine, the
+instance, and the version or the task's id. Somebody who can write to your tables but has no key cannot move an event
+to another instance, put events in another order, pass off an old state as the latest, or give one task the work of
+another. Pawl refuses what was moved, and works a state out from its events again. They can still delete rows, and
+Pawl cannot tell if the newest events of an instance are gone.
 
 Everything else stays readable, because work is found by it: the names of state machines, instance and task
 ids, times, attempts and retry policies. So keep private data out of instance ids. If you use tracing,
 [the trace's headers](observability.md#traces-that-outlive-a-request) are readable too.
 
-Every server needs the same transform. One that cannot read a task leaves it alone and logs an error, as
-it does with [a task from a newer version](changing.md#tasks-that-cannot-be-read).
+Every server needs the same transform and the same keys. One that cannot read a task leaves it alone and logs an
+error, as it does with [a task from a newer version](changing.md#tasks-that-cannot-be-read).
 
-If your transform calls a key service, an outage there is like losing the database. `tell` and `reply` throw
-and save nothing, and tasks wait until it is back. A task that was being performed at the time cannot
-save its answer, so that attempt is lost and the task may be performed again.
+### A key service
+
+A remote key service is slow beside the database, and Pawl needs a key while it has an instance locked. Have your
+`DataKeyProvider` and its strategy reuse keys, for writing **and** for reading. This is how long things took with a
+key service that answers in 5 ms:
+
+| | One `tell` | The state from 50 events, without a snapshot |
+|---|---|---|
+| Not encrypted | 0.6 ms | 0.3 ms |
+| A local key | 0.7 ms | 0.8 ms |
+| A key service asked every time, as it is unless told otherwise | 27 ms | 310 ms |
+| With `BoundedDataKeyStrategy`, which reuses keys for writing | 8 ms | 310 ms |
+| And a `DataKeyProvider` that also remembers what it unwrapped | 0.6 ms | 0.4 ms |
+
+```java
+EnvelopeCodec.builder(keys)
+    .strategy(
+        new BoundedDataKeyStrategy(1 << 20, Duration.ofMinutes(5)))
+    .buildBoundFactory(Saved::toBytes);
+```
+
+Codec says [what such a provider must see to](https://jwcarman.org/codec/guides/encryption/#implementing-datakeyprovider-against-a-kms),
+and when not to reuse keys. While a server remembers a key, it can go on reading after the key service would refuse it,
+and the service's log does not show each read. So remember keys for minutes, not for good.
+
+An outage of the key service is like losing the database. `tell` and `reply` throw and save nothing, and tasks wait
+until it is back. A task that was being performed at the time cannot save its answer, so that attempt is lost and the
+task may be performed again.
+
+### Changing keys
+
+`EnvelopeCodec` notes which key it used, so new values can use a new key while old ones are read with theirs. Codec's
+guide to [encryption](https://jwcarman.org/codec/guides/encryption/#key-rotation-via-keyids) shows how.
+
+**Keep an old key for as long as anything encrypted with it is in the database.** Pawl never rewrites an event, so that
+is as long as the instance. Without the key its history cannot be read, and its tasks wait, with an error in the log
+each minute.
+
+### Bulla
+
+[Bulla](https://jwcarman.org/bulla/) has key services built in, with `BullaBoundCodecFactory` from `codec-bulla`. It is
+experimental until it has had an outside review. It never remembers a key, so a remote key service is asked every time.
+Use it with local keys, or where a `tell` may take as long as in the third row above.
+
+```java
+import org.jwcarman.bulla.Kind;
+import org.jwcarman.codec.bulla.BullaBoundCodecFactory;
+
+var kind =
+    Kind.ofBytes("acme.pawl", Saved.class)
+        .context(
+            "saved",
+            saved ->
+                Base64.getEncoder()
+                    .encodeToString(saved.toBytes()))
+        .unsigned();
+
+var pawl =
+    Pawl.on(backend, codecs)
+        .encryption(BullaBoundCodecFactory.of(bulla, kind));
+```
 
 ### Changing it later
 
 A saved value does not say how it was transformed, so what is already saved cannot be read after a change of
-transform. If you may ever change it, start with `VersionedCodec` from `codec-versioned`, even with a single version. It marks
-each value with the version that wrote it:
+transform. That includes starting to encrypt. If you may ever change it, start with `VersionedCodec` from
+`codec-versioned`, even with a single version. It marks each value with the version that wrote it:
 
 ```java
-Codec<byte[]> transform =
-    VersionedCodec.<byte[]>builder()
-        .version(1, new GzipCodec())
-        .version(2, new GzipCodec().andThen(encryption))
-        .writing(2)
-        .build();
+BoundCodecFactory<Saved, byte[]> encryption =
+    EnvelopeCodec.builder(keys).buildBoundFactory(Saved::toBytes);
+
+var pawl =
+    Pawl.on(backend, codecs)
+        .encryption(
+            saved ->
+                VersionedCodec.<byte[]>builder()
+                    .version(1, new GzipCodec())
+                    .version(
+                        2,
+                        new GzipCodec().andThen(encryption.create(saved)))
+                    .writing(2)
+                    .build());
 ```
+
+While version 1 can still be read, somebody who can write to your tables can add values that are not encrypted.
 
 Deploy a new version in two steps. First add it on every server, still `writing` the old one. Then change
 `writing`. Keep the old versions for as long as anything saved with them remains.
-
-`EnvelopeCodec` notes which key it used, so a new key does not need a new version. Codec's guide to
-[encryption](https://jwcarman.org/codec/guides/encryption/) shows how to change one.
 
 ## Something other than JSON
 

@@ -16,7 +16,7 @@
 package org.jwcarman.pawl;
 
 import java.util.Objects;
-import org.jwcarman.codec.Codec;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.pawl.store.Backend;
 import org.jwcarman.specular.TypeRef;
@@ -24,7 +24,12 @@ import org.jwcarman.specular.TypeRef;
 /**
  * What is settled about a state machine before anything in it is: its name, and where it is kept.
  */
-record Basis(String name, Backend backend, CodecFactory codecs, Surroundings surroundings) {
+record Basis(
+    String name,
+    Backend backend,
+    CodecFactory codecs,
+    BoundCodecFactory<? super Saved, byte[]> encryption,
+    Surroundings surroundings) {
 
   /**
    * What a class is, if that says all there is to know. What is in a {@code List} it does not, and
@@ -49,9 +54,9 @@ record Basis(String name, Backend backend, CodecFactory codecs, Surroundings sur
   /**
    * @param what its values are, for a message
    */
-  <X> Codec<X> codec(String what, TypeRef<X> type) {
+  <R extends Saved, X> BoundCodecFactory<R, X> codec(String what, TypeRef<X> type) {
     Objects.requireNonNull(type, () -> "the type of the " + what + " must not be null");
-    Codec<X> codec = codecs.create(type);
-    return surroundings.testable() ? new CheckedCodec<>(what, codec) : codec;
+    BoundCodecFactory<R, X> bound = codecs.create(type).andThenBound(encryption);
+    return surroundings.testable() ? saved -> new CheckedCodec<>(what, bound.create(saved)) : bound;
   }
 }

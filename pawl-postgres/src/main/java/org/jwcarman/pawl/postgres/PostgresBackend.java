@@ -25,8 +25,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import javax.sql.DataSource;
-import org.jwcarman.codec.Codec;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.pawl.Projection;
+import org.jwcarman.pawl.Saved;
 import org.jwcarman.pawl.snapshot.SnapshotStrategy;
 import org.jwcarman.pawl.store.Backend;
 import org.jwcarman.pawl.store.EventStore;
@@ -132,7 +133,10 @@ public final class PostgresBackend implements Backend {
 
   @Override
   public <S, E> EventStore<S, E> eventStore(
-      String stateMachine, Projection<S, E> projection, Codec<S> states, Codec<E> events) {
+      String stateMachine,
+      Projection<S, E> projection,
+      BoundCodecFactory<Saved.Snapshot, S> states,
+      BoundCodecFactory<Saved.Event, E> events) {
     made.add(stateMachine);
     return new PostgresEventStore<>(
         stateMachine, database, projection, states, events, snapshottingOf(stateMachine));

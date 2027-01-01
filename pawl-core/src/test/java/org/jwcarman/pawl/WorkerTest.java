@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -360,6 +361,7 @@ class WorkerTest {
       store.add(
           List.of(
               Task.create(
+                      UUID.randomUUID(),
                       "a",
                       0,
                       new byte[0],

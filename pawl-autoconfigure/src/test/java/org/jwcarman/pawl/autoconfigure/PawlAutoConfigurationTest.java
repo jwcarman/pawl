@@ -17,8 +17,12 @@ package org.jwcarman.pawl.autoconfigure;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.InstanceOfAssertFactories.STRING;
 import static org.awaitility.Awaitility.await;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import io.micrometer.observation.ObservationRegistry;
 import java.time.Clock;
 import java.time.Duration;
@@ -28,9 +32,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.CodecFactory;
 import org.jwcarman.codec.autoconfigure.CodecFactoryCustomizer;
@@ -42,6 +51,7 @@ import org.jwcarman.pawl.Decision;
 import org.jwcarman.pawl.Pawl;
 import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.Saved;
 import org.jwcarman.pawl.StateMachine;
 import org.jwcarman.pawl.TaskContext;
 import org.jwcarman.pawl.TaskHandler;
@@ -54,6 +64,7 @@ import org.jwcarman.pawl.store.TaskStore;
 import org.jwcarman.pawl.test.MemoryBackend;
 import org.jwcarman.pawl.test.VirtualTime;
 import org.jwcarman.specular.TypeRef;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 import org.springframework.beans.factory.NoUniqueBeanDefinitionException;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
@@ -266,6 +277,150 @@ class PawlAutoConfigurationTest {
         });
   }
 
+  private final Logger logger = (Logger) LoggerFactory.getLogger(PawlAutoConfiguration.class);
+  private final ListAppender<ILoggingEvent> logged = new ListAppender<>();
+
+  @BeforeEach
+  void listen() {
+    logged.start();
+    logger.addAppender(logged);
+  }
+
+  @AfterEach
+  void stopListening() {
+    logger.detachAppender(logged);
+  }
+
+  private List<String> warnings() {
+    return logged.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+  }
+
+  /** Puts where a value belongs before it. */
+  private record Marked(Saved place) implements Codec<byte[]> {
+    @Override
+    public byte[] encode(byte[] value) {
+      return (place + new String(value, UTF_8)).getBytes(UTF_8);
+    }
+
+    @Override
+    public byte[] decode(byte[] bytes) {
+      return new String(bytes, UTF_8).substring(place.toString().length()).getBytes(UTF_8);
+    }
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  static class Encrypted {
+    @Bean
+    BoundCodecFactory<Saved, byte[]> encryption() {
+      return Marked::new;
+    }
+
+    /** For rows of the application's own. */
+    @Bean
+    BoundCodecFactory<Long, byte[]> encryptionOfSomethingElse() {
+      return _ -> {
+        throw new AssertionError("this is not for Pawl");
+      };
+    }
+  }
+
+  /** For anything at all, so for what Pawl saves too. */
+  @Configuration(proxyBeanMethods = false)
+  static class EncryptedWithAnything {
+    @Bean
+    BoundCodecFactory<Object, byte[]> encryption() {
+      return place -> new Marked((Saved) place);
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(classes = {Encrypted.class, EncryptedWithAnything.class})
+  void what_is_saved_is_encrypted_by_a_bean_for_it(Class<?> configuration) {
+    var backend = new MemoryBackend();
+    withDatabase
+        .withBean(Backend.class, () -> backend)
+        .withUserConfiguration(configuration)
+        .run(context -> {
+          tellDiary(context.getBean(Pawl.class));
+          assertThat(asSaved(backend).history("a"))
+              .extracting(Recorded::event)
+              .containsExactly(new Saved.Event("diaries", "a", 1) + "\"hello\"");
+        });
+    assertThat(warnings()).isEmpty();
+  }
+
+  private static void tellDiary(Pawl pawl) {
+    var diaries =
+        pawl.testable()
+            .stateMachine("diaries")
+            .states(String.class, new Diary()::initial)
+            .events(String.class, new Diary()::apply)
+            .tasks(String.class, new Nothing())
+            .decider(new Diary())
+            .build();
+    diaries.tell("a", "hello");
+    assertThat(diaries.state("a")).isEqualTo("hello");
+  }
+
+  /** None can encrypt everything that Pawl saves. */
+  @Configuration(proxyBeanMethods = false)
+  static class EncryptedByTheWrongType {
+    @Bean
+    BoundCodecFactory<Saved.Event, byte[]> onlyEvents() {
+      return Marked::new;
+    }
+
+    @Bean
+    BoundCodecFactory<Long, byte[]> rows() {
+      return _ -> {
+        throw new AssertionError("this is not for Pawl");
+      };
+    }
+  }
+
+  @Test
+  void beans_that_cannot_encrypt_for_it_are_warned_of() {
+    withDatabase
+        .withBean(Backend.class, MemoryBackend::new)
+        .withUserConfiguration(EncryptedByTheWrongType.class)
+        .run(context -> assertThat(context).hasSingleBean(Pawl.class));
+    assertThat(warnings())
+        .singleElement(STRING)
+        .contains("does not encrypt", "onlyEvents, rows", "BoundCodecFactory<Saved, byte[]>");
+  }
+
+  @Test
+  void says_nothing_of_encryption_if_there_is_none() {
+    withDatabase
+        .withBean(Backend.class, MemoryBackend::new)
+        .run(context -> assertThat(context).hasSingleBean(Pawl.class));
+    assertThat(warnings()).isEmpty();
+  }
+
+  @Configuration(proxyBeanMethods = false)
+  static class EncryptedTwice {
+    @Bean
+    BoundCodecFactory<Saved, byte[]> one() {
+      return Marked::new;
+    }
+
+    @Bean
+    BoundCodecFactory<Saved, byte[]> other() {
+      return Marked::new;
+    }
+  }
+
+  @Test
+  void two_beans_to_encrypt_with_are_an_error() {
+    withDatabase
+        .withBean(Backend.class, MemoryBackend::new)
+        .withUserConfiguration(EncryptedTwice.class)
+        .run(context ->
+            assertThat(context)
+                .getFailure()
+                .hasRootCauseInstanceOf(NoUniqueBeanDefinitionException.class));
+  }
+
   /** Whatever text is there, rather than what it stands for. */
   private static EventStore<String, String> asSaved(Backend backend) {
     Codec<String> text =
@@ -280,7 +435,7 @@ class PawlAutoConfigurationTest {
             return new String(bytes, UTF_8);
           }
         };
-    return backend.eventStore("diaries", new Diary(), text, text);
+    return backend.eventStore("diaries", new Diary(), _ -> text, _ -> text);
   }
 
   @Test
@@ -427,7 +582,10 @@ class PawlAutoConfigurationTest {
   private record Broken(Backend backend) implements Backend {
     @Override
     public <S, E> EventStore<S, E> eventStore(
-        String stateMachine, Projection<S, E> projection, Codec<S> states, Codec<E> events) {
+        String stateMachine,
+        Projection<S, E> projection,
+        BoundCodecFactory<Saved.Snapshot, S> states,
+        BoundCodecFactory<Saved.Event, E> events) {
       return backend.eventStore(stateMachine, projection, states, events);
     }
 

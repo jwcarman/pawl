@@ -22,13 +22,16 @@ import static org.jwcarman.pawl.postgres.Database.utc;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.codec.Codec;
 import org.jwcarman.codec.InvalidPayloadException;
 import org.jwcarman.codec.UnsupportedFormatException;
 import org.jwcarman.pawl.Projection;
 import org.jwcarman.pawl.Recorded;
+import org.jwcarman.pawl.Saved;
 import org.jwcarman.pawl.store.Current;
 import org.jwcarman.pawl.store.EventStore;
 import org.slf4j.Logger;
@@ -50,8 +53,8 @@ record PostgresEventStore<S, E>(
     String name,
     Database database,
     Projection<S, E> projection,
-    Codec<S> states,
-    Codec<E> events,
+    BoundCodecFactory<Saved.Snapshot, S> states,
+    BoundCodecFactory<Saved.Event, E> events,
     Snapshotting snapshotting)
     implements EventStore<S, E> {
 
@@ -125,8 +128,9 @@ record PostgresEventStore<S, E>(
       return Optional.empty();
     }
     try {
-      int events = snapshot.events;
-      return Optional.of(new Loaded<>(instanceId, states.decode(snapshot.body), events, events));
+      int version = snapshot.events;
+      S state = stateCodec(instanceId, version).decode(snapshot.body);
+      return Optional.of(new Loaded<>(instanceId, state, version, version));
     } catch (InvalidPayloadException | UnsupportedFormatException e) {
       LOG.warn(
           "could not read the saved state of {}/{}; applying its events again instead: {}",
@@ -163,10 +167,20 @@ record PostgresEventStore<S, E>(
             WHERE state_machine = ? AND instance_id = ? AND seq >= ? AND seq < ? ORDER BY seq
             """)
         .params(name, instanceId, from, to)
-        .query((row, n) ->
-            new Recorded<>(
-                row.getInt("seq") + 1, instant(row, "at"), events.decode(row.getBytes("body"))))
+        .query((row, n) -> {
+          int version = row.getInt("seq") + 1;
+          E event = eventCodec(instanceId, version).decode(row.getBytes("body"));
+          return new Recorded<>(version, instant(row, "at"), event);
+        })
         .list();
+  }
+
+  private Codec<S> stateCodec(String instanceId, int version) {
+    return states.create(new Saved.Snapshot(name, instanceId, version));
+  }
+
+  private Codec<E> eventCodec(String instanceId, int version) {
+    return events.create(new Saved.Event(name, instanceId, version));
   }
 
   @Override
@@ -213,9 +227,13 @@ record PostgresEventStore<S, E>(
     int last = before instanceof Loaded<S> loaded ? loaded.snapshot() : 0;
     Optional<byte[]> snapshot =
         snapshotting.strategy().shouldSnapshot(state, version - last)
-            ? Optional.of(states.encode(state))
+            ? Optional.of(stateCodec(instanceId, version).encode(state))
             : Optional.empty();
-    List<byte[]> bodies = happened.stream().<byte[]>map(events::encode).toList();
+    List<byte[]> bodies = new ArrayList<>();
+    for (E event : happened) {
+      int reached = before.version() + bodies.size() + 1;
+      bodies.add(eventCodec(instanceId, reached).encode(event));
+    }
     requireOne(
         before.version() == 0
             ? create(instanceId, version, snapshot, now, bodies.getFirst())

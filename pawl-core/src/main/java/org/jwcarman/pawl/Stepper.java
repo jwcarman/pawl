@@ -21,9 +21,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
-import org.jwcarman.codec.Codec;
 import org.jwcarman.pawl.store.Backend;
 import org.jwcarman.pawl.store.Current;
 import org.jwcarman.pawl.store.EventStore;
@@ -41,7 +41,7 @@ final class Stepper<S, C, E, T> {
   private final Backend backend;
   private final EventStore<S, E> eventStore;
   private final TaskStore taskStore;
-  private final Codec<T> tasks;
+  private final TaskCodec<T> tasks;
   private final Clock clock;
   private final List<Runnable> listeners = new CopyOnWriteArrayList<>();
 
@@ -51,7 +51,7 @@ final class Stepper<S, C, E, T> {
       Backend backend,
       EventStore<S, E> eventStore,
       TaskStore taskStore,
-      Codec<T> tasks,
+      TaskCodec<T> tasks,
       Clock clock) {
     this.decider = decider;
     this.handler = handler;
@@ -99,11 +99,13 @@ final class Stepper<S, C, E, T> {
       String instanceId, List<Decision.Planned<T>> planned, Instant now, Optional<String> trace) {
     List<SavedTask> created = new ArrayList<>();
     for (Decision.Planned<T> plan : planned) {
+      UUID id = UUID.randomUUID();
       created.add(
           Task.create(
+              id,
               instanceId,
               created.size(),
-              tasks.encode(plan.task()),
+              tasks.encode(instanceId, id, plan.task()),
               plan.when(),
               handler.policyFor(plan.task()),
               now,

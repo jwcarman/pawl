@@ -16,8 +16,9 @@
 package org.jwcarman.pawl.store;
 
 import java.util.function.Supplier;
-import org.jwcarman.codec.Codec;
+import org.jwcarman.codec.BoundCodecFactory;
 import org.jwcarman.pawl.Projection;
+import org.jwcarman.pawl.Saved;
 
 /**
  * Somewhere that state machines can be kept. It supplies both halves of what is kept, the events
@@ -34,11 +35,16 @@ import org.jwcarman.pawl.Projection;
 public interface Backend {
 
   /**
-   * @param states for a backend that saves states, so as not to apply every event each time. One
-   *     that does not has no use for it.
+   * @param states gives the codec for one state. Only for a backend that saves states, so as not to
+   *     apply every event each time.
+   * @param events gives the codec for one event, which can only be read as the version it was
+   *     written as
    */
   <S, E> EventStore<S, E> eventStore(
-      String stateMachine, Projection<S, E> projection, Codec<S> states, Codec<E> events);
+      String stateMachine,
+      Projection<S, E> projection,
+      BoundCodecFactory<Saved.Snapshot, S> states,
+      BoundCodecFactory<Saved.Event, E> events);
 
   TaskStore taskStore(String stateMachine);
 
