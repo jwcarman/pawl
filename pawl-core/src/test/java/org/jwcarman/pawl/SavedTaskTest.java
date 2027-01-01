@@ -544,12 +544,14 @@ class SavedTaskTest {
 
     @Test
     void is_abandoned_at_its_deadline() {
+      var brief = working(TaskPolicy.once().totalTimeout(Duration.ofMinutes(5)));
+      var notebooks = Notebook.servers(shelf, time).get().tasks(brief).testable();
       notebooks.tell("stuck-3", "do ship");
       shelf.spoilTasks();
-      time.elapse(Duration.ofDays(7).minusMinutes(1), notebooks);
-      assertThat(jobs.abandoned).isEmpty();
+      time.elapse(Duration.ofMinutes(4), notebooks);
+      assertThat(brief.abandoned).isEmpty();
       time.elapse(Duration.ofMinutes(1), notebooks);
-      assertThat(jobs.abandoned)
+      assertThat(brief.abandoned)
           .singleElement()
           .isInstanceOfSatisfying(
               AbandonedTask.Unreadable.class,

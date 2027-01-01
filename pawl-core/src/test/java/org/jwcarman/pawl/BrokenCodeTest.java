@@ -133,7 +133,7 @@ class BrokenCodeTest {
       for (int i = 0; i < 20; i++) {
         String id = "ok-" + i;
         notebooks.tell(id, "do ship");
-        await().until(() -> notebooks.state(id).notes().contains("done"));
+        await().pollInterval(OFTEN).until(() -> notebooks.state(id).notes().contains("done"));
       }
       assertThat(handler.toldOfSpoil).hasValue(1);
       time.advance(Duration.ofMinutes(1));

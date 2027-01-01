@@ -54,7 +54,15 @@ public final class MemoryBackend implements Backend {
 
   private record Standing<S>(String instanceId, S state, int version) implements Current<S> {}
 
-  private record SavedEvent(Instant at, byte[] body) {}
+  private static final class SavedEvent {
+    private final Instant at;
+    private final byte[] body;
+
+    private SavedEvent(Instant at, byte[] body) {
+      this.at = at;
+      this.body = body;
+    }
+  }
 
   /** What one thread has locked and written, and nobody else can see yet. */
   private static final class Transaction {
@@ -150,16 +158,14 @@ public final class MemoryBackend implements Backend {
 
   private void lock(Key key) {
     synchronized (monitor) {
-      boolean interrupted = false;
       while (!tryLock(key)) {
         try {
           monitor.wait();
         } catch (InterruptedException _) {
-          interrupted = true;
+          // Waits on all the same, and leaves it to the caller to notice.
+          lock(key);
+          Thread.currentThread().interrupt();
         }
-      }
-      if (interrupted) {
-        Thread.currentThread().interrupt();
       }
     }
   }
@@ -211,7 +217,7 @@ public final class MemoryBackend implements Backend {
     public List<Recorded<E>> history(String instanceId) {
       List<Recorded<E>> history = new ArrayList<>();
       for (SavedEvent event : saved(instanceId)) {
-        history.add(new Recorded<>(history.size() + 1, event.at(), codec.decode(event.body())));
+        history.add(new Recorded<>(history.size() + 1, event.at, codec.decode(event.body)));
       }
       return history;
     }
