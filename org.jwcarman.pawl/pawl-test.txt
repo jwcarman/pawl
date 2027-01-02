@@ -19,7 +19,7 @@ classPath:
 - {name: org.jwcarman.pawl.DefaultStateMachine$1, hash: 1864035949, hierarchicalHash: 9f57e4a0}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Observations, hash: 574018649, hierarchicalHash: 2236d459}
-- {name: org.jwcarman.pawl.Pawl, hash: 3235282292, hierarchicalHash: c0d67d74}
+- {name: org.jwcarman.pawl.Pawl, hash: 717061548, hierarchicalHash: 2abd7dac}
 - {name: org.jwcarman.pawl.PawlTracing, hash: 3141022468, hierarchicalHash: bb383304}
 - {name: org.jwcarman.pawl.Projection, hash: 1328057284, hierarchicalHash: 4f288bc4}
 - {name: org.jwcarman.pawl.Projection$1, hash: 1399936411, hierarchicalHash: a299e15f}
@@ -63,8 +63,8 @@ classPath:
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
 - {name: org.jwcarman.pawl.Trouble$Unquoted, hash: 509990338, hierarchicalHash: f28d42a1}
 - {name: org.jwcarman.pawl.Worker, hash: 2622820207, hierarchicalHash: 9c550f6f}
-- {name: org.jwcarman.pawl.WorkerGroup, hash: 2959291869, hierarchicalHash: b06335dd}
-- {name: org.jwcarman.pawl.WorkerGroup$Phase, hash: 3241087179, hierarchicalHash: 1719246a8}
+- {name: org.jwcarman.pawl.WorkerGroup, hash: 4174732846, hierarchicalHash: f8d55e2e}
+- {name: org.jwcarman.pawl.WorkerGroup$Phase, hash: 3241087179, hierarchicalHash: 1ba046ef9}
 - {name: org.jwcarman.pawl.store.Backend, hash: 2882017603, hierarchicalHash: abc81943}
 - {name: org.jwcarman.pawl.store.Current, hash: 3911600697, hierarchicalHash: e9264a39}
 - {name: org.jwcarman.pawl.store.EventStore, hash: 1098978839, hierarchicalHash: '41811617'}
