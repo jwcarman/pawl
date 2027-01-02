@@ -95,7 +95,10 @@ final class WorkerGroup {
     // All of them first, so that they finish side by side and not one after another.
     List<Worker> stopped = stopAll();
     stopped.forEach(Worker::close);
-    closed(stopped);
+    // Whoever was interrupted did not see them finish, so that is left to the next to close this.
+    if (!Thread.currentThread().isInterrupted()) {
+      closed(stopped);
+    }
   }
 
   /** At one go, or another start could come between, and its workers be taken for these. */

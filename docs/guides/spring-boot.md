@@ -102,6 +102,11 @@ Or declare your own `Pawl` to settle everything yourself. The starter then leave
 starts and closes it. You can have several, for two databases say: each is started. When the application stops,
 they all stop taking tasks before the starter waits for any of them to finish.
 
+That wait can be as long as the longest attempt timeout of a task that is running, and
+`spring.lifecycle.timeout-per-shutdown-phase` does not shorten it. If whatever runs your application kills it after a
+while, allow more than that. A task that is cut off is not lost: its attempt counts as failed, and it is
+tried again if its policy allows another.
+
 ### How it is saved
 
 Everything is saved with your application's `CodecFactory` bean. The starter brings

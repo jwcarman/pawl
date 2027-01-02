@@ -27,6 +27,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.Semaphore;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.DisplayNameGenerator;
@@ -43,14 +44,19 @@ class PawlStopTest {
   private final Pawl pawl = Pawl.on(new Shelf(), Shelf.JSON).pollEvery(Duration.ofMillis(5));
   private final BlockingQueue<String> performed = new LinkedBlockingQueue<>();
   private final CountDownLatch finish = new CountDownLatch(1);
+  private final Semaphore finished = new Semaphore(0);
 
   @AfterEach
   void leave_nothing_running() {
     finish.countDown();
+    finished.release();
     pawl.close();
   }
 
-  /** Its "hold" goes on until {@link #finish}. */
+  /**
+   * Its "hold" goes on until {@link #finish}, and its "cling" until {@link #finished}, even if
+   * interrupted.
+   */
   private StateMachine<Notebook, String, String> notebooks(Pawl on, String name) {
     var jobs =
         new Notebook.Jobs(
@@ -59,6 +65,9 @@ class PawlStopTest {
               performed.add(context.instanceId());
               if (job.name().equals("hold")) {
                 finish.await();
+              } else if (job.name().equals("cling")) {
+                finished.acquireUninterruptibly();
+                finished.release();
               }
               return TaskOutcome.tell("done");
             });
@@ -209,6 +218,46 @@ class PawlStopTest {
     pawl.start();
     notebooks.tell("a", "do ship");
     assertThat(performed.take()).isEqualTo("a");
+  }
+
+  @Test
+  void somebody_who_gives_up_closing_leaves_it_to_be_closed() throws Exception {
+    var notebooks = notebooks(pawl, "notebooks");
+    pawl.start();
+    notebooks.tell("held", "do cling");
+    assertThat(performed.take()).isEqualTo("held");
+    Thread impatient = closing();
+    impatient.interrupt();
+    impatient.join();
+    assertThatIllegalStateException().isThrownBy(pawl::start);
+    Thread closer = closing();
+    assertThat(closer.join(Duration.ofMillis(200))).isFalse();
+    finished.release();
+    closer.join();
+    assertThatNoException().isThrownBy(pawl::start);
+  }
+
+  /** However late the other is, it must not take the new worker for the one it was closing. */
+  @Test
+  void can_be_started_again_while_somebody_else_is_still_returning_from_a_close() throws Exception {
+    try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
+      for (int round = 0; round < 500; round++) {
+        Pawl raced = Pawl.on(new Shelf(), Shelf.JSON).pollEvery(Duration.ofMillis(5));
+        var notebooks = notebooks(raced, "raced");
+        raced.start();
+        var one = threads.submit(raced::close);
+        var other = threads.submit(raced::close);
+        while (!one.isDone() && !other.isDone()) {
+          Thread.onSpinWait();
+        }
+        raced.start();
+        one.get();
+        other.get();
+        raced.close();
+        notebooks.tell("a", "do ship");
+      }
+    }
+    assertNothingIsPerformed();
   }
 
   /** Whoever comes first, nothing is left running once all of those closing have returned. */
