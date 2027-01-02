@@ -6,6 +6,11 @@ All notable changes to Pawl are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2027-01-01
+
+The tables are as they were in 0.4.0, and without encryption so is what is saved in them. Servers on 0.4.0 and on 0.5.0
+can share a database while you deploy, as long as you turn on encryption for neither.
+
 ### Breaking changes
 
 - Only for a `Backend` of your own: `eventStore` is given a `BoundCodecFactory` for states and one for events, in place of
@@ -160,7 +165,8 @@ existing data along. This file says when.
 - Java 25, and Postgres to keep state machines in.
 - Sealed types that are saved as JSON need Jackson's `@JsonTypeInfo`.
 
-[Unreleased]: https://github.com/jwcarman/pawl/compare/0.4.0...main
+[Unreleased]: https://github.com/jwcarman/pawl/compare/0.5.0...main
+[0.5.0]: https://github.com/jwcarman/pawl/releases/tag/0.5.0
 [0.4.0]: https://github.com/jwcarman/pawl/releases/tag/0.4.0
 [0.3.0]: https://github.com/jwcarman/pawl/releases/tag/0.3.0
 [0.2.0]: https://github.com/jwcarman/pawl/releases/tag/0.2.0

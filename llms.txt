@@ -4,7 +4,7 @@
 
 Maven coordinates: `org.jwcarman.pawl`. A Spring Boot application adds `pawl-spring-boot-starter` and
 a Postgres driver; any other adds `pawl-postgres`. Tests add `pawl-test`. `pawl-bom` aligns the versions. Requires Java 25, and Postgres 15 or later. The
-current version is `0.4.0`. Until 1.0, a new minor version may change the API and the tables; check the
+current version is `0.5.0`. Until 1.0, a new minor version may change the API and the tables; check the
 [changelog](https://github.com/jwcarman/pawl/blob/main/CHANGELOG.md). The rules an agent needs:
 
 - `decide` and `apply` are pure: no I/O, no clock (use the `now` passed to `decide`), no randomness.
