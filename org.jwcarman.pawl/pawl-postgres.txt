@@ -10,7 +10,7 @@ classPath:
 - {name: org.jwcarman.pawl.Backing$2, hash: 2812708086, hierarchicalHash: '11e216634'}
 - {name: org.jwcarman.pawl.Backing$Ruled, hash: 4172577252, hierarchicalHash: 133f1ea83}
 - {name: org.jwcarman.pawl.Backoff, hash: 3822372605, hierarchicalHash: e3d4c6fd}
-- {name: org.jwcarman.pawl.Basis, hash: 2958299343, hierarchicalHash: b05410cf}
+- {name: org.jwcarman.pawl.Basis, hash: 2885924646, hierarchicalHash: ac03b726}
 - {name: org.jwcarman.pawl.ChangelogTest, hash: 1216016525, hierarchicalHash: 487af08d}
 - {name: org.jwcarman.pawl.CheckedCodec, hash: 1493117971, hierarchicalHash: 58ff2c13}
 - {name: org.jwcarman.pawl.Counter, hash: 3935663406, hierarchicalHash: ea95752e}
@@ -35,9 +35,15 @@ classPath:
 - {name: org.jwcarman.pawl.Decision$When$Immediate, hash: 3960951146, hierarchicalHash: 1def0be22}
 - {name: org.jwcarman.pawl.DefaultStateMachine, hash: 809301555, hierarchicalHash: 303cf633}
 - {name: org.jwcarman.pawl.DefaultStateMachine$1, hash: 1864035949, hierarchicalHash: 9f57e4a0}
+- {name: org.jwcarman.pawl.EncryptionTest, hash: 483097793, hierarchicalHash: 1ccb7cc1}
+- {name: org.jwcarman.pawl.EncryptionTest$Encryption, hash: 852328357, hierarchicalHash: 4f98fc66}
+- {name: org.jwcarman.pawl.EncryptionTest$Encryption$1, hash: 1730441415, hierarchicalHash: ccbf7011}
+- {name: org.jwcarman.pawl.EncryptionTest$Encryption$2, hash: 2015141617, hierarchicalHash: ddb79e3b}
+- {name: org.jwcarman.pawl.EncryptionTest$Reporting, hash: 3916115277, hierarchicalHash: 10636aa0e}
 - {name: org.jwcarman.pawl.Ids, hash: 3378509477, hierarchicalHash: c95ff6a5}
 - {name: org.jwcarman.pawl.Observations, hash: 574018649, hierarchicalHash: 2236d459}
-- {name: org.jwcarman.pawl.Pawl, hash: 717061548, hierarchicalHash: 2abd7dac}
+- {name: org.jwcarman.pawl.Pawl, hash: 1451037995, hierarchicalHash: 567d152b}
+- {name: org.jwcarman.pawl.Pawl$1, hash: 707042320, hierarchicalHash: 80a1b13b}
 - {name: org.jwcarman.pawl.PawlTracing, hash: 3141022468, hierarchicalHash: bb383304}
 - {name: org.jwcarman.pawl.PostgresTransactionTest, hash: 3972574563, hierarchicalHash: ecc8ad63}
 - {name: org.jwcarman.pawl.PostgresTransactionTest$Inside_the_callers_transaction, hash: 3838004730,
@@ -61,23 +67,28 @@ classPath:
 - {name: org.jwcarman.pawl.ReplyOutcome$Expired, hash: 1465232078, hierarchicalHash: baa95a2f}
 - {name: org.jwcarman.pawl.ReplyOutcome$Ignored, hash: 2552146490, hierarchicalHash: fb72599b}
 - {name: org.jwcarman.pawl.ReplyOutcome$NotWaiting, hash: 292982713, hierarchicalHash: 74ca3f1a}
+- {name: org.jwcarman.pawl.Saved, hash: 4246453485, hierarchicalHash: fd1bbced}
+- {name: org.jwcarman.pawl.Saved$Event, hash: 2986438769, hierarchicalHash: 1af1d2d5e}
+- {name: org.jwcarman.pawl.Saved$Snapshot, hash: 1339979898, hierarchicalHash: 14cfa3567}
+- {name: org.jwcarman.pawl.Saved$Task, hash: 2300211830, hierarchicalHash: 186362f63}
 - {name: org.jwcarman.pawl.SmartState, hash: 819209288, hierarchicalHash: 30d42448}
 - {name: org.jwcarman.pawl.SnapshotTest, hash: 224545214, hierarchicalHash: d6249be}
 - {name: org.jwcarman.pawl.SnapshotTest$Doubling, hash: 233584683, hierarchicalHash: 105e3f717}
 - {name: org.jwcarman.pawl.StateMachine, hash: 3129865125, hierarchicalHash: ba8df3a5}
-- {name: org.jwcarman.pawl.StateMachineBuilder, hash: 2100242470, hierarchicalHash: 7d2f2826}
-- {name: org.jwcarman.pawl.StateMachineBuilder$History, hash: 370113709, hierarchicalHash: 933ea4d3}
-- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsDecider, hash: 50961268, hierarchicalHash: 8038c39a}
-- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsEvent, hash: 402601996, hierarchicalHash: '952e6032'}
-- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsState, hash: 2582688712, hierarchicalHash: 1171fdbee}
-- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsTask, hash: 145417105, hierarchicalHash: 85da0bb7}
-- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsTaskHandler, hash: 2608998633, hierarchicalHash: 118b1510f}
-- {name: org.jwcarman.pawl.Stepper, hash: 1493682883, hierarchicalHash: 5907cac3}
+- {name: org.jwcarman.pawl.StateMachineBuilder, hash: 1470608545, hierarchicalHash: 57a7b4a1}
+- {name: org.jwcarman.pawl.StateMachineBuilder$History, hash: 2705465357, hierarchicalHash: f8e9d4ae}
+- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsDecider, hash: 2115951697, hierarchicalHash: d5c690f2}
+- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsEvent, hash: 158437029, hierarchicalHash: '61194346'}
+- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsState, hash: 2088124908, hierarchicalHash: d41df68d}
+- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsTask, hash: 1847127405, hierarchicalHash: c5c0a20e}
+- {name: org.jwcarman.pawl.StateMachineBuilder$NeedsTaskHandler, hash: 711225011, hierarchicalHash: 820c2354}
+- {name: org.jwcarman.pawl.Stepper, hash: 304021616, hierarchicalHash: 121f0070}
 - {name: org.jwcarman.pawl.Surroundings, hash: 1411739347, hierarchicalHash: 54256ed3}
-- {name: org.jwcarman.pawl.Task, hash: 2037776289, hierarchicalHash: 7975ffa1}
-- {name: org.jwcarman.pawl.Task$Content, hash: 2690085127, hierarchicalHash: 119cd70a8}
-- {name: org.jwcarman.pawl.Task$Content$Readable, hash: 14788961, hierarchicalHash: a1391a68}
-- {name: org.jwcarman.pawl.Task$Content$Unreadable, hash: 3025159996, hierarchicalHash: 154a7b843}
+- {name: org.jwcarman.pawl.Task, hash: 3459277439, hierarchicalHash: ce30627f}
+- {name: org.jwcarman.pawl.Task$Content, hash: 2690085127, hierarchicalHash: 16e87d386}
+- {name: org.jwcarman.pawl.Task$Content$Readable, hash: 4203981148, hierarchicalHash: 19aeb1a63}
+- {name: org.jwcarman.pawl.Task$Content$Unreadable, hash: 2699773745, hierarchicalHash: 14142b838}
+- {name: org.jwcarman.pawl.TaskCodec, hash: 292621384, hierarchicalHash: 11710c48}
 - {name: org.jwcarman.pawl.TaskContext, hash: 1347978219, hierarchicalHash: 505883eb}
 - {name: org.jwcarman.pawl.TaskHandler, hash: 2826300451, hierarchicalHash: a875ec23}
 - {name: org.jwcarman.pawl.TaskObservation, hash: 2591842283, hierarchicalHash: 12b2c543f}
@@ -85,11 +96,11 @@ classPath:
 - {name: org.jwcarman.pawl.TaskOutcome$AwaitingReply, hash: 2368983294, hierarchicalHash: 11030029e}
 - {name: org.jwcarman.pawl.TaskOutcome$Finished, hash: 1719452210, hierarchicalHash: e978f3d2}
 - {name: org.jwcarman.pawl.TaskPolicy, hash: 3744467471, hierarchicalHash: df300a0f}
-- {name: org.jwcarman.pawl.TaskRunner, hash: 893465565, hierarchicalHash: 354133dd}
+- {name: org.jwcarman.pawl.TaskRunner, hash: 3881233852, hierarchicalHash: e756edbc}
 - {name: org.jwcarman.pawl.TellOutcome, hash: 3000931410, hierarchicalHash: b2de9452}
 - {name: org.jwcarman.pawl.TellOutcome$Accepted, hash: 3849199796, hierarchicalHash: 1984cb506}
 - {name: org.jwcarman.pawl.TellOutcome$Ignored, hash: 3144076956, hierarchicalHash: 16e4562ee}
-- {name: org.jwcarman.pawl.TestableMachine, hash: 3710308339, hierarchicalHash: dd26cff3}
+- {name: org.jwcarman.pawl.TestableMachine, hash: 1679488664, hierarchicalHash: 641af698}
 - {name: org.jwcarman.pawl.TestableStateMachine, hash: 1251729247, hierarchicalHash: 4a9bdf5f}
 - {name: org.jwcarman.pawl.Trouble, hash: 3559353567, hierarchicalHash: d4276cdf}
 - {name: org.jwcarman.pawl.Trouble$Broken, hash: 3245177369, hierarchicalHash: 19594e6f8}
@@ -261,20 +272,20 @@ classPath:
 - {name: org.jwcarman.pawl.examples.OrderTest$World, hash: 1152697655, hierarchicalHash: a7192565}
 - {name: org.jwcarman.pawl.postgres.Database, hash: 1970109989, hierarchicalHash: 756d7e25}
 - {name: org.jwcarman.pawl.postgres.OnlyPostgres, hash: 1777507793, hierarchicalHash: 69f29dd1}
-- {name: org.jwcarman.pawl.postgres.PostgresBackend, hash: 3823552992, hierarchicalHash: e3e6c9e0}
-- {name: org.jwcarman.pawl.postgres.PostgresBackend$1, hash: 1106380655, hierarchicalHash: 125d8d14f}
-- {name: org.jwcarman.pawl.postgres.PostgresBackendTest, hash: 2127980302, hierarchicalHash: 15ce0c2e6}
-- {name: org.jwcarman.pawl.postgres.PostgresBackendTest$1, hash: 2232884410, hierarchicalHash: 103ed83c8}
+- {name: org.jwcarman.pawl.postgres.PostgresBackend, hash: 1876906267, hierarchicalHash: 6fdf511b}
+- {name: org.jwcarman.pawl.postgres.PostgresBackend$1, hash: 1183975291, hierarchicalHash: b6715896}
+- {name: org.jwcarman.pawl.postgres.PostgresBackendTest, hash: 2066094488, hierarchicalHash: ac69fac0}
+- {name: org.jwcarman.pawl.postgres.PostgresBackendTest$1, hash: 2232884410, hierarchicalHash: 1003d3652}
 - {name: org.jwcarman.pawl.postgres.PostgresBackendTest$A_remembered_task, hash: 27608007,
-  hierarchicalHash: 807baad5}
-- {name: org.jwcarman.pawl.postgres.PostgresEventStore, hash: 1434506629, hierarchicalHash: 5580d585}
-- {name: org.jwcarman.pawl.postgres.PostgresEventStore$Loaded, hash: 2263162932, hierarchicalHash: dc65f5b9}
-- {name: org.jwcarman.pawl.postgres.PostgresEventStore$Row, hash: 3868925693, hierarchicalHash: 13c1bf482}
-- {name: org.jwcarman.pawl.postgres.PostgresEventStore$Snapshot, hash: 1024080325, hierarchicalHash: 928b0f4a}
+  hierarchicalHash: 7ccb5d5f}
+- {name: org.jwcarman.pawl.postgres.PostgresEventStore, hash: 1352206628, hierarchicalHash: '50990924'}
+- {name: org.jwcarman.pawl.postgres.PostgresEventStore$Loaded, hash: 2971738188, hierarchicalHash: 101ba2970}
+- {name: org.jwcarman.pawl.postgres.PostgresEventStore$Row, hash: 4219084559, hierarchicalHash: 14c132833}
+- {name: org.jwcarman.pawl.postgres.PostgresEventStore$Snapshot, hash: 1380923875, hierarchicalHash: a2e84307}
 - {name: org.jwcarman.pawl.postgres.PostgresTaskStore, hash: 4084574781, hierarchicalHash: f375aa3d}
 - {name: org.jwcarman.pawl.postgres.Snapshotting, hash: 3472820784, hierarchicalHash: ceff0a30}
 - {name: org.jwcarman.pawl.snapshot.SnapshotStrategy, hash: 2924766626, hierarchicalHash: ae5465a2}
-- {name: org.jwcarman.pawl.store.Backend, hash: 2882017603, hierarchicalHash: abc81943}
+- {name: org.jwcarman.pawl.store.Backend, hash: 436301917, hierarchicalHash: 1a01705d}
 - {name: org.jwcarman.pawl.store.Current, hash: 3911600697, hierarchicalHash: e9264a39}
 - {name: org.jwcarman.pawl.store.EventStore, hash: 1098978839, hierarchicalHash: '41811617'}
 - {name: org.jwcarman.pawl.store.SavedTask, hash: 2800536271, hierarchicalHash: a6eccacf}
@@ -282,24 +293,25 @@ classPath:
 - {name: org.jwcarman.pawl.store.SavedTask$Progress, hash: 2458705029, hierarchicalHash: 13979a754}
 - {name: org.jwcarman.pawl.store.SavedTask$Status, hash: 1690716042, hierarchicalHash: 10bb31259}
 - {name: org.jwcarman.pawl.store.TaskStore, hash: 776618815, hierarchicalHash: 2e4a433f}
-- {name: org.jwcarman.pawl.test.BackendContract, hash: 3725220824, hierarchicalHash: de0a5bd8}
-- {name: org.jwcarman.pawl.test.BackendContract$1, hash: 2883256637, hierarchicalHash: 189e55d15}
-- {name: org.jwcarman.pawl.test.BackendContract$A_task, hash: 2894749665, hierarchicalHash: 18a94bbb9}
-- {name: org.jwcarman.pawl.test.BackendContract$A_task_that_is_over, hash: 3704924118,
-  hierarchicalHash: 1badf03ae}
-- {name: org.jwcarman.pawl.test.BackendContract$A_transaction, hash: 160407936, hierarchicalHash: e799fd58}
-- {name: org.jwcarman.pawl.test.BackendContract$Claiming, hash: 2320753984, hierarchicalHash: '1685e4118'}
-- {name: org.jwcarman.pawl.test.BackendContract$Events, hash: 3376326971, hierarchicalHash: 1a7490513}
-- {name: org.jwcarman.pawl.test.BackendContract$Keeping_apart, hash: 842013055, hierarchicalHash: 1103a7557}
-- {name: org.jwcarman.pawl.test.BackendContract$While_a_rival_is_busy, hash: 4201638019,
-  hierarchicalHash: 1d87a445b}
-- {name: org.jwcarman.pawl.test.MemoryBackend, hash: 138545669, hierarchicalHash: 8420a05}
-- {name: org.jwcarman.pawl.test.MemoryBackend$Key, hash: 1797357659, hierarchicalHash: 73638a60}
-- {name: org.jwcarman.pawl.test.MemoryBackend$MemoryEventStore, hash: 3383672871, hierarchicalHash: d1f0ca2c}
-- {name: org.jwcarman.pawl.test.MemoryBackend$MemoryTaskStore, hash: 3152902284, hierarchicalHash: c42f8291}
-- {name: org.jwcarman.pawl.test.MemoryBackend$SavedEvent, hash: 127238765, hierarchicalHash: fd78c72}
-- {name: org.jwcarman.pawl.test.MemoryBackend$Standing, hash: 1179711384, hierarchicalHash: 4e93019d}
-- {name: org.jwcarman.pawl.test.MemoryBackend$Transaction, hash: 1631402678, hierarchicalHash: 697f44bb}
+- {name: org.jwcarman.pawl.test.BackendContract, hash: 826532136, hierarchicalHash: '3143e128'}
+- {name: org.jwcarman.pawl.test.BackendContract$A_task, hash: 3187694812, hierarchicalHash: ef443e04}
+- {name: org.jwcarman.pawl.test.BackendContract$A_task_that_is_over, hash: 1475124978,
+  hierarchicalHash: 8930801a}
+- {name: org.jwcarman.pawl.test.BackendContract$A_transaction, hash: 4050430994, hierarchicalHash: 122b08d3a}
+- {name: org.jwcarman.pawl.test.BackendContract$Claiming, hash: 3844011742, hierarchicalHash: 11662d806}
+- {name: org.jwcarman.pawl.test.BackendContract$Events, hash: 1105352573, hierarchicalHash: 732638a5}
+- {name: org.jwcarman.pawl.test.BackendContract$Events$1, hash: 2301071152, hierarchicalHash: cb09e6ad}
+- {name: org.jwcarman.pawl.test.BackendContract$Keeping_apart, hash: 1349262392, hierarchicalHash: 81affd60}
+- {name: org.jwcarman.pawl.test.BackendContract$Placed, hash: 3504542209, hierarchicalHash: 10226f329}
+- {name: org.jwcarman.pawl.test.BackendContract$While_a_rival_is_busy, hash: 2966146905,
+  hierarchicalHash: e20fb081}
+- {name: org.jwcarman.pawl.test.MemoryBackend, hash: 2461764352, hierarchicalHash: 92bb8b00}
+- {name: org.jwcarman.pawl.test.MemoryBackend$Key, hash: 2008514663, hierarchicalHash: 10a730b67}
+- {name: org.jwcarman.pawl.test.MemoryBackend$MemoryEventStore, hash: 1927581309, hierarchicalHash: 105a0197d}
+- {name: org.jwcarman.pawl.test.MemoryBackend$MemoryTaskStore, hash: 3774512864, hierarchicalHash: 173b609e0}
+- {name: org.jwcarman.pawl.test.MemoryBackend$SavedEvent, hash: 168657525, hierarchicalHash: 9cc90d75}
+- {name: org.jwcarman.pawl.test.MemoryBackend$Standing, hash: 1550645158, hierarchicalHash: ef2882a6}
+- {name: org.jwcarman.pawl.test.MemoryBackend$Transaction, hash: 1670724286, hierarchicalHash: f650c5be}
 - {name: org.jwcarman.pawl.test.PawlFixture, hash: 1209449479, hierarchicalHash: 4816bc07}
 - {name: org.jwcarman.pawl.test.PawlFixture$Given, hash: 1896075969, hierarchicalHash: b91a8ec8}
 - {name: org.jwcarman.pawl.test.PawlFixture$Scenario, hash: 1187003507, hierarchicalHash: 8ed6f87a}
@@ -321,10 +333,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 39
       method: lambda$inTransaction$0
       methodDesc: (Ljava/util/function/Supplier;Lorg/springframework/transaction/TransactionStatus;)Ljava/lang/Object;
@@ -333,10 +346,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 44
       method: inOwnTransaction
       methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
@@ -345,10 +359,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_not_forgotten_inside_a_callers_transaction()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 45
       method: inOwnTransaction
       methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
@@ -357,10 +372,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 46
       method: lambda$inOwnTransaction$0
       methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
@@ -369,10 +385,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 47
       method: lambda$inOwnTransaction$0
       methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
@@ -381,10 +398,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 52
       method: requireNoCaller
       methodDesc: ()V
@@ -393,10 +411,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_not_forgotten_inside_a_callers_transaction()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 52
       method: requireNoCaller
       methodDesc: ()V
@@ -405,10 +424,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 59
       method: requireTransaction
       methodDesc: ()V
@@ -417,10 +437,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_needed_to_lock_an_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 59
       method: requireTransaction
       methodDesc: ()V
@@ -429,10 +450,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 67
       method: commitsAlone
       methodDesc: (Ljava/sql/Connection;)Z
@@ -442,10 +464,11 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[test-template:a_database_that_only_looks_like_postgres_is_refused(java.lang.String,
         java.lang.String)]/[test-template-invocation:#2]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 68
       method: commitsAlone
       methodDesc: (Ljava/sql/Connection;)Z
@@ -454,10 +477,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_needed_to_lock_an_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 68
       method: commitsAlone
       methodDesc: (Ljava/sql/Connection;)Z
@@ -466,10 +490,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 73
       method: requireOne
       methodDesc: (ILjava/lang/String;)V
@@ -478,10 +503,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:cannot_be_appended_to_an_instance_as_it_no_longer_is()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 73
       method: requireOne
       methodDesc: (ILjava/lang/String;)V
@@ -490,10 +516,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 79
       method: utc
       methodDesc: (Ljava/time/Instant;)Ljava/time/OffsetDateTime;
@@ -502,10 +529,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 83
       method: instant
       methodDesc: (Ljava/sql/ResultSet;Ljava/lang/String;)Ljava/time/Instant;
@@ -514,10 +542,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
 - name: OnlyPostgres.java
   classes:
   - name: org.jwcarman.pawl.postgres.OnlyPostgres
@@ -528,10 +557,11 @@ files:
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [5]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 36
       method: require
       methodDesc: (Ljava/sql/Connection;)V
@@ -541,10 +571,11 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[test-template:a_database_that_only_looks_like_postgres_is_refused(java.lang.String,
         java.lang.String)]/[test-template-invocation:#2]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 40
       method: require
       methodDesc: (Ljava/sql/Connection;)V
@@ -554,10 +585,11 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[test-template:a_database_that_only_looks_like_postgres_is_refused(java.lang.String,
         java.lang.String)]/[test-template-invocation:#2]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 40
       method: require
       methodDesc: (Ljava/sql/Connection;)V
@@ -566,25 +598,27 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_transaction_manager_for_another_data_source_is_refused()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
 - name: PostgresBackend.java
   classes:
   - name: org.jwcarman.pawl.postgres.PostgresBackend
     mutants:
-    - line: 85
+    - line: 86
       method: database
       methodDesc: (Ljavax/sql/DataSource;Lorg/springframework/transaction/PlatformTransactionManager;)Lorg/jwcarman/pawl/postgres/Database;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [19]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 86
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 87
       method: database
       methodDesc: (Ljavax/sql/DataSource;Lorg/springframework/transaction/PlatformTransactionManager;)Lorg/jwcarman/pawl/postgres/Database;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -592,11 +626,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_not_forgotten_inside_a_callers_transaction()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 96
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 97
       method: lambda$snapshots$0
       methodDesc: (Lorg/jwcarman/pawl/snapshot/SnapshotStrategy;Lorg/jwcarman/pawl/postgres/Snapshotting;)Lorg/jwcarman/pawl/postgres/Snapshotting;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -605,7 +640,7 @@ files:
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_setting_is_for_the_state_machine_it_names()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 96
+    - line: 97
       method: snapshots
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/snapshot/SnapshotStrategy;)Lorg/jwcarman/pawl/postgres/PostgresBackend;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -614,7 +649,7 @@ files:
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_setting_is_for_the_state_machine_it_names()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 108
+    - line: 109
       method: snapshots
       methodDesc: (Ljava/lang/String;Ljava/lang/Class;Lorg/jwcarman/pawl/snapshot/SnapshotStrategy;)Lorg/jwcarman/pawl/postgres/PostgresBackend;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -623,7 +658,7 @@ files:
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_is_saved_when_the_strategy_says_so()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 110
+    - line: 111
       method: lambda$snapshots$1
       methodDesc: (Lorg/jwcarman/pawl/snapshot/SnapshotStrategy;Ljava/lang/Class;Ljava/lang/Object;I)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanFalseReturnValsMutator
@@ -632,7 +667,7 @@ files:
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_is_saved_when_the_strategy_says_so()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 110
+    - line: 111
       method: lambda$snapshots$1
       methodDesc: (Lorg/jwcarman/pawl/snapshot/SnapshotStrategy;Ljava/lang/Class;Ljava/lang/Object;I)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -641,7 +676,7 @@ files:
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_is_saved_when_the_strategy_says_so()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 119
+    - line: 120
       method: lambda$revision$0
       methodDesc: (ILorg/jwcarman/pawl/postgres/Snapshotting;)Lorg/jwcarman/pawl/postgres/Snapshotting;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -650,7 +685,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 119
+    - line: 120
       method: revision
       methodDesc: (Ljava/lang/String;I)Lorg/jwcarman/pawl/postgres/PostgresBackend;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -659,7 +694,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 126
+    - line: 127
       method: with
       methodDesc: (Ljava/lang/String;Ljava/util/function/UnaryOperator;)Lorg/jwcarman/pawl/postgres/PostgresBackend;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -668,7 +703,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 130
+    - line: 131
       method: snapshottingOf
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/postgres/Snapshotting;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -676,23 +711,25 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 137
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 141
       method: eventStore
-      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Projection;Lorg/jwcarman/codec/Codec;Lorg/jwcarman/codec/Codec;)Lorg/jwcarman/pawl/store/EventStore;
+      methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/Projection;Lorg/jwcarman/codec/BoundCodecFactory;Lorg/jwcarman/codec/BoundCodecFactory;)Lorg/jwcarman/pawl/store/EventStore;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [26]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_needed_to_lock_an_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 143
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 147
       method: taskStore
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/TaskStore;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -700,11 +737,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_not_forgotten_inside_a_callers_transaction()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 152
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 156
       method: starting
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -713,7 +751,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 152
+    - line: 156
       method: starting
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -722,7 +760,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 156
+    - line: 160
       method: lambda$starting$0
       methodDesc: (Ljava/lang/String;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -731,7 +769,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 156
+    - line: 160
       method: lambda$starting$0
       methodDesc: (Ljava/lang/String;)Z
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.BooleanTrueReturnValsMutator
@@ -740,7 +778,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 158
+    - line: 162
       method: starting
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -749,7 +787,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:settings_for_a_state_machine_that_is_not_there_are_complained_of()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 168
+    - line: 172
       method: inTransaction
       methodDesc: (Ljava/util/function/Supplier;)Ljava/lang/Object;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -757,11 +795,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 173
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 177
       method: afterCommit
       methodDesc: (Ljava/lang/Runnable;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -769,11 +808,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_not_waited_for_when_there_is_none()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 173
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 177
       method: afterCommit
       methodDesc: (Ljava/lang/Runnable;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -781,11 +821,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:runs_what_waits_for_it_once_it_has_committed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 174
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 178
       method: afterCommit
       methodDesc: (Ljava/lang/Runnable;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -794,7 +835,7 @@ files:
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_not_waited_for_when_there_is_none()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 177
+    - line: 181
       method: afterCommit
       methodDesc: (Ljava/lang/Runnable;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -802,13 +843,14 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:runs_what_waits_for_it_once_it_has_committed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
   - name: org.jwcarman.pawl.postgres.PostgresBackend$1
     mutants:
-    - line: 181
+    - line: 185
       method: afterCommit
       methodDesc: ()V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -816,15 +858,16 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:runs_what_waits_for_it_once_it_has_committed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
 - name: PostgresEventStore.java
   classes:
   - name: org.jwcarman.pawl.postgres.PostgresEventStore
     mutants:
-    - line: 100
+    - line: 103
       method: current
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -832,11 +875,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:have_not_happened_to_a_new_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 108
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 111
       method: lambda$current$0
       methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Row;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -844,11 +888,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:runs_what_waits_for_it_once_it_has_committed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 111
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 114
       method: lambda$current$2
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -856,11 +901,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:have_not_happened_to_a_new_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 115
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 118
       method: loaded
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/postgres/PostgresEventStore$Row;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -868,11 +914,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:runs_what_waits_for_it_once_it_has_committed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 119
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 122
       method: lambda$loaded$2
       methodDesc: (Lorg/jwcarman/pawl/postgres/PostgresEventStore$Row;Ljava/lang/String;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -880,8 +927,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_that_cannot_be_read_is_rebuilt()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 124
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.SnapshotTest]
+    - line: 127
       method: read
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/postgres/PostgresEventStore$Snapshot;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -889,11 +936,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_new_revision_rebuilds_the_state_from_its_events()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 124
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 127
       method: read
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/postgres/PostgresEventStore$Snapshot;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -901,33 +949,36 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 129
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 133
       method: read
       methodDesc: (Ljava/lang/String;Lorg/jwcarman/pawl/postgres/PostgresEventStore$Snapshot;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [34]
+      indexes: [40]
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 141
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 145
       method: upTo
       methodDesc: (ILorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [6]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 141
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 145
       method: upTo
       methodDesc: (ILorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -935,11 +986,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_that_cannot_be_read_is_rebuilt()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 142
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 146
       method: upTo
       methodDesc: (ILorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -947,11 +999,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 148
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 152
       method: upTo
       methodDesc: (ILorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;)Lorg/jwcarman/pawl/postgres/PostgresEventStore$Loaded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -959,8 +1012,8 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_that_cannot_be_read_is_rebuilt()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.SnapshotTest]
-    - line: 153
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.SnapshotTest]
+    - line: 157
       method: history
       methodDesc: (Ljava/lang/String;)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -968,47 +1021,73 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
-        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
-        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 158
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 162
       method: events
       methodDesc: (Ljava/lang/String;II)Ljava/util/List;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
-      indexes: [46]
+      indexes: [47]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
-        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
-        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 167
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 171
       method: lambda$events$0
-      methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/Recorded;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [24]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
-        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
-        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 168
-      method: lambda$events$0
-      methodDesc: (Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/Recorded;
+      methodDesc: (Ljava/lang/String;Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/Recorded;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
-      indexes: [11]
+      indexes: [7]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 173
+      method: lambda$events$0
+      methodDesc: (Ljava/lang/String;Ljava/sql/ResultSet;I)Lorg/jwcarman/pawl/Recorded;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [30]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 179
+      method: stateCodec
+      methodDesc: (Ljava/lang/String;I)Lorg/jwcarman/codec/Codec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [13]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
         org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
         org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
         org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 174
+    - line: 183
+      method: eventCodec
+      methodDesc: (Ljava/lang/String;I)Lorg/jwcarman/codec/Codec;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
+      indexes: [13]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 188
       method: lock
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1016,11 +1095,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_needed_to_lock_an_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 179
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 193
       method: lock
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1028,11 +1108,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:While_a_rival_is_busy]/[method:its_instance_is_waited_for()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 181
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 195
       method: lock
       methodDesc: (Ljava/lang/String;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
@@ -1040,11 +1121,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 186
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 200
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
@@ -1052,9 +1134,9 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:is_needed_to_lock_an_instance()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 194
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 208
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -1062,9 +1144,9 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:While_a_rival_is_busy]/[method:trying_for_its_instance_says_so_and_does_not_wait()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 194
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 208
       method: tryLock
       methodDesc: (Ljava/lang/String;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -1072,9 +1154,9 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:While_a_rival_is_busy]/[method:trying_for_its_instance_says_so_and_does_not_wait()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 199
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 213
       method: lockKey
       methodDesc: (Ljava/lang/String;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1082,21 +1164,23 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:While_a_rival_is_busy]/[method:trying_for_its_instance_says_so_and_does_not_wait()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 204
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 218
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [5]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 204
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 218
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -1104,18 +1188,19 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 205
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 219
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
       indexes: [9]
       status: NO_COVERAGE
       coveringTestClasses: []
-    - line: 212
+    - line: 226
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -1123,11 +1208,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:runs_what_waits_for_it_once_it_has_committed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 213
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 227
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -1135,21 +1221,23 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 213
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 227
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [58]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 215
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 229
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
@@ -1157,11 +1245,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 215
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 229
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
@@ -1169,11 +1258,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_setting_is_for_the_state_machine_it_names()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 215
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 229
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -1181,113 +1271,148 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_state_is_saved_when_the_strategy_says_so()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 219
-      method: append
-      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
-      indexes: [150]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:cannot_be_appended_to_an_instance_as_it_no_longer_is()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 220
-      method: append
-      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [115]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 220
-      method: append
-      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [115]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 224
-      method: append
-      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
-      indexes: [160]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 224
-      method: append
-      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
-      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
-      indexes: [160]
-      status: KILLED
-      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
-      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 232
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 234
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
-      indexes: [190]
+      indexes: [125]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 234
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+      indexes: [127]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 237
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
+      indexes: [183]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:cannot_be_appended_to_an_instance_as_it_no_longer_is()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 238
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
+      indexes: [148]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 238
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
+      indexes: [148]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:cannot_be_appended_to_an_instance_as_it_no_longer_is()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 242
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.ConditionalsBoundaryMutator
+      indexes: [193]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 242
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_ORDER_ELSE
+      indexes: [193]
+      status: KILLED
+      killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
+      killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 250
+      method: append
+      methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
+      mutator: org.pitest.mutationtest.engine.gregor.mutators.MathMutator
+      indexes: [223]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_numbered_and_kept_in_order_with_when_they_happened()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
       coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
         org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 235
+    - line: 253
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
-      indexes: [223]
+      indexes: [256]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 235
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 253
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
-      indexes: [223]
+      indexes: [256]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 235
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 253
       method: append
       methodDesc: (Lorg/jwcarman/pawl/store/Current;Ljava/util/List;Ljava/time/Instant;)Lorg/jwcarman/pawl/store/Current;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.NullReturnValsMutator
-      indexes: [232]
+      indexes: [265]
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 240
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 258
       method: create
       methodDesc: (Ljava/lang/String;ILjava/util/Optional;Ljava/time/Instant;[B)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
@@ -1295,11 +1420,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[method:a_data_source_that_knows_about_transactions_will_do()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 256
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 274
       method: lambda$create$0
       methodDesc: ([B)Ljava/lang/Integer;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1307,11 +1433,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_step_does_not_read_the_history()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 258
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 276
       method: lambda$create$1
       methodDesc: (I[B)Ljava/lang/Integer;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1319,11 +1446,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 273
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 291
       method: advance
       methodDesc: (Ljava/lang/String;IILjava/util/Optional;Ljava/time/Instant;[B)I
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.PrimitiveReturnsMutator
@@ -1331,11 +1459,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:are_not_saved_if_the_state_cannot_take_one()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 287
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 305
       method: lambda$advance$0
       methodDesc: ([B)Ljava/lang/Integer;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1343,11 +1472,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 289
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 307
       method: lambda$advance$1
       methodDesc: (I[B)Ljava/lang/Integer;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1355,23 +1485,25 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Events]/[method:cannot_be_appended_to_an_instance_as_it_no_longer_is()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
   - name: org.jwcarman.pawl.postgres.PostgresEventStore$Snapshot
     mutants:
-    - line: 90
+    - line: 93
       method: in
       methodDesc: (Ljava/sql/ResultSet;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_ELSE
       indexes: [10]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 90
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 93
       method: in
       methodDesc: (Ljava/sql/ResultSet;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
@@ -1379,11 +1511,12 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
-    - line: 90
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
+    - line: 93
       method: in
       methodDesc: (Ljava/sql/ResultSet;)Ljava/util/Optional;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
@@ -1391,10 +1524,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:only_events_since_the_snapshot_are_read()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
 - name: PostgresTaskStore.java
   classes:
   - name: org.jwcarman.pawl.postgres.PostgresTaskStore
@@ -1407,10 +1541,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:keeps_nothing_that_may_be_private()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 150
       method: find
       methodDesc: (Ljava/lang/String;Ljava/util/UUID;)Ljava/util/Optional;
@@ -1429,10 +1564,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_task]/[method:is_gone_once_it_is_removed()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 159
       method: one
       methodDesc: (Ljava/lang/String;Ljava/lang/String;Ljava/util/UUID;)Ljava/util/Optional;
@@ -1441,10 +1577,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 169
       method: save
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)V
@@ -1453,27 +1590,30 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:keeps_nothing_that_may_be_private()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
-        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 169
       method: save
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.RemoveConditionalMutator_EQUAL_IF
       indexes: [7]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
-        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 169
       method: save
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)V
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [22]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
-        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresTransactionTest,
+        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 174
       method: progress
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)I
@@ -1482,9 +1622,9 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_task]/[method:keeps_everything_else_when_it_gets_further()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
-        org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
+        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 190
       method: remember
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)I
@@ -1501,20 +1641,22 @@ files:
       mutator: org.pitest.mutationtest.engine.gregor.mutators.VoidMethodCallMutator
       indexes: [21]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 217
       method: what
       methodDesc: (Lorg/jwcarman/pawl/store/SavedTask;)Ljava/lang/String;
       mutator: org.pitest.mutationtest.engine.gregor.mutators.returns.EmptyObjectReturnValsMutator
       indexes: [11]
       status: SURVIVED
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 222
       method: open
       methodDesc: (Ljava/lang/String;)Ljava/util/List;
@@ -1535,10 +1677,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Claiming]/[method:gives_no_attempt_longer_than_the_task_has()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 233
       method: lambda$claim$0
       methodDesc: (Ljava/time/Instant;I)Ljava/util/List;
@@ -1547,10 +1690,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Claiming]/[method:gives_no_attempt_longer_than_the_task_has()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 243
       method: spent
       methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
@@ -1559,10 +1703,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_transaction]/[method:must_not_be_one_that_performs_tasks()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 244
       method: spent
       methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
@@ -1571,10 +1716,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Claiming]/[method:leaves_tasks_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 247
       method: spent
       methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
@@ -1583,10 +1729,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Claiming]/[method:leaves_tasks_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 248
       method: spent
       methodDesc: (Ljava/time/Instant;II)Ljava/util/List;
@@ -1595,10 +1742,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:Claiming]/[method:leaves_tasks_with_no_attempt_left_to_make()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 255
       method: forget
       methodDesc: (Ljava/time/Instant;I)I
@@ -1607,10 +1755,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 256
       method: lambda$forget$0
       methodDesc: (Ljava/time/Instant;I)Ljava/lang/Integer;
@@ -1619,10 +1768,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 261
       method: nextDue
       methodDesc: (Ljava/time/Instant;)Ljava/util/Optional;
@@ -1631,8 +1781,9 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_task]/[method:is_next_due_after_now()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 270
       method: lambda$nextDue$0
       methodDesc: (Ljava/sql/ResultSet;I)Ljava/time/Instant;
@@ -1641,8 +1792,9 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_task]/[method:is_next_due_after_now()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.EncryptionTest, org.jwcarman.pawl.examples.ExpenseTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 275
       method: task
       methodDesc: (Ljava/sql/ResultSet;)Lorg/jwcarman/pawl/store/SavedTask;
@@ -1651,10 +1803,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 298
       method: millis
       methodDesc: (Ljava/sql/ResultSet;Ljava/lang/String;)Ljava/time/Duration;
@@ -1663,10 +1816,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.postgres.PostgresBackendTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.postgres.PostgresBackendTest]/[nested-class:A_remembered_task]/[method:is_left_to_whoever_is_already_forgetting_it()]
       killingTestClass: org.jwcarman.pawl.postgres.PostgresBackendTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
 - name: SnapshotStrategy.java
   classes:
   - name: org.jwcarman.pawl.snapshot.SnapshotStrategy
@@ -1688,10 +1842,11 @@ files:
       status: KILLED
       killingTest: org.jwcarman.pawl.SnapshotTest.[engine:junit-jupiter]/[class:org.jwcarman.pawl.SnapshotTest]/[method:a_setting_is_for_the_state_machine_it_names()]
       killingTestClass: org.jwcarman.pawl.SnapshotTest
-      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.PostgresTransactionTest,
-        org.jwcarman.pawl.PostgresWorkerTest, org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest,
-        org.jwcarman.pawl.examples.GettingStartedTest, org.jwcarman.pawl.examples.ImportTest,
-        org.jwcarman.pawl.examples.OrderTest, org.jwcarman.pawl.postgres.PostgresBackendTest]
+      coveringTestClasses: [org.jwcarman.pawl.CrashTest, org.jwcarman.pawl.EncryptionTest,
+        org.jwcarman.pawl.PostgresTransactionTest, org.jwcarman.pawl.PostgresWorkerTest,
+        org.jwcarman.pawl.SnapshotTest, org.jwcarman.pawl.examples.ExpenseTest, org.jwcarman.pawl.examples.GettingStartedTest,
+        org.jwcarman.pawl.examples.ImportTest, org.jwcarman.pawl.examples.OrderTest,
+        org.jwcarman.pawl.postgres.PostgresBackendTest]
     - line: 40
       method: every
       methodDesc: (I)Lorg/jwcarman/pawl/snapshot/SnapshotStrategy;
