@@ -79,8 +79,8 @@ public final class Pawl implements AutoCloseable {
    * <p>Each state machine has a thread that looks for its tasks, and one more for each task while
    * it is performed. Starting again does nothing, unless this has been closed since.
    *
-   * @throws IllegalStateException after {@link #stop}, until {@link #close} has returned, and while
-   *     a close is still waiting
+   * @throws IllegalStateException after {@link #stop} or {@link #close} is called, until a close
+   *     has seen every running task finish
    */
   public void start() {
     backend.starting();
@@ -103,6 +103,10 @@ public final class Pawl implements AutoCloseable {
    * Starts no more tasks, and waits for those running to finish, but not beyond the {@link
    * TaskPolicy#attemptTimeout} of each. Any still running then are interrupted. The state machines
    * still take commands.
+   *
+   * <p>Never call this from a {@link TaskHandler}, which would be waiting for itself. Call {@link
+   * #stop} there. If the thread that waits is interrupted, this returns early, and has to be called
+   * again before another {@link #start}.
    */
   @Override
   public void close() {

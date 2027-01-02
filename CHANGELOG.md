@@ -13,6 +13,16 @@ All notable changes to Pawl are documented here. The format follows
   `IllegalStateException`, where it used to wait as well. With several `Pawl`s, the Spring Boot starter stops them all
   before it waits for any.
 
+### Fixed
+
+- If a thread waiting in `pawl.close()` was interrupted, the next `close()` returned without waiting for the tasks still
+  running, and `start()` could start a second worker beside them. Now the next `close()` waits for them.
+
+### Documentation
+
+- `close()` must not be called from a task handler, and under Spring Boot the wait for running tasks can outlast Spring's
+  own shutdown limit.
+
 ## [0.4.0] - 2027-01-01
 
 The tables are as they were in 0.3.0, so existing data carries on, and servers on 0.3.0 and on 0.4.0 can share a database
